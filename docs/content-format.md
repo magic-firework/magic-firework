@@ -1,5 +1,7 @@
 # Content format
 
+English | [中文](content-format.zh.md)
+
 This page is the semantic contract for the program language. The JSON Schemas in
 `src/main/resources/schemas` remain the structural contract: they say which keys exist and
 which ranges are legal, while this page says what those keys *do*. When the two disagree,
@@ -23,6 +25,9 @@ A firework profile is `data/<namespace>/fireworks/<name>.json`:
 `attributes` holds the profile defaults; an item's overlay can override them per stack. The
 program is a flat, ordered list of ops. It starts on the tick the rocket is created and the
 rocket dies when the list ends.
+
+Every op the interpreter executes appears in the table below. An op name outside it is
+rejected at parse time rather than ignored, so a typo never becomes a silent no-op.
 
 ## Ops
 
@@ -64,7 +69,6 @@ content.
 
 ## Limits
 
-Structural bounds live in the schemas and `ContentLimits`; server policy (spawn budgets,
-wait length, points per tick) lives in `FireworkLimits`. No attribute can raise either. A
-data pack that exceeds a limit is rejected at load time and logged with its id; the reload
-drops that file rather than keeping the previous version.
+Structural bounds live in the schemas and `ContentLimits`, aligned by `SchemaParityTest`; server policy (spawn budgets,
+wait length, points per tick) lives in `FireworkLimits`. No attribute can raise either. A data pack that exceeds a limit
+is rejected at load time and logged with its id; the reload drops that file rather than keeping the previous version.
