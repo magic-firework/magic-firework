@@ -27,7 +27,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 class SchemaParityTest {
 	private static final Path SCHEMA = Path.of("src/main/resources/schemas/firework.schema.json");
-	private static final Path FIXTURES = Path.of("tools/fixtures");
+	private static final Path FIXTURES = Path.of("scripts/fixtures");
 
 	private static JsonObject schema() throws Exception {
 		return JsonParser.parseString(Files.readString(SCHEMA)).getAsJsonObject();
