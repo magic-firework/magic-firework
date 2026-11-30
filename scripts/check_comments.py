@@ -2,8 +2,8 @@
 """注释门禁：规则见 comments.md。
 
 用法：
-    python3 tools/check_comments.py src
-    python3 tools/check_comments.py --json src lib
+    python3 scripts/check_comments.py src
+    python3 scripts/check_comments.py --json src lib
 
 ERROR 是确定性检查（会让 CI 红）；WARN 是启发式提示（只打印，不影响退出码）。
 """

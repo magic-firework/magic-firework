@@ -325,7 +325,7 @@ function checkNamed(root: string, names: string[], excluded: Set<string>): numbe
   for (const name of names) {
     const source = resolveName(name)
     if (source === null) return misuse(`"${name}" is not a pair in scope; name docs/<name>.md, its .zh.md, its .i18n.yaml, or docs/<name>`)
-    if (excluded.has(source)) return misuse(`"${name}" is excluded from pairing; see tools/i18n/manifest.json`)
+    if (excluded.has(source)) return misuse(`"${name}" is excluded from pairing; see scripts/i18n/manifest.json`)
     const pair = pairFor(source)
     if (!pairExists(root, pair)) {
       return misuse(`"${name}" names no pair; create ${pair.source} and ${pair.zh} first`)
@@ -351,7 +351,7 @@ function writePairs(root: string, names: string[], excluded: Set<string>): numbe
   for (const name of names) {
     const source = resolveName(name)
     if (source === null) return misuse(`"${name}" is not a pair in scope; name docs/<name>.md, its .zh.md, its .i18n.yaml, or docs/<name>`)
-    if (excluded.has(source)) return misuse(`"${name}" is excluded from pairing; see tools/i18n/manifest.json`)
+    if (excluded.has(source)) return misuse(`"${name}" is excluded from pairing; see scripts/i18n/manifest.json`)
     const pair = pairFor(source)
     if (!pairExists(root, pair)) {
       return misuse(`"${name}" names no pair; create ${pair.source} and ${pair.zh} first`)

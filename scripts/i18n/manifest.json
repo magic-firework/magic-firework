@@ -2,7 +2,7 @@
   "excluded": [
     {
       "path": "docs/engineering-review.md",
-      "reason": "Frozen review snapshot: a point-in-time record, not an evolving document (constraints.md §3)."
+      "reason": "Frozen review snapshot: a point-in-time record, not an evolving document (docs/AGENTS.md, change-story routing)."
     },
     {
       "path": "docs/terminology.md",

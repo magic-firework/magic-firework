@@ -69,7 +69,7 @@ interface Repo {
 
 function makeRepo(files: Record<string, string>, excluded: { path: string; reason: string }[] = []): Repo {
   const root = mkdtempSync(join(tmpdir(), 'i18n-gate-'))
-  put(root, 'tools/i18n/manifest.json', `${JSON.stringify({ excluded }, null, 2)}\n`)
+  put(root, 'scripts/i18n/manifest.json', `${JSON.stringify({ excluded }, null, 2)}\n`)
   for (const [path, text] of Object.entries(files)) put(root, path, text)
 
   const run = (...args: string[]) => {

@@ -3,7 +3,7 @@
 
 Usage:
     python3 -m pip install jsonschema
-    python3 tools/validate_content.py [path ...]
+    python3 scripts/validate_content.py [path ...]
 
 With no arguments every data/<namespace>/{inks,shows,fireworks} file is checked. Paths given
 on the command line are checked against the schema named by their directory, so a data pack

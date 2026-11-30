@@ -81,7 +81,7 @@ export const SKIP_DIRECTORIES = new Set([
 ])
 
 /** Repository-relative prefixes never walked for documents. */
-export const SKIP_PREFIXES = ['tools/fixtures']
+export const SKIP_PREFIXES = ['scripts/fixtures']
 
 export interface Exclusion {
   path: string
@@ -93,7 +93,7 @@ export interface Manifest {
 }
 
 export function loadManifest(root: string): Manifest {
-  const path = join(root, 'tools/i18n/manifest.json')
+  const path = join(root, 'scripts/i18n/manifest.json')
   let text: string
   try {
     text = readFileSync(path, 'utf8')
@@ -171,7 +171,7 @@ export function discover(root: string, manifest: Manifest): Discovery {
     if (!fileSet.has(entry.path)) {
       violations.push({
         path: entry.path,
-        message: 'manifest excludes a file that does not exist; update tools/i18n/manifest.json',
+        message: 'manifest excludes a file that does not exist; update scripts/i18n/manifest.json',
       })
     }
   }

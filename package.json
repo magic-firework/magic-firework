@@ -2,22 +2,23 @@
   "name": "magic-firework-docs-tools",
   "private": true,
   "type": "module",
-  "description": "Bilingual documentation gate for this repository.",
+  "description": "Documentation gates for this repository.",
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test tools/i18n/*.test.ts",
-    "i18n:check": "node tools/i18n/verify-translation-pairing.ts",
-    "i18n:list": "node tools/i18n/verify-translation-pairing.ts --list",
-    "i18n:write": "node tools/i18n/verify-translation-pairing.ts --write"
+    "test": "node --test scripts/i18n/*.test.ts",
+    "i18n:check": "node scripts/i18n/verify-translation-pairing.ts",
+    "i18n:list": "node scripts/i18n/verify-translation-pairing.ts --list",
+    "i18n:write": "node scripts/i18n/verify-translation-pairing.ts --write"
   },
   "dependencies": {
     "github-slugger": "^2.0.0",
     "mdast-util-from-markdown": "^2.0.2",
     "mdast-util-gfm": "^3.1.0",
-    "micromark-extension-gfm": "^3.0.0"
+    "micromark-extension-gfm": "^3.0.0",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

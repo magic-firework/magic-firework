@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""文档风格门禁：约束见 constraints.md。
+"""文档风格门禁：规则见 docs/AGENTS.md 的写作规则表。
 
 用法：
-    python3 tools/check_doc_style.py               # 检查 DEFAULT_TARGETS
-    python3 tools/check_doc_style.py docs/*.md     # 只查列出的文件或目录
-    python3 tools/check_doc_style.py --list        # 打印实际生效的阈值
-    python3 tools/check_doc_style.py --json        # 输出 JSON
+    python3 scripts/check_doc_style.py               # 检查 DEFAULT_TARGETS
+    python3 scripts/check_doc_style.py docs/*.md     # 只查列出的文件或目录
+    python3 scripts/check_doc_style.py --list        # 打印实际生效的阈值
+    python3 scripts/check_doc_style.py --json        # 输出 JSON
 
 阈值是规则，不是建议。改 THRESHOLDS / LIMITS / FACTS 等于改规则，需要第二人批准。
 退出码 0 = 通过；1 = 有违规。
@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# 通用预算：所有文档先套这一份，键含义见 constraints.md §1。
+# 通用预算：每条文档先套这一份，规则原文见 docs/AGENTS.md 的写作规则表。
 THRESHOLDS = {
     "cjk": 2200,        # 汉字上限。超出说明该删内容，不是该放宽阈值。
     "table_ratio": 0.25,
@@ -29,14 +29,24 @@ THRESHOLDS = {
 }
 
 # 逐文件覆盖：键是相对仓库根的路径，值是 THRESHOLDS 的子集。
-# 例：{"docs/spec.md": {"cjk": 1600}, "README.md": {"table_ratio": 0.1}}
+# 例：{"docs/content-format.md": {"cjk": 1600}, "README.md": {"table_ratio": 0.1}}
 # 放宽要写理由：规则类文档本身就是一张表，所以表格占比单独给高。
 LIMITS: dict[str, dict] = {
-    "constraints.md": {"table_ratio": 0.45},
     "comments.md": {"table_ratio": 0.40},
+    # 根 AGENTS.md 本身就是两张查找表：命令表与改前先读表占主体。
+    "AGENTS.md": {"table_ratio": 0.75},
     # 术语表本身就是一张表：它只装清单式事实，没有需要改成句子的因果。
     "docs/terminology.md": {"table_ratio": 0.95},
-    # 历史快照（constraints.md §3）：评审记录只增不改，不参与现行预算。
+    # 归属表与规则表都是清单式事实；正文已按一段一行压到最少行数。
+    "docs/AGENTS.md": {"table_ratio": 0.5},
+    "docs/AGENTS.zh.md": {"table_ratio": 0.5},
+    # op 表加上一段一行的正文；表格仍是少数行。
+    "docs/content-format.md": {"table_ratio": 0.45},
+    "docs/content-format.zh.md": {"table_ratio": 0.45},
+    # 六段式规则的段名用加粗承担结构，不是介词强调。
+    "docs/defensive-patterns/general.md": {"bold_per_1k": 14},
+    "docs/defensive-patterns/general.zh.md": {"bold_per_1k": 14},
+    # 历史快照（docs/AGENTS.md：变更叙述的去处）：评审记录只增不改，不参与现行预算。
     "docs/engineering-review.md": {
         "cjk": 7200,
         "table_ratio": 0.60,
@@ -47,7 +57,7 @@ LIMITS: dict[str, dict] = {
 }
 
 # 导入参考件：整份复制自其他仓库，不按本仓库写作规则判定。
-# 它们仍受配对门禁的排除清单约束（tools/i18n/manifest.json）。
+# 它们仍受配对门禁的排除清单约束（scripts/i18n/manifest.json）。
 IMPORTED = {
     "docs/i18n/terminology.md",
     "docs/i18n/style-samples.md",
@@ -55,14 +65,19 @@ IMPORTED = {
 }
 
 # 默认检查范围：文件或目录，不存在的只提示不报错。
-DEFAULT_TARGETS = ("README.md", "docs", "constraints.md", "comments.md")
+DEFAULT_TARGETS = ("README.md", "AGENTS.md", "comments.md", "docs")
 
 # 跨文件事实唯一性：事实字符串 -> 唯一允许写它的文件。留空则跳过该检查。
-# 例：{"3 次重试": "docs/spec.md"}
-FACTS: dict[str, str] = {}
+# 段落换行不在这里判：它归 scripts/verify-md-wrap.ts。
+FACTS: dict[str, str] = {
+    # 证据要求只写在根 AGENTS.md；其他页面链接它。
+    "attach the commands and their output": "AGENTS.md",
+    # 写作准则原件只写在 docs/AGENTS.md；评审清单与流程文件链接它。
+    "One paragraph per line": "docs/AGENTS.md",
+    "A green gate proves only the recorded check": "docs/AGENTS.md",
+}
 
 SKIP_DIRS = {"third_party", "vendor", "generated", "dist", "build", "out", "node_modules", ".git"}
-MAX_PARAGRAPH_LINES = 4
 
 # 装饰性措辞：出现即违规，除非能给出判据（那就改写，而不是加豁免）。
 BANNED = [
@@ -102,38 +117,6 @@ def volume(text: str) -> int:
     return cjk(text) + len(re.findall(r"[A-Za-z]", text))
 
 
-def prose_lines(text: str) -> list[str]:
-    """同 body_lines，但把空行留成空串，供 paragraphs 识别段落断点。"""
-    out, in_fence = [], False
-    for line in text.splitlines():
-        if line.strip().startswith("```"):
-            in_fence = not in_fence
-            continue
-        if not in_fence:
-            out.append(line if line.strip() else "")
-    return out
-
-
-def paragraphs(lines: list[str]) -> list[list[str]]:
-    """空行、标题、表格、列表、缩进行都是段落断点。"""
-    paras, cur = [], []
-    for line in lines:
-        solid = (
-            not line
-            or LIST_RE.match(line)
-            or line.lstrip().startswith(("|", "#", ">"))
-            or line[:1].isspace()
-        )
-        if solid and cur:
-            paras.append(cur)
-            cur = []
-        if not solid:
-            cur.append(line)
-    if cur:
-        paras.append(cur)
-    return paras
-
-
 def check_file(limits: dict, text: str) -> list[str]:
     lines = body_lines(text)
     bad: list[str] = []
@@ -141,7 +124,7 @@ def check_file(limits: dict, text: str) -> list[str]:
 
     if c > limits["cjk"]:
         bad.append(f"字数 {c} > {limits['cjk']} 汉字：删内容，别放宽阈值")
-    table = sum(1 for l in lines if l.lstrip().startswith("|")) / max(len(lines), 1)
+    table = sum(1 for line in lines if line.lstrip().startswith("|")) / max(len(lines), 1)
     if table > limits["table_ratio"]:
         bad.append(f"表格占非空行 {table:.0%} > {limits['table_ratio']:.0%}：改用句子写因果")
     density = bold * 1000 / max(volume(text), 1)
@@ -160,10 +143,6 @@ def check_file(limits: dict, text: str) -> list[str]:
             if word in line:
                 bad.append(f"禁用措辞「{word}」 行 {i}：删掉或换成判据")
 
-    for para in paragraphs(prose_lines(text)):
-        if len(para) > MAX_PARAGRAPH_LINES:
-            bad.append(f"段落 {len(para)} 行 > {MAX_PARAGRAPH_LINES}：行 {para[0][:24]}…")
-
     for i, line in enumerate(text.splitlines(), 1):
         if re.search(r"≤|≥|不超过|不大于|以上|以内|上限|阈值|预算", line):
             continue  # 阈值声明，不是测量值
@@ -174,7 +153,7 @@ def check_file(limits: dict, text: str) -> list[str]:
 
 
 def check_facts(texts: dict[str, str]) -> list[str]:
-    """跨文件事实只准一个文件写，其余改成链接（constraints.md §3）。"""
+    """跨文件事实只准一个文件写，其余改成链接（docs/AGENTS.md 的归属表）。"""
     bad = []
     emphasis = re.compile(r"[*_]")
     stripped = {n: emphasis.sub("", CODE_SPAN.sub("", t)) for n, t in texts.items()}
