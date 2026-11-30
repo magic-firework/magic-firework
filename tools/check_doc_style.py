@@ -34,6 +34,8 @@ THRESHOLDS = {
 LIMITS: dict[str, dict] = {
     "constraints.md": {"table_ratio": 0.45},
     "comments.md": {"table_ratio": 0.40},
+    # 术语表本身就是一张表：它只装清单式事实，没有需要改成句子的因果。
+    "docs/terminology.md": {"table_ratio": 0.95},
     # 历史快照（constraints.md §3）：评审记录只增不改，不参与现行预算。
     "docs/engineering-review.md": {
         "cjk": 7200,
@@ -42,6 +44,14 @@ LIMITS: dict[str, dict] = {
         "arrows": 25,
         "em_dash": 40,
     },
+}
+
+# 导入参考件：整份复制自其他仓库，不按本仓库写作规则判定。
+# 它们仍受配对门禁的排除清单约束（tools/i18n/manifest.json）。
+IMPORTED = {
+    "docs/i18n/terminology.md",
+    "docs/i18n/style-samples.md",
+    "docs/i18n/translation-prompt.md",
 }
 
 # 默认检查范围：文件或目录，不存在的只提示不报错。
@@ -225,8 +235,11 @@ def main(argv: list[str]) -> int:
         print(f"没有找到可检查的文档：{', '.join(targets)}")
         return 0
 
-    names = [display(f) for f in files]
-    texts = {n: load(f) for n, f in zip(names, files)}
+    all_files = [(display(f), f) for f in files]
+    skipped = [name for name, _ in all_files if name in IMPORTED]
+    kept = [(name, f) for name, f in all_files if name not in IMPORTED]
+    names = [name for name, _ in kept]
+    texts = {name: load(f) for name, f in kept}
     failed = 0
     payload: dict[str, list[str]] = {}
     for name in names:
@@ -240,6 +253,9 @@ def main(argv: list[str]) -> int:
         failed += bool(bad)
 
     total = len(names)
+    if skipped and not as_json:
+        for name in skipped:
+            print(f"[skip] {name}：导入参考件，不按本仓库写作规则检查")
     if FACTS:
         extra = check_facts(texts)
         if not as_json:
@@ -249,6 +265,8 @@ def main(argv: list[str]) -> int:
         payload["__facts__"] = extra
         failed += bool(extra)
         total += 1
+
+    payload["__skipped__"] = skipped
 
     if as_json:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
