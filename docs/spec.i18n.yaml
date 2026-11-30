@@ -1,0 +1,48 @@
+# Bilingual-pair record for docs/spec.md.
+# Canonical form; do not hand-edit.
+# One entry per heading section holds the sha256 (16 hex) of each side's blocks
+# outside fenced code and generated regions.
+# Re-record (from the repository root):
+#   npm run i18n:write -- docs/spec.md
+/magic-firework-spec-behavior-contract:
+  en: 01352a42144638cf
+  zh: 4101593c131bc20d
+/magic-firework-spec-behavior-contract/2-behavior-contract-spec:
+  en: d2934f21dcfad89b
+  zh: ac3aed6e9ba8d808
+/magic-firework-spec-behavior-contract/2-behavior-contract-spec/20-vocabulary-and-layered-limits:
+  en: 8f7b43db6e0181c9
+  zh: ab3bf4a307efe1e0
+/magic-firework-spec-behavior-contract/2-behavior-contract-spec/21-c1--content-and-identity-contract:
+  en: 362c5612bab754f1
+  zh: 73ca5ba98ae10e98
+/magic-firework-spec-behavior-contract/2-behavior-contract-spec/22-c2--program-semantics-contract:
+  en: e2d2d18f4d64c8ab
+  zh: 603aff019b049136
+/magic-firework-spec-behavior-contract/2-behavior-contract-spec/23-c3--attribute-layering-and-precedence:
+  en: b3936d0a4dec30fa
+  zh: bd5dfeae1b7fcdaf
+/magic-firework-spec-behavior-contract/2-behavior-contract-spec/24-c4--flight-and-collision-contract:
+  en: 35e322cc95fc8bff
+  zh: 0288d70ef03254a3
+/magic-firework-spec-behavior-contract/2-behavior-contract-spec/25-c5--baking-budget-and-cache-contract:
+  en: 2c1e2e829c58a589
+  zh: 7b629ed99505bae7
+/magic-firework-spec-behavior-contract/2-behavior-contract-spec/26-c6--network-protocol-contract:
+  en: 40661bd5a3f48542
+  zh: d55a61c50ebb1a08
+/magic-firework-spec-behavior-contract/2-behavior-contract-spec/27-c7--lifecycle-and-persistence-contract:
+  en: 181eae347e9b2256
+  zh: 6406390fefe45b0c
+/magic-firework-spec-behavior-contract/2-behavior-contract-spec/28-c8--creation-loop-contract:
+  en: 2f2f273600c5a55c
+  zh: 6204d0839d033135
+/magic-firework-spec-behavior-contract/2-behavior-contract-spec/29-c9--errors-and-trust-boundaries:
+  en: 4a86a02ce2b813e0
+  zh: 58c163096a57f62b
+/magic-firework-spec-behavior-contract/2-behavior-contract-spec/210-where-the-invariants-live:
+  en: e874d23e8d0513ae
+  zh: a455611a82594132
+/magic-firework-spec-behavior-contract/2-behavior-contract-spec/211-known-contract-drift:
+  en: 26252789f5a2e567
+  zh: a05721b879dfd342
