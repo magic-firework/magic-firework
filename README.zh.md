@@ -1,0 +1,30 @@
+# Magic Firework
+
+[English](README.md) | 中文
+
+一个 Minecraft 烟花模组。
+
+## 运行要求
+
+- Gradle 自身需要 **JDK 25+**（Fabric Loom 1.19 要求）。wrapper 会通过
+  [`gradle/gradle-daemon-jvm.properties`](gradle/gradle-daemon-jvm.properties) 自动取用它，
+  所以 `JAVA_HOME` 可以指向别处——只要机器上装了 JDK 25 即可。
+- 模组按 **Java 17** 编译（Minecraft 1.20.1），`fabric.mod.json` 声明 `java >= 17`。
+
+## 构建
+
+```bash
+./gradlew build
+```
+
+## 文档
+
+契约文档以英文与简体中文两种语言维护；分层、接缝与门禁从 [`docs/impl.zh.md`](docs/impl.zh.md) 读起，
+`npm run i18n:check` 验证每一对都完整且一致。
+
+## 许可证
+
+本项目采用 **Mozilla Public License 2.0（MPL-2.0）**。全文见 [LICENSE](LICENSE)。
+
+简单说：你可以使用、修改并再分发这个模组，包括放进闭源整合包；但如果你分发了 MPL 覆盖源文件的修改版本，
+这些修改文件必须以源码形式按 MPL-2.0 提供。

@@ -1,0 +1,21 @@
+# Bilingual-pair record for README.md.
+# Canonical form; do not hand-edit.
+# One entry per heading section holds the sha256 (16 hex) of each side's blocks
+# outside fenced code and generated regions.
+# Re-record (from the repository root):
+#   npm run i18n:write -- README.md
+/magic-firework:
+  en: 63083caf0a81566f
+  zh: 7cc095c1ac2bc014
+/magic-firework/requirements:
+  en: 2568ad4e781a9322
+  zh: d9180d2b6c49ef5a
+/magic-firework/build:
+  en: b09ff23eb8ce9780
+  zh: 7f72cbf6fe8b99f1
+/magic-firework/documentation:
+  en: e79d71baad5a9525
+  zh: e2572faca708b92f
+/magic-firework/license:
+  en: 12ced8e49ef3b18a
+  zh: 9c75aa1e76cee083

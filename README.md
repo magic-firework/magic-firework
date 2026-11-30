@@ -1,5 +1,7 @@
 # Magic Firework
 
+English | [中文](README.zh.md)
+
 a firework mod for minecraft
 
 ## Requirements
@@ -15,6 +17,11 @@ a firework mod for minecraft
 ```bash
 ./gradlew build
 ```
+
+## Documentation
+
+The contract pages are maintained in English and Simplified Chinese; start at [`docs/impl.md`](docs/impl.md) for the
+layering, seams, and gates, and `npm run i18n:check` verifies that every pair is complete and consistent.
 
 ## License
 
