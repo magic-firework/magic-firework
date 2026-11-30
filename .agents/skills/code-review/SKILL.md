@@ -1,0 +1,18 @@
+---
+name: code-review
+description: Use before requesting review on a change, or before approving one, to apply the documentation rules a gate cannot decide and to check that every contract change moved its home.
+---
+
+# Code review
+
+Review is the only gate for five of the nine writing rules, and a green gate proves only what the documentation standard's gate-limits section says it proves. Work the list below against the diff; each item is answered with a reason or a reference, never with a bare checkmark.
+
+- Rule 1, current state only: a sentence that describes a previous state or this change is rewritten to state the behavior at HEAD, and the history moves to a commit message, a decision, or a postmortem.
+- Rule 4, classification: the page or section still reads as one class — tutorial, reference, decision, or postmortem — and a step list inside a reference is split out rather than left to age.
+- Rule 7, citations: every symbol, heading, and path resolves at HEAD, and no citation carries a line number or an absolute path.
+- Rule 8, no restatement or narration: a paragraph the code, a test name, or a diff already states is deleted, and wording about how the page was drafted never ships.
+- Rule 9, documents move with code: a changed schema bound, item tag layout, or observable behavior updates `docs/content-format.md` or the owning module `README.md` in the same commit, and a documentation pair lands as its three files together.
+
+Two checks sit outside the rules and still fail review. A rule exception claimed in the diff must name its second approver and its record under `docs/decisions/`. A gate threshold, assertion, or test deleted or loosened in the same change needs its own commit, with the moved behavior named.
+
+The authoritative rule text is `docs/AGENTS.md`; this page only says what to inspect, so a disagreement about wording is resolved there.
