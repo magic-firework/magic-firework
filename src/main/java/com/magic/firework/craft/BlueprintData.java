@@ -5,7 +5,7 @@ import java.util.List;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 
-// @contract: the {@code MagicFireworkBlueprint} tag layout; docs/spec.md §2.8 C8 owns the shape.
+// @contract: the {@code MagicFireworkBlueprint} tag layout; {@link #written} and {@link #cost} are its only producer and readers.
 /**
  * <pre>
  * MagicFireworkBlueprint: {
