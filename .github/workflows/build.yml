@@ -56,6 +56,21 @@ jobs:
       # comments.md §3: density, block length, banned words, TODO format.
       - name: check the code comments
         run: python tools/check_comments.py src
+      # docs/i18n/README.md: the pairing gate lives in tools/i18n/ and runs
+      # TypeScript directly on Node 22, so it has no build step.
+      - name: setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: install the pairing gate
+        run: npm ci
+      - name: typecheck the pairing gate
+        run: npm run typecheck
+      - name: test the pairing gate
+        run: npm test
+      - name: check the translation pairing
+        run: npm run i18n:check
 
   # The main-protection ruleset requires a check named `build`, and a skipped
   # job never satisfies a required check, so this job runs on every trigger.
