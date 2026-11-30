@@ -1,0 +1,30 @@
+# Bilingual-pair record for docs/i18n/translation-rules.md.
+# Canonical form; do not hand-edit.
+# One entry per heading section holds the sha256 (16 hex) of each side's blocks
+# outside fenced code and generated regions.
+# Re-record (from the repository root):
+#   npm run i18n:write -- docs/i18n/translation-rules.md
+/translation-rules:
+  en: c00977a09adb532d
+  zh: 39c944819c691070
+/translation-rules/faithfulness:
+  en: 8ce28f619f598d6e
+  zh: 534665b511cc9a3f
+/translation-rules/voice:
+  en: c4eb3ba257494ea9
+  zh: ab9a6d39cf331ef9
+/translation-rules/structure-preservation:
+  en: 1a75e2d316f8da2c
+  zh: 67e29dbce063f1ca
+/translation-rules/terminology:
+  en: a1fb981dc4c70cd9
+  zh: 249efb038044855f
+/translation-rules/typography:
+  en: 72db28dd42304a65
+  zh: 59ef38695156bfaf
+/translation-rules/quality-bar:
+  en: c24c622344073190
+  zh: c3a98eb16cb73836
+/translation-rules/references:
+  en: 31d651937c72a2c5
+  zh: 54d424132cf6c4c9
