@@ -25,11 +25,11 @@
 
 ## 门禁：verify-translation-pairing
 
-`npm run i18n:check` 对全语料执行 [`tools/i18n/`](../../tools/i18n) 里的门禁；`npm ci` 安装它的依赖，CI 在 Gradle 之前跑这一步。它机械地执行这份约定：
+`npm run i18n:check` 对全语料执行 [`scripts/i18n/`](../../scripts/i18n) 里的门禁；`npm ci` 安装它的依赖，CI 在 Gradle 之前跑这一步。它机械地执行这份约定：
 
 1. 范围内的每篇文档都有完整配对。README 发现按文件名且大小写不敏感，因此今后出现的 `sub/readme.md` 不需要改 manifest 就进范围。
 2. 任何已存在的配对产物都完整且一致：三个文件齐全、记录为规范形态且条目等于按当前内容算出的条目、两侧都带语言切换行、每条普通相对文档链接都用本侧 locale、生成区域在 locale 归一化后字节相同、结构签名按序一致。
-3. [`manifest.json`](../../tools/i18n/manifest.json) 里列为 excluded 的文件没有 `.zh.md`，也没有 `.i18n.yaml`；排除件出现了任一产物只报告，门禁永不删除文件。
+3. [`manifest.json`](../../scripts/i18n/manifest.json) 里列为 excluded 的文件没有 `.zh.md`，也没有 `.i18n.yaml`；排除件出现了任一产物只报告，门禁永不删除文件。
 
 `npm run i18n:list` 每对打印一行：`ok`、`missing`、`out-of-sync`，或第一条违规的类别。它永不失败；不是 `ok` 的行就是普通检查会拒绝的内容。
 
@@ -43,9 +43,9 @@
 
 **范围**：根 `README.md`、任意层级下非 vendor 的 README，以及 `docs/**` 下所有活跃文档。发现是自动的，`docs/` 下新增文档落地即进范围；manifest 里没有逐文件上线清单。
 
-**发现阶段排除**：`.git`、`.gradle`、`build`、`out`、`bin`、`run`、`logs`、`.pi`、`.vscode`、`.settings`、`.ruff_cache`、`node_modules`、`tools/fixtures`。这些目录装的是构建产物、本地状态或夹具语料，不是要演进的文档。
+**发现阶段排除**：`.git`、`.gradle`、`build`、`out`、`bin`、`run`、`logs`、`.pi`、`.vscode`、`.settings`、`.ruff_cache`、`node_modules`、`scripts/fixtures`。这些目录装的是构建产物、本地状态或夹具语料，不是要演进的文档。
 
-**范围外**：根目录的 `constraints.md`、`comments.md`，以及导入的设计说明 `intent.md`、`impl.md` 与它们的 `.zh.md` 对侧。它们是这套机制的参考资料，不是本仓库维护的文档；以后要收进来，就移到 `docs/` 下。
+**范围外**：根目录的 `AGENTS.md`、`comments.md` 与 `.agents/skills/**` 是会话与流程说明，不是要维护的页面，保持单语；范围覆盖根 `README.md` 与 `docs/**` 下的每一页。
 
 生成区域不承载译文：生成器把相同字节写进两侧，只把配对文档链接本地化。因此重新生成区域从不需要手工更新中文，也不需要重录。本仓库目前没有生成器；区域语法由门禁的测试钉住，第一个生成器不可能与检查产生分歧。
 

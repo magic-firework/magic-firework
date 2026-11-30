@@ -25,11 +25,11 @@ This repository maintains every document in scope in English and Simplified Chin
 
 ## The gate: verify-translation-pairing
 
-`npm run i18n:check` runs the gate in [`tools/i18n/`](../../tools/i18n) over the whole corpus; `npm ci` installs its dependencies, and CI runs it before Gradle. It enforces the contract mechanically:
+`npm run i18n:check` runs the gate in [`scripts/i18n/`](../../scripts/i18n) over the whole corpus; `npm ci` installs its dependencies, and CI runs it before Gradle. It enforces the contract mechanically:
 
 1. Every document in scope has a complete pair. README discovery matches the basename case-insensitively, so a future `sub/readme.md` enters scope without a manifest edit.
 2. Every pair artifact that exists is complete and consistent: the three files are present, the record is canonical and its entries equal the entries computed from the current contents, both sides carry the language switcher, every ordinary relative document link uses its own side's locale, generated regions are byte-identical after locale normalization, and the structural signatures agree in order.
-3. Files listed in [`manifest.json`](../../tools/i18n/manifest.json) as excluded have no `.zh.md` and no `.i18n.yaml`; an excluded document that gains either is reported, never deleted.
+3. Files listed in [`manifest.json`](../../scripts/i18n/manifest.json) as excluded have no `.zh.md` and no `.i18n.yaml`; an excluded document that gains either is reported, never deleted.
 
 `npm run i18n:list` prints one row per pair, `ok`, `missing`, `out-of-sync`, or the class of the first violation. It never fails; the rows that are not `ok` identify what the normal check rejects.
 
@@ -43,9 +43,9 @@ The gate's limit, stated plainly: **a green gate means the pair was confirmed co
 
 **Scope**: the root `README.md`, every non-vendor README at any depth, and every active document under `docs/**`. Discovery is automatic, so a new document under `docs/` enters scope the moment it lands; the manifest holds no per-file rollout list.
 
-**Discovery exclusions**: `.git`, `.gradle`, `build`, `out`, `bin`, `run`, `logs`, `.pi`, `.vscode`, `.settings`, `.ruff_cache`, `node_modules`, and `tools/fixtures`. These trees hold build output, local state, or fixture corpora, not evolving documents.
+**Discovery exclusions**: `.git`, `.gradle`, `build`, `out`, `bin`, `run`, `logs`, `.pi`, `.vscode`, `.settings`, `.ruff_cache`, `node_modules`, and `scripts/fixtures`. These trees hold build output, local state, or fixture corpora, not evolving documents.
 
-**Outside scope**: the root `constraints.md`, `comments.md`, and the imported design notes `intent.md` and `impl.md` with their `.zh.md` counterparts. They are reference material for this mechanism rather than maintained documents; a later change may bring them in by moving them under `docs/`.
+**Outside scope**: the root `AGENTS.md`, `comments.md`, and `.agents/skills/**` are session and process instructions rather than maintained pages, so they stay single-language; scope covers the root `README.md` and every page under `docs/**`.
 
 Generated regions carry no translated prose: a generator writes identical bytes into both sides and localizes only paired-document links. Regenerating a region therefore never requires a manual Chinese update or a new record. This repository has no generator yet; the region grammar is pinned by the gate's tests so that the first generator cannot disagree with the check.
 

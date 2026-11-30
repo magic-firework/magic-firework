@@ -30,7 +30,7 @@
 - 行内代码（命令、flag、配置键、文件路径、事件名、API 名、版本号）：原样保留，从不翻译或重排；
 - 链接与锚点：每个相对文档链接必须保持相同的语义目标和完全相同的 query/fragment 后缀。目标属于活跃双语语料时，英文侧使用其 `.md` 路径，中文侧使用其 `.zh.md` 路径；该范围内缺少对侧属于错误，范围外的目标保留原路径。外部 URL、图片与纯页内 fragment 保持不变。语言切换行仍是显式跨 locale 例外；在 GitHub 以外位置渲染的 README 可以按 [README.md](README.zh.md) 的规定，使用指向确切对侧文件的规范公开仓库 URL。链接**文字**翻译。
 
-本仓库的 Markdown 约定对 `.zh.md` 文件原样生效：`python3 tools/check_doc_style.py` 同时检查两侧，每个文件末尾恰好一个换行。
+本仓库的 Markdown 约定对 `.zh.md` 文件原样生效：`python3 scripts/check_doc_style.py` 同时检查两侧，每个文件末尾恰好一个换行。
 
 ## 术语
 

@@ -11,6 +11,9 @@
 | language switcher | 语言切换行 | H1 之后唯一合法的跨语种链接 |
 | re-record | 重录 | 用 `npm run i18n:write` 重新确认一对 |
 | gate | 门禁 | 能写成检查、写进 CI 的约束 |
+| defensive pattern | 防御式规则 | 由真实缺陷抽出的、带评审判据的规则 |
+| postmortem | 事故复盘 | 记录出过什么事；目录或路径中的 `postmortem` 保持代码形式 |
+| cookbook | 实操手册 | 可重复的操作步骤；目录或路径中的 `cookbook` 保持代码形式 |
 | seam | 接缝 | 可替换、可在纯 JVM 测试里驱动的边界 |
 | contract | 契约 | 可观察行为与可执行验收 |
 | drift | 漂移 | 文档、schema 与实现互不一致 |
