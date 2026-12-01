@@ -6,7 +6,7 @@ This directory holds the defect classes this repository has shipped, written so 
 
 ## Why these rules
 
-Four habits cover what follows, and each rule in `general.md` applies one of them: make correctness explicit in the structure instead of compensating for it later; keep one declaration per contract; account for every input you drop; require evidence a reviewer can rerun.
+Four habits underlie the rules here and govern new ones: make correctness explicit in the structure rather than compensating for it later; keep one declaration per contract; account for every input you drop; require evidence a reviewer can rerun.
 
 ## Changing → Read
 
@@ -27,6 +27,4 @@ A rule enters only after a defect of that class has landed here at least once an
 
 ## Adding a rule
 
-Add the rule to `general.md` with all six parts, give it a negative example a reviewer can check against the diff, and land the pair of the page in the same change. A criterion that cannot be applied to a diff does not enter.
-
-Rules a gate can decide move into `scripts/verify-*.ts`; the rule text stays here and the gate header quotes it.
+Add it to `general.md` with all six parts and land the pair of the page in the same change. A criterion that cannot be applied to a diff does not enter. Rules a gate can decide move into `scripts/verify-*.ts`; the rule text stays here and the gate header quotes it.

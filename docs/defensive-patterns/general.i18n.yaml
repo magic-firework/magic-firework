@@ -5,14 +5,14 @@
 # Re-record (from the repository root):
 #   npm run i18n:write -- docs/defensive-patterns/general.md
 /generalmd:
-  en: 527b425678a3ea2f
-  zh: f00e8118b2d0a388
+  en: ae41543c342b6169
+  zh: bf80664caee98a76
 /generalmd/validate-a-count-before-you-allocate-it:
-  en: 311149689d4530c2
-  zh: 84deb5a3dd1bbf16
+  en: 18cf06337441c8c9
+  zh: b254355b4a2f15b7
 /generalmd/keep-one-declaration-per-contract:
-  en: 97646f00e49fb7b8
-  zh: cfd12412ebbabb16
+  en: 7b0f6ec3d5e17541
+  zh: 9f5fa1928bd4cb56
 /generalmd/account-for-every-discarded-input:
-  en: 8ae970a0c253c528
-  zh: f6ac8a4b39f11fed
+  en: 3cb24267b016161f
+  zh: ca6d72462c6ceaf4

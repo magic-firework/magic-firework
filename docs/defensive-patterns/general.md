@@ -2,15 +2,15 @@
 
 English | [中文](general.zh.md)
 
-Each rule names a defect class this repository has shipped, states the criterion a reviewer applies, and records what does not count as a violation.
+Each rule carries the six parts [README.md](README.md) fixes, in that order. An exception to any rule here needs a second reviewer and a record under `docs/decisions/`.
 
 ## Validate a count before you allocate it
 
-**Defect class.** A count taken from a packet, a file, or an item is used to size an allocation or bound a loop before it is compared to a limit, so one hostile integer becomes an allocation failure or a stalled tick. First seen as ENG-03.
+**Defect class.** A count taken from a packet, a file, or an item is used to size an allocation or bound a loop before it is compared to a limit. First seen as ENG-03.
 
 **Review criterion.** Every count read from outside the process is compared to a named limit before any allocation or loop over it; the limit lives with the other limits, and the rejection path names the field it rejected.
 
-**Not a violation.** Fixed-size protocol fields; a count already bounded by its type where the bound is stated at the read site; fixture corpora under `scripts/fixtures`. An exception needs a second reviewer and a record under `docs/decisions/`.
+**Not a violation.** Fixed-size protocol fields; a count already bounded by its type where the bound is stated at the read site; fixture corpora under `scripts/fixtures`.
 
 **Positive example.** `CloudProtocol` rejects a point count above `FireworkLimits.maxPointsPerShow` before it allocates, and `CloudProtocolReadLimitTest.aHostilePointCountIsRejectedBeforeAnyAllocation` pins that order.
 
@@ -18,11 +18,11 @@ Each rule names a defect class this repository has shipped, states the criterion
 
 ## Keep one declaration per contract
 
-**Defect class.** The same bound or field set is written once in the schema, once in the parser, and once in a page, so any edit makes the other two wrong and no reader can tell which one to trust. First seen as ENG-05.
+**Defect class.** The same bound or field set is written once in the schema, once in the parser, and once in a page. First seen as ENG-05.
 
 **Review criterion.** Every bound or field set names its single declaring file; every other location is a link, is derived from the declaration, or is pinned by a parity test that fails when either side moves.
 
-**Not a violation.** Explanatory prose about the same fact; a test that restates a constant to prove both sides agree. Allowing a second copy of a bound needs a second reviewer and a record under `docs/decisions/`.
+**Not a violation.** Explanatory prose about the same fact; a test that restates a constant to prove both sides agree.
 
 **Positive example.** `SchemaParityTest` reads `firework.schema.json` and asserts that `maxItems` equals `FireworkLimits.maxNestingNodes` and `items.maximum` equals `maxNestingNodes - 1`, so either side moving turns CI red.
 
@@ -30,11 +30,11 @@ Each rule names a defect class this repository has shipped, states the criterion
 
 ## Account for every discarded input
 
-**Defect class.** A parse failure is swallowed while the documentation still promises to keep the previous version, so the reader expects a bad file to be harmless and gets a vanished entry plus a log line nothing can locate. First seen as ENG-01.
+**Defect class.** A parse failure is swallowed while the documentation still promises to keep the previous version. First seen as ENG-01.
 
 **Review criterion.** Every drop path names the value it discarded, records it with the fields that locate it, and the pages and gates describe the same behavior; returning a default that hides the failure is also a violation.
 
-**Not a violation.** An empty catch whose parameter is `ignored` and whose comment says why nothing is required; an exception the caller handles explicitly. An exception needs a second reviewer and a record under `docs/decisions/`.
+**Not a violation.** An empty catch whose parameter is `ignored` and whose comment says why nothing is required; an exception the caller handles explicitly.
 
 **Positive example.** `DefinitionLoader` drops a bad file with a `WARN` carrying its `ResourceLocation`, and its Javadoc and `content-format.md` state the same behavior: drop the file, keep no previous version.
 
