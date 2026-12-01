@@ -5,20 +5,20 @@
 # Re-record (from the repository root):
 #   npm run i18n:write -- docs/content-format.md
 /content-formatmd:
-  en: c17ee1d1338c6d00
-  zh: 1629c07e41613189
+  en: 309a1fbad715a6f0
+  zh: 844ca55f91b9b7c5
 /content-formatmd/profile:
-  en: aae5dab2b528cb8e
-  zh: fedfd0cf9632128d
+  en: c78582cc442f2d46
+  zh: dff96cbf75a7add3
 /content-formatmd/ops:
-  en: e5c17bd32dbff106
-  zh: 8613a8e7b9fdb721
+  en: 10c8d9c66107e770
+  zh: f8aacd3ed0ee5d25
 /content-formatmd/flight-and-time:
-  en: ad7f6dc634b27fc1
-  zh: b2048849cd21942e
+  en: 368e057242622eaa
+  zh: 9704f99486d6dbe0
 /content-formatmd/show-and-flicker:
   en: 8d68bb5823bca235
   zh: e5db53683a3bb792
 /content-formatmd/limits:
-  en: 05645f5f43aedd64
-  zh: d864b2dcdf4674ba
+  en: 31c949e4e0a02fc5
+  zh: 7a992e8198020ce2
