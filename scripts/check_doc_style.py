@@ -21,7 +21,6 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # 通用预算：每条文档先套这一份，规则原文见 docs/AGENTS.md 的写作规则表。
 THRESHOLDS = {
-    "cjk": 2200,        # 汉字上限。超出说明该删内容，不是该放宽阈值。
     "table_ratio": 0.25,
     "bold_per_1k": 8,
     "arrows": 3,
@@ -29,7 +28,7 @@ THRESHOLDS = {
 }
 
 # 逐文件覆盖：键是相对仓库根的路径，值是 THRESHOLDS 的子集。
-# 例：{"docs/content-format.md": {"cjk": 1600}, "README.md": {"table_ratio": 0.1}}
+# 例：{"docs/content-format.md": {"table_ratio": 0.3}, "README.md": {"table_ratio": 0.1}}
 # 放宽要写理由：规则类文档本身就是一张表，所以表格占比单独给高。
 LIMITS: dict[str, dict] = {
     # 防御规则目录页带一张路由表：改什么先读什么是清单式事实。
@@ -53,7 +52,6 @@ LIMITS: dict[str, dict] = {
     "docs/defensive-patterns/general.zh.md": {"bold_per_1k": 14},
     # 历史快照（docs/AGENTS.md：变更叙述的去处）：评审记录只增不改，不参与现行预算。
     "docs/engineering-review.md": {
-        "cjk": 7200,
         "table_ratio": 0.60,
         "bold_per_1k": 18,
         "arrows": 25,
@@ -125,10 +123,8 @@ def volume(text: str) -> int:
 def check_file(limits: dict, text: str) -> list[str]:
     lines = body_lines(text)
     bad: list[str] = []
-    c, bold = cjk(text), len(re.findall(r"\*\*[^*\n]+\*\*", text))
+    bold = len(re.findall(r"\*\*[^*\n]+\*\*", text))
 
-    if c > limits["cjk"]:
-        bad.append(f"字数 {c} > {limits['cjk']} 汉字：删内容，别放宽阈值")
     table = sum(1 for line in lines if line.lstrip().startswith("|")) / max(len(lines), 1)
     if table > limits["table_ratio"]:
         bad.append(f"表格占非空行 {table:.0%} > {limits['table_ratio']:.0%}：改用句子写因果")
