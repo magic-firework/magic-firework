@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 export const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 /** Files and directories every documentation gate reads by default. */
-export const INCLUDE = ['README.md', 'AGENTS.md', 'comments.md', 'docs']
+export const INCLUDE = ['README.md', 'AGENTS.md', 'docs']
 
 /** Frozen snapshots and imported reference pages: never rewritten, never judged. */
 export const FROZEN_OR_IMPORTED = [

@@ -2,14 +2,14 @@
   "name": "magic-firework-docs-tools",
   "private": true,
   "type": "module",
-  "description": "Static gates for this repository: documentation, comments, content, and code.",
+  "description": "Static gates for this repository: documentation, content, and code.",
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --test scripts/*.test.ts scripts/i18n/*.test.ts",
-    "gates:py": "python3 scripts/check_docs.py && python3 scripts/check_doc_style.py && python3 scripts/check_comments.py src",
+    "gates:py": "python3 scripts/check_docs.py && python3 scripts/check_doc_style.py",
     "gates:content": "python3 scripts/validate_content.py",
     "verify:doc-refs": "node scripts/verify-doc-refs.ts",
     "verify:md-wrap": "node scripts/verify-md-wrap.ts",

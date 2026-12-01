@@ -22,6 +22,6 @@ A claim that work is done is accepted only when it attaches the commands and the
 | If you change | Read first |
 |---|---|
 | a page under `docs/` | `docs/AGENTS.md` |
-| a comment or a file header | `comments.md` |
+| a comment or a file header | `docs/AGENTS.md` |
 | a parse, network, persistence, or limit boundary | `docs/defensive-patterns/general.md` |
 | anything, before claiming done | `.agents/skills/pre-push-checks/SKILL.md` |

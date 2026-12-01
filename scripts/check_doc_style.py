@@ -32,7 +32,6 @@ THRESHOLDS = {
 # 例：{"docs/content-format.md": {"cjk": 1600}, "README.md": {"table_ratio": 0.1}}
 # 放宽要写理由：规则类文档本身就是一张表，所以表格占比单独给高。
 LIMITS: dict[str, dict] = {
-    "comments.md": {"table_ratio": 0.40},
     # 防御规则目录页带一张路由表：改什么先读什么是清单式事实。
     "docs/defensive-patterns/README.md": {"table_ratio": 0.35},
     "docs/defensive-patterns/README.zh.md": {"table_ratio": 0.35},
@@ -71,7 +70,7 @@ IMPORTED = {
 }
 
 # 默认检查范围：文件或目录，不存在的只提示不报错。
-DEFAULT_TARGETS = ("README.md", "AGENTS.md", "comments.md", "docs")
+DEFAULT_TARGETS = ("README.md", "AGENTS.md", "docs")
 
 # 跨文件事实唯一性：事实字符串 -> 唯一允许写它的文件。留空则跳过该检查。
 # 段落换行不在这里判：它归 scripts/verify-md-wrap.ts。

@@ -45,7 +45,7 @@
 
 **发现阶段排除**：`.git`、`.gradle`、`build`、`out`、`bin`、`run`、`logs`、`.pi`、`.vscode`、`.settings`、`.ruff_cache`、`node_modules`、`scripts/fixtures`。这些目录装的是构建产物、本地状态或夹具语料，不是要演进的文档。
 
-**范围外**：根目录的 `AGENTS.md`、`comments.md` 与 `.agents/skills/**` 是会话与流程说明，不是要维护的页面，保持单语；范围覆盖根 `README.md` 与 `docs/**` 下的每一页。
+**范围外**：根目录的 `AGENTS.md` 与 `.agents/skills/**` 是会话与流程说明，不是要维护的页面，保持单语；范围覆盖根 `README.md` 与 `docs/**` 下的每一页。
 
 生成区域不承载译文：生成器把相同字节写进两侧，只把配对文档链接本地化。因此重新生成区域从不需要手工更新中文，也不需要重录。本仓库目前没有生成器；区域语法由门禁的测试钉住，第一个生成器不可能与检查产生分歧。
 

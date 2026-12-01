@@ -11,7 +11,7 @@ Pick the row that covers what the change touched and run only that row. Running 
 
 | Surface the change touched | Minimum evidence |
 |---|---|
-| a page under `docs/`, `README.md`, `AGENTS.md`, or `comments.md` | `npm run gates` and `npm run i18n:check` |
+| a page under `docs/`, `README.md`, or `AGENTS.md` | `npm run gates` and `npm run i18n:check` |
 | Java under `src/main` or `src/client` | `./gradlew test` and `npm run gates` |
 | a schema, `src/main/resources/data/**`, or a content fixture | `npm run gates:content` and the fixture loop in `.github/workflows/build.yml` |
 | a gate script, its test, or `package.json` | `npm run typecheck`, `npm test`, and `npm run gates` |
