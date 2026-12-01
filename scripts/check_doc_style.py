@@ -41,8 +41,8 @@ LIMITS: dict[str, dict] = {
     "AGENTS.md": {"table_ratio": 0.75},
     # 术语表本身就是一张表：它只装清单式事实，没有需要改成句子的因果。
     "docs/terminology.md": {"table_ratio": 0.95},
-    # 归属表与规则表都是清单式事实；正文已按一段一行压到最少行数。
-    "docs/AGENTS.md": {"table_ratio": 0.5},
+    # 归属表与规则表都是清单式事实，正文只留绑定两张表的句子；压缩后表格占非空行三分之二，因为稀释比例的解释性段落已经搬去 code-review 与 commit-policy 两个技能。
+    "docs/AGENTS.md": {"table_ratio": 0.7},
     "docs/AGENTS.zh.md": {"table_ratio": 0.5},
     # op 表加上一段一行的正文；表格仍是少数行。
     "docs/content-format.md": {"table_ratio": 0.45},
