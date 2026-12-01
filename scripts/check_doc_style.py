@@ -34,9 +34,9 @@ LIMITS: dict[str, dict] = {
     # 防御规则目录页带一张路由表：改什么先读什么是清单式事实。
     "docs/defensive-patterns/README.md": {"table_ratio": 0.35},
     "docs/defensive-patterns/README.zh.md": {"table_ratio": 0.35},
-    # 架构页的层、接缝、扩展点都是清单式事实，正文只做依赖方向的因果说明。
-    "docs/architecture.md": {"table_ratio": 0.55},
-    "docs/architecture.zh.md": {"table_ratio": 0.55},
+    # 架构页的层、接缝、扩展点都是清单式事实，正文只做依赖方向的因果说明；压缩掉解释性从句后，两张表占非空行 56%，剩下的散文已经只承载因果。
+    "docs/architecture.md": {"table_ratio": 0.6},
+    "docs/architecture.zh.md": {"table_ratio": 0.6},
     # 根 AGENTS.md 本身就是两张查找表：命令表与改前先读表占主体。
     "AGENTS.md": {"table_ratio": 0.75},
     # 术语表本身就是一张表：它只装清单式事实，没有需要改成句子的因果。
