@@ -51,6 +51,7 @@
 
 **排除**（永不配对，门禁拒绝为它们建 `.zh.md` 或 `.i18n.yaml`）：
 
+- [AGENTS.md](../AGENTS.md)：文档标准以英文维护，它陈述维护者的规则，不是供单一语言读者消费的内容。
 - [engineering-review.md](../engineering-review.md)：冻结的评审快照，不是要演进的文档。
 - [terminology.md](../terminology.md)：本身中英对照——一张表同时装两种语言。
 - [terminology.md](terminology.md)：导入的参考术语表，本身中英对照。

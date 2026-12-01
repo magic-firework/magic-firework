@@ -1,6 +1,10 @@
 {
   "excluded": [
     {
+      "path": "docs/AGENTS.md",
+      "reason": "Single-language standard: it states maintenance rules for this repository, not content a reader consumes in one language; translating every rule edit would double each change for no reader."
+    },
+    {
       "path": "docs/engineering-review.md",
       "reason": "Frozen review snapshot: a point-in-time record, not an evolving document (docs/AGENTS.md, change-story routing)."
     },

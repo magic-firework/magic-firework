@@ -33,6 +33,9 @@ THRESHOLDS = {
 # 放宽要写理由：规则类文档本身就是一张表，所以表格占比单独给高。
 LIMITS: dict[str, dict] = {
     "comments.md": {"table_ratio": 0.40},
+    # 防御规则目录页带一张路由表：改什么先读什么是清单式事实。
+    "docs/defensive-patterns/README.md": {"table_ratio": 0.35},
+    "docs/defensive-patterns/README.zh.md": {"table_ratio": 0.35},
     # 架构页的层、接缝、扩展点都是清单式事实，正文只做依赖方向的因果说明。
     "docs/architecture.md": {"table_ratio": 0.55},
     "docs/architecture.zh.md": {"table_ratio": 0.55},

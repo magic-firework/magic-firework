@@ -11,6 +11,9 @@
 | language switcher | 语言切换行 | H1 之后唯一合法的跨语种链接 |
 | re-record | 重录 | 用 `npm run i18n:write` 重新确认一对 |
 | gate | 门禁 | 能写成检查、写进 CI 的约束 |
+| tutorial | 教程 | 一条通往某个结果的有序路径 |
+| reference | 参考 | 定义查找范围与当前行为，没有教学顺序 |
+| architecture | 架构 | 分层、依赖方向与接缝；不等于类型语义 |
 | defensive pattern | 防御式规则 | 由真实缺陷抽出的、带评审判据的规则 |
 | postmortem | 事故复盘 | 记录出过什么事；目录或路径中的 `postmortem` 保持代码形式 |
 | cookbook | 实操手册 | 可重复的操作步骤；目录或路径中的 `cookbook` 保持代码形式 |

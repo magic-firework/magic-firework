@@ -51,6 +51,7 @@ Generated regions carry no translated prose: a generator writes identical bytes 
 
 **Excluded** (never paired, and the gate rejects a `.zh.md` or `.i18n.yaml` for them):
 
+- [AGENTS.md](../AGENTS.md) — the documentation standard, maintained in English because it states rules for maintainers rather than content a reader consumes in one language.
 - [engineering-review.md](../engineering-review.md) — a frozen review snapshot, not an evolving document.
 - [terminology.md](../terminology.md) — bilingual by construction: one table holding both languages.
 - [terminology.md](terminology.md) — the imported reference glossary, bilingual by construction.
