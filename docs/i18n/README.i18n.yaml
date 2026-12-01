@@ -5,17 +5,14 @@
 # Re-record (from the repository root):
 #   npm run i18n:write -- docs/i18n/README.md
 /readmemd:
-  en: f0ce91e1f0cf69a6
-  zh: f0090dad1c562c00
+  en: 8fd0292ff33f2f75
+  zh: 86c72fa5a3c56fde
 /readmemd/the-pairing-contract:
-  en: 4f58528369095f60
-  zh: 04b8582b28ec92b9
+  en: 0f4e44243ff853af
+  zh: c871e23727b18e6f
 /readmemd/the-gate-verify-translation-pairing:
-  en: d1236f60c1eb5121
-  zh: aea9ac5d7947ff20
+  en: 9c00607b78183d03
+  zh: 7bdd5da9ee20fdf7
 /readmemd/scope-and-exclusions:
-  en: 354a852f6d111f1a
-  zh: c01058cd26488dba
-/readmemd/division-of-labor:
-  en: 070e4ac9bcb5cb23
-  zh: 53c5ff765718a518
+  en: 0b2f088c2a1ce36b
+  zh: 5dc395fa07a3ffec
