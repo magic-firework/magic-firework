@@ -16,8 +16,20 @@ Review is the only gate for the writing rules a check cannot decide, and a green
 - Rule 11, references: current files are relative links, and history is cited by tag, release, or issue rather than a bare commit hash or an absolute path.
 - Rule 12, titles: the first heading is the file name; a descriptive title belongs in the first sentence, not in the heading.
 
-Run the slop checklist in `docs/AGENTS.md` as a second pass: a duplicated rule, a status annotation, a hand-restated catalog, a reasoning transcript, a paragraph wall, or inflated emphasis each sends the paragraph back.
+Run the slop checklist below as a second pass; each item names a symptom and the rule it violates, and any hit sends the paragraph back.
+
+## Slop checklist
+
+- A duplicated rule (rule 3): keep one home and turn the rest into links.
+- A status annotation such as implemented, future, or not yet: the tree, manifests, and tests carry status instead.
+- A hand-restated catalog such as schema bounds, test inventories, or fixture lists: point at the schema, the test, or the fixture directory.
+- A reasoning transcript or a test walkthrough (rule 8): keep the contract or the durable reason and delete the derivation.
+- The same rationale beside every sibling method: state it once at the owning capability.
+- A paragraph wall carrying several rules and asides (rule 2): split it or demote the detail to its home.
+- Emphasis inflation (rule 5): when everything is bold, capitalized, or critical, nothing stands out.
 
 Two checks sit outside the rules and still fail review. A rule exception claimed in the diff must name its second approver and its record under `docs/decisions/`. A gate threshold, assertion, or test deleted or loosened in the same change needs its own commit, with the moved behavior named.
+
+The commit's own shape and the approvals it needs are [commit-policy](../commit-policy/SKILL.md)'s subject, not this page's.
 
 The authoritative rule text is `docs/AGENTS.md`; this page only says what to inspect, so a disagreement about wording is resolved there.

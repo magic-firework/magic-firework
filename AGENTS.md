@@ -4,11 +4,11 @@ Magic Firework is a Minecraft 1.20.1 firework mod built on Fabric, with a JSON p
 
 | If you change | Read first |
 |---|---|
-| a page under `docs/` | `docs/AGENTS.md` |
+| a page under `docs/`, or a comment or a file header | `docs/AGENTS.md` |
 | code under `src/` | `docs/architecture.md` |
-| a comment or a file header | `docs/AGENTS.md` |
 | a parse, network, persistence, or limit boundary | `docs/defensive-patterns/general.md` |
 | anything, before claiming done | `.agents/skills/pre-push-checks/SKILL.md` |
+| anything, once it is ready to commit | `.agents/skills/commit-policy/SKILL.md` |
 
 ## Evidence
 
