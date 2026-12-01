@@ -5,20 +5,20 @@
 # Re-record (from the repository root):
 #   npm run i18n:write -- docs/architecture.md
 /architecturemd:
-  en: 74723faaf1cd947a
-  zh: 08fe9fd26ba2e034
+  en: 35952cacefa45292
+  zh: 642cc56215f727da
 /architecturemd/layers:
-  en: 2bcbe9b248299272
-  zh: 9eb0b490eea3409e
+  en: 258050d558b396a9
+  zh: de1d8b2bdd4e3232
 /architecturemd/dependency-direction:
-  en: 43962a9b5115cc4b
-  zh: 2f4e83e9ab37a543
+  en: 5a7e39904073fb31
+  zh: 3d5504cc596b2834
 /architecturemd/seams:
   en: 2d1d4fb1e32bb247
   zh: 03396d972d6fe90d
 /architecturemd/runtime-lifecycle:
-  en: c4072a158de135df
-  zh: 8aff6bc862e8305e
+  en: afdac012dc95a2f3
+  zh: 89dfeab74e0fc8bf
 /architecturemd/extension-points:
   en: fd0a4a37accf0b9f
   zh: ecae68b462b93784
