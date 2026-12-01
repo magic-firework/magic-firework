@@ -28,7 +28,7 @@ Run the slop checklist below as a second pass; each item names a symptom and the
 - A paragraph wall carrying several rules and asides (rule 2): split it or demote the detail to its home.
 - Emphasis inflation (rule 5): when everything is bold, capitalized, or critical, nothing stands out.
 
-Two checks sit outside the rules and still fail review. A rule exception claimed in the diff must name its second approver and its record under `docs/decisions/`. A gate threshold, assertion, or test deleted or loosened in the same change needs its own commit, with the moved behavior named.
+Three checks sit outside the rules and still fail review. A rule exception claimed in the diff must name its second approver and its record under `docs/decisions/`. A gate threshold, assertion, or test deleted or loosened in the same change needs its own commit, with the moved behavior named. A page over its ceiling in `scripts/doc-budgets.json` goes back unless the same change moves or compresses, and a raised ceiling without a `Budget change` section is treated as a missing submission.
 
 The commit's own shape and the approvals it needs are [commit-policy](../commit-policy/SKILL.md)'s subject, not this page's.
 

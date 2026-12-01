@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "rule": "doc-budgets",
+  "ceilings": {
+    "AGENTS.md": 540,
+    "docs/AGENTS.md": 1160,
+    "docs/architecture.md": 600,
+    "docs/content-format.md": 580,
+    "docs/defensive-patterns/README.md": 300,
+    "docs/defensive-patterns/general.md": 560,
+    "docs/i18n/README.md": 1080
+  }
+}

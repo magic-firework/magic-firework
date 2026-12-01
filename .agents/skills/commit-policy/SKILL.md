@@ -21,12 +21,16 @@ These files need a second approver who is not the author:
 
 - `docs/AGENTS.md`
 - `scripts/check_doc_style.py`
+- `scripts/doc-budgets.json`
+- `.github/PULL_REQUEST_TEMPLATE.md`
 - CI configuration
 - lockfiles
 - assertions in existing tests
 
 When no second reviewer exists, the commit message states that and attaches the gate output. The approval is recorded as missing, never as given.
 
-## Changing a threshold or a check
+## Changing a threshold, a check, or a ceiling
 
 Relaxing a threshold, deleting a check, changing an assertion, or turning a failure into a skip is a separate commit that names the behavior that moved and the fact that moved with it. A gate that fails is not fixed by weakening it in the same commit that would have to pass.
+
+A change to `scripts/doc-budgets.json` is a threshold change under that rule; the order it must follow and the bound on one step live in `docs/AGENTS.md`'s Word budgets section, and the argument goes in the pull request's Budget change section.

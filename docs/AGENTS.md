@@ -55,7 +55,7 @@ A green gate proves only the recorded check on this exact content; it does not p
 
 ## Word budgets
 
-A page stays at or below its ceiling in `scripts/doc-budgets.json`; the gate counts whitespace-separated tokens over the whole file, so `wc -w` agrees with it, and budgeted pages are written in English. A ceiling is a trigger, not a verdict: being under one certifies nothing, and being over one starts a three-step decision rather than a deletion. Move a proposition that belongs to another home, delete the derivation around the propositions that remain, and only then raise the ceiling by at most a tenth of the measured count, with the record in `.github/PULL_REQUEST_TEMPLATE.md`; anything larger means the page splits. Draft with `npm run verify:doc-budgets -- --list`, which never fails.
+A page stays at or below its ceiling in `scripts/doc-budgets.json`; the gate counts whitespace-separated tokens over the whole file, so `wc -w` agrees with it, and budgeted pages are written in English. A ceiling is a trigger, not a verdict: being under one certifies nothing, and being over one starts a three-step decision rather than a deletion. Move a proposition that belongs to another home, delete the derivation around the propositions that remain, and only then raise the ceiling by at most a tenth of the measured count, rounded up to the next ten, with the record in `.github/PULL_REQUEST_TEMPLATE.md`; anything larger means the page splits. Draft with `npm run verify:doc-budgets -- --list`, which never fails.
 
 ## Change-story routing
 
