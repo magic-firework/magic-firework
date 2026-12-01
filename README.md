@@ -17,7 +17,7 @@ a firework mod for minecraft
 
 ## Documentation
 
-The content contract is [`docs/content-format.md`](docs/content-format.md); [`docs/AGENTS.md`](docs/AGENTS.md) states which file owns which kind of fact and how a page must be written. Every page under `docs/` is maintained as an English and Simplified Chinese pair, and `npm run i18n:check` verifies that each pair is complete and consistent.
+The content contract is [`docs/content-format.md`](docs/content-format.md); [`docs/AGENTS.md`](docs/AGENTS.md) states which file owns which kind of fact and how a page must be written; read [`docs/architecture.md`](docs/architecture.md) before changing code under `src/`. Every page under `docs/` is maintained as an English and Simplified Chinese pair, and `npm run i18n:check` verifies that each pair is complete and consistent.
 
 ## License
 

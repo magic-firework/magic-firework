@@ -17,7 +17,7 @@
 
 ## 文档
 
-内容契约见 [`docs/content-format.zh.md`](docs/content-format.zh.md)；哪类事实归哪份文件、页面该怎么写，见 [`docs/AGENTS.zh.md`](docs/AGENTS.zh.md)。`docs/` 下的每个页面都以英文与简体中文成对维护，`npm run i18n:check` 验证每一对都完整且一致。
+内容契约见 [`docs/content-format.zh.md`](docs/content-format.zh.md)；哪类事实归哪份文件、页面该怎么写，见 [`docs/AGENTS.zh.md`](docs/AGENTS.zh.md)；改 `src/` 下的代码前先读 [`docs/architecture.zh.md`](docs/architecture.zh.md)。`docs/` 下的每个页面都以英文与简体中文成对维护，`npm run i18n:check` 验证每一对都完整且一致。
 
 ## 许可证
 
