@@ -1,4 +1,4 @@
-# Magic Firework
+# README.zh.md
 
 [English](README.md) | 中文
 

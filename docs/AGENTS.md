@@ -1,4 +1,4 @@
-# Documentation standard
+# AGENTS.md
 
 This page owns two facts: which file holds which kind of fact, and what a sentence in a document must satisfy. A page that states a fact owned here is wrong twice, because the copy drifts and the link would not have.
 
@@ -51,8 +51,9 @@ Each rule states the criterion a reviewer applies and the check that decides it,
 | 9 | Update the documentation with the code | a contract change updates its home in the same commit | review only, via `.agents/skills/code-review/SKILL.md` |
 | 10 | Describe only the page's own subject | every lower-level fact is a link, and the class does not widen the scope | review only |
 | 11 | Cite history by tag, release, or issue | current files use relative links; no bare commit hash and no absolute path in a maintained page | `scripts/verify-doc-refs.ts` for links, review for the rest |
+| 12 | Title the page with its file name | the first heading equals the file name, including any locale suffix | `scripts/verify-doc-titles.ts` |
 
-A rule whose criterion cannot be applied to a diff does not enter this table. Rules 1, 4, 8, 9, and 10 are review-only; rules 2, 3, 5, 6, 7, and 11 are decided by the named check, with review covering what the check cannot see.
+A rule whose criterion cannot be applied to a diff does not enter this table. Rules 1, 4, 8, 9, and 10 are review-only; rules 2, 3, 5, 6, 7, 11, and 12 are decided by the named check, with review covering what the check cannot see.
 
 ## Documentation classes
 
@@ -106,4 +107,5 @@ The changed state of the repository belongs to git, decisions, and postmortems. 
 - [ ] Rule 9: every contract or type change updates its home in the same commit, and a paired page moved with its counterpart and record.
 - [ ] Rule 10: every lower-level fact is a link to its owner, and the page stays inside its subject.
 - [ ] Rule 11: history is cited by tag, release, or issue; no bare commit hash and no absolute path.
+- [ ] Rule 12: the first heading is the file name, locale suffix included.
 - [ ] Slop checklist: the diff carries no duplicated rule, status annotation, hand-restated catalog, reasoning transcript, or paragraph wall.

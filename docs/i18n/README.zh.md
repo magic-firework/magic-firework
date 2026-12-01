@@ -1,4 +1,4 @@
-# 双语文档
+# README.zh.md
 
 [English](README.md) | 中文
 

@@ -1,4 +1,4 @@
-# 内容格式
+# content-format.zh.md
 
 [English](content-format.md) | 中文
 

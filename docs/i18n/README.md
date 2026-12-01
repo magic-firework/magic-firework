@@ -1,4 +1,4 @@
-# Bilingual documentation
+# README.md
 
 English | [中文](README.zh.md)
 

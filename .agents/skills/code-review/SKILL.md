@@ -14,6 +14,7 @@ Review is the only gate for the writing rules a check cannot decide, and a green
 - Rule 9, documents move with code: a changed schema bound, item tag layout, or observable behavior updates `docs/content-format.md` or the owning module `README.md` in the same commit, and a documentation pair lands as its three files together.
 - Rule 10, scope: every lower-level fact is a link to its owner, and the page stays inside the subject its tree position gives it.
 - Rule 11, references: current files are relative links, and history is cited by tag, release, or issue rather than a bare commit hash or an absolute path.
+- Rule 12, titles: the first heading is the file name; a descriptive title belongs in the first sentence, not in the heading.
 
 Run the slop checklist in `docs/AGENTS.md` as a second pass: a duplicated rule, a status annotation, a hand-restated catalog, a reasoning transcript, a paragraph wall, or inflated emphasis each sends the paragraph back.
 

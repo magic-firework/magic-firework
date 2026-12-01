@@ -14,9 +14,10 @@
     "verify:doc-refs": "node scripts/verify-doc-refs.ts",
     "verify:md-wrap": "node scripts/verify-md-wrap.ts",
     "verify:doc-code-blocks": "node scripts/verify-doc-code-blocks.ts",
+    "verify:doc-titles": "node scripts/verify-doc-titles.ts",
     "verify:script-names": "node scripts/verify-script-names.ts",
     "verify:empty-catch": "node scripts/verify-empty-catch.ts",
-    "gates": "npm run gates:py && npm run verify:doc-refs && npm run verify:md-wrap && npm run verify:doc-code-blocks && npm run verify:script-names && npm run verify:empty-catch",
+    "gates": "npm run gates:py && npm run verify:doc-refs && npm run verify:md-wrap && npm run verify:doc-code-blocks && npm run verify:doc-titles && npm run verify:script-names && npm run verify:empty-catch",
     "i18n:check": "node scripts/i18n/verify-translation-pairing.ts",
     "i18n:list": "node scripts/i18n/verify-translation-pairing.ts --list",
     "i18n:write": "node scripts/i18n/verify-translation-pairing.ts --write"

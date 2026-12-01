@@ -1,4 +1,4 @@
-# Agent instructions
+# AGENTS.md
 
 This file carries what every session needs: the evidence requirement, the command table, and what to read before touching a surface. Everything else is one link away.
 

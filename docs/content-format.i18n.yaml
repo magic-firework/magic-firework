@@ -4,21 +4,21 @@
 # outside fenced code and generated regions.
 # Re-record (from the repository root):
 #   npm run i18n:write -- docs/content-format.md
-/content-format:
-  en: 37dca32e513f22bd
-  zh: 670c0f4902ad2a09
-/content-format/profile:
+/content-formatmd:
+  en: c17ee1d1338c6d00
+  zh: 1629c07e41613189
+/content-formatmd/profile:
   en: aae5dab2b528cb8e
   zh: fedfd0cf9632128d
-/content-format/ops:
+/content-formatmd/ops:
   en: e5c17bd32dbff106
   zh: 8613a8e7b9fdb721
-/content-format/flight-and-time:
+/content-formatmd/flight-and-time:
   en: ad7f6dc634b27fc1
   zh: b2048849cd21942e
-/content-format/show-and-flicker:
+/content-formatmd/show-and-flicker:
   en: 8d68bb5823bca235
   zh: e5db53683a3bb792
-/content-format/limits:
+/content-formatmd/limits:
   en: 05645f5f43aedd64
   zh: d864b2dcdf4674ba

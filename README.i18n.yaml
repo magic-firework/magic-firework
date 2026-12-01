@@ -4,18 +4,18 @@
 # outside fenced code and generated regions.
 # Re-record (from the repository root):
 #   npm run i18n:write -- README.md
-/magic-firework:
-  en: 63083caf0a81566f
-  zh: 7cc095c1ac2bc014
-/magic-firework/requirements:
+/readmemd:
+  en: 29c48e01cdc2c97b
+  zh: 39934e46f894d780
+/readmemd/requirements:
   en: afc34dc4998f64c3
   zh: ea5968bed920054d
-/magic-firework/build:
+/readmemd/build:
   en: b09ff23eb8ce9780
   zh: 7f72cbf6fe8b99f1
-/magic-firework/documentation:
+/readmemd/documentation:
   en: 7943b6e8093a95f5
   zh: 1d74f8d08d5fdd16
-/magic-firework/license:
+/readmemd/license:
   en: 10a278f32ebb7236
   zh: 6b396a9bb116c288

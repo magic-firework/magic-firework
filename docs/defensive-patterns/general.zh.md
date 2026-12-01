@@ -1,4 +1,4 @@
-# 通用防御式规则
+# general.zh.md
 
 [English](general.md) | 中文
 

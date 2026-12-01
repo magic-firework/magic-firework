@@ -4,18 +4,18 @@
 # outside fenced code and generated regions.
 # Re-record (from the repository root):
 #   npm run i18n:write -- docs/i18n/README.md
-/bilingual-documentation:
-  en: 4b9bbe4a3811f515
-  zh: 23d13018d7d5664b
-/bilingual-documentation/the-pairing-contract:
+/readmemd:
+  en: f0ce91e1f0cf69a6
+  zh: f0090dad1c562c00
+/readmemd/the-pairing-contract:
   en: 4f58528369095f60
   zh: 04b8582b28ec92b9
-/bilingual-documentation/the-gate-verify-translation-pairing:
+/readmemd/the-gate-verify-translation-pairing:
   en: d1236f60c1eb5121
   zh: aea9ac5d7947ff20
-/bilingual-documentation/scope-and-exclusions:
+/readmemd/scope-and-exclusions:
   en: 354a852f6d111f1a
   zh: c01058cd26488dba
-/bilingual-documentation/division-of-labor:
+/readmemd/division-of-labor:
   en: 070e4ac9bcb5cb23
   zh: 53c5ff765718a518

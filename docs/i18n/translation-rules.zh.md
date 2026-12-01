@@ -1,4 +1,4 @@
-# 翻译规则
+# translation-rules.zh.md
 
 [English](translation-rules.md) | 中文
 
