@@ -25,10 +25,10 @@
 
 ## 门禁：verify-translation-pairing
 
-`npm run i18n:check` 对全语料执行 [`scripts/i18n/`](../../scripts/i18n) 里的门禁；`npm ci` 安装它的依赖，CI 在 Gradle 之前跑这一步。它机械地执行这份约定：
+`npm run i18n:check` 对全语料执行 `scripts/i18n/` 里的门禁；`npm ci` 安装它的依赖，CI 在 Gradle 之前跑这一步。它机械地执行这份约定：
 
 1. 范围内的每篇文档都有完整配对。README 发现按文件名且大小写不敏感。
-2. 任何已存在的配对产物都完整且一致：三个文件齐全、记录为规范形态且条目等于按当前内容算出的条目、两侧都带语言切换行、每条普通相对文档链接都用本侧 locale、生成区域在 locale 归一化后字节相同、结构签名按序一致。
+2. 任何已存在的配对产物都完整且一致：三个文件齐全、记录为规范形态且条目等于按当前内容算出的条目、两侧都带语言切换行、每条普通相对文档链接都用本侧 locale 且指向磁盘上真实存在的文件、生成区域在 locale 归一化后字节相同、结构签名按序一致。
 3. [`manifest.json`](../../scripts/i18n/manifest.json) 里列为 excluded 的文件没有 `.zh.md`，也没有 `.i18n.yaml`；排除件出现了任一产物只报告，门禁永不删除文件。
 
 `npm run i18n:list` 每对打印一行：`ok`、`missing`、`out-of-sync`，或第一条违规的类别。它永不失败。
@@ -51,8 +51,9 @@
 
 **排除**（永不配对，门禁拒绝为它们建 `.zh.md` 或 `.i18n.yaml`）：
 
+这里的排除只关乎配对，不是免检：文档门禁读的是 `scripts/doc-scope.ts` 里属于自己的一份清单，所以不参与配对的页面照样要过链接、段落、代码块与标题四关。
+
 - [AGENTS.md](../AGENTS.md)：文档标准以英文维护，它陈述维护者的规则，不是供单一语言读者消费的内容。
-- [engineering-review.md](../engineering-review.md)：冻结的评审快照，不是要演进的文档。
 - [terminology.md](../terminology.md)：本身中英对照——一张表同时装两种语言。
 - [terminology.md](terminology.md)：导入的参考术语表，本身中英对照。
 - [style-samples.md](style-samples.md)：本身中英对照——英文原文与中文定稿并排。

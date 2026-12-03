@@ -6,21 +6,22 @@ This page owns two facts: which file holds which kind of fact, and what a senten
 
 | Fact | Home | Never stated in |
 |---|---|---|
-| A defect class that must not return | `docs/defensive-patterns/general.md` | session rules, postmortems |
-| A rule every session follows | `AGENTS.md`, one to three lines each, linking its home | tutorials, examples, step-by-step procedures |
-| Architecture and dependency direction | `docs/architecture.md` | module READMEs, format pages |
-| Content format semantics | `docs/content-format.md` | module READMEs, gate sources |
+| A defect class that must not return | [docs/defensive-patterns/general.md](defensive-patterns/general.md) | session rules, postmortems |
+| A rule every session follows | [AGENTS.md](../AGENTS.md), one to three lines each, linking its home | tutorials, examples, step-by-step procedures |
+| Architecture and dependency direction | [docs/architecture.md](architecture.md) | module READMEs, format pages |
+| Content format semantics | [docs/content-format.md](content-format.md) | module READMEs, gate sources |
 | Current type and interface semantics | the module's `README.md`, created with the first contract change, as a pair | architecture pages, gate sources |
 | Why this choice, what was rejected | `docs/decisions/YYYY-MM-DD-<topic>.md` | README, code comments |
 | What happened | `docs/postmortem/YYYY-MM-DD-<topic>.md` | anywhere else |
 | A repeatable procedure | `docs/cookbook/<topic>.md` | `AGENTS.md` |
 | Process and criteria | `.agents/skills/<name>/SKILL.md` | copies of `docs/` facts, which stay links |
-| A term and its translation | `docs/terminology.md` | per-page spelling choices |
-| The pairing contract | `docs/i18n/README.md` | per-page restatements of the three files |
-| Build and run requirements | `README.md` | `docs/` pages |
-| Review-time evidence | `docs/engineering-review.md`, frozen and never edited | current-state pages |
-| A commit's shape and the approvals it needs | `.agents/skills/commit-policy/SKILL.md` | commit messages that restate a prefix list |
-| A page's word ceiling | `scripts/doc-budgets.json` | `docs/AGENTS.md`, `AGENTS.md`, module READMEs |
+| A term and its translation | [docs/terminology.md](terminology.md) | per-page spelling choices |
+| The pairing contract | [docs/i18n/README.md](i18n/README.md) | per-page restatements of the three files |
+| Build and run requirements | [README.md](../README.md) | `docs/` pages |
+| A commit's shape and the approvals it needs | [commit-policy](../.agents/skills/commit-policy/SKILL.md) | commit messages that restate a prefix list |
+| A page's word ceiling | [scripts/doc-budgets.json](../scripts/doc-budgets.json) | `docs/AGENTS.md`, `AGENTS.md`, module READMEs |
+
+A folder is a home only through its index page: the folder's `README.md` states what belongs there, names its page-naming pattern, and lists every page it holds. The table names that index page as a link whose text ends in `/`; a home that no page has realized yet stays a path pattern in inline code, and the first page landing there brings the index page with it.
 
 A new fact picks its row before it picks its file. A fact that fits no row means a layer is missing, and the row is added here in the same change.
 
@@ -35,19 +36,19 @@ Every in-scope page is one of four classes. A tutorial is one ordered path to a 
 | # | Rule | Review criterion | Check |
 |---|---|---|---|
 | 1 | State the current state only | no used to, previously, no longer, or this change narration; history belongs to git, decisions, and postmortems | review only |
-| 2 | One paragraph per line | the rendered paragraph count equals the source line count | `scripts/verify-md-wrap.ts` |
-| 3 | One fact, one home | a second occurrence is a link, never a restatement | `scripts/check_doc_style.py` pinned facts, plus review |
+| 2 | One paragraph per line | the rendered paragraph count equals the source line count | [scripts/verify-md-wrap.ts](../scripts/verify-md-wrap.ts) |
+| 3 | One fact, one home | a second occurrence is a link, never a restatement; a page inside a folder home is listed in that folder's index | [scripts/verify-doc-homes.ts](../scripts/verify-doc-homes.ts) for folder homes, plus review |
 | 4 | Classify before writing | one sentence names the class: tutorial, reference, decision, or postmortem | review only |
-| 5 | Every adjective carries a criterion | delete the criterion and the sentence still stands, so the adjective was decoration | `scripts/check_doc_style.py` banned words and numbers needing evidence |
-| 6 | Tables hold list-shaped facts only | causality and tradeoffs are sentences, not cells | `scripts/check_doc_style.py` table ratio and arrows |
-| 7 | Cite a symbol, a heading, or a path, never a line number | the target resolves at HEAD | `scripts/verify-doc-refs.ts`, plus review |
+| 5 | Every adjective carries a criterion | delete the criterion and the sentence still stands, so the adjective was decoration | review only |
+| 6 | Tables hold list-shaped facts only | causality and tradeoffs are sentences, not cells | review only |
+| 7 | Cite a symbol, a heading, or a path, never a line number | the target resolves at HEAD | [scripts/verify-doc-refs.ts](../scripts/verify-doc-refs.ts), plus review |
 | 8 | Do not restate code or narrate writing | a paragraph the code or a test already states is deleted; comments and file headers state the contract, never the derivation | review only |
-| 9 | Update the documentation with the code | a contract change updates its home in the same commit | review only, via `.agents/skills/code-review/SKILL.md` |
+| 9 | Update the documentation with the code | a contract change updates its home in the same commit | review only, via [code-review](../.agents/skills/code-review/SKILL.md) |
 | 10 | Describe only the page's own subject | every lower-level fact is a link, and the class does not widen the scope | review only |
-| 11 | Cite history by tag, release, or issue | current files use relative links whose text names the target; no bare commit hash and no absolute path in a maintained page | `scripts/verify-doc-refs.ts` for links, review for the rest |
-| 12 | Title the page with its file name | the first heading equals the file name, including any locale suffix | `scripts/verify-doc-titles.ts` |
+| 11 | Cite history by tag, release, or issue | current files use relative links whose text names the target; no bare commit hash and no absolute path in a maintained page | [scripts/verify-doc-refs.ts](../scripts/verify-doc-refs.ts) for links, review for the rest |
+| 12 | Title the page with its file name | the first heading equals the file name, including any locale suffix | [scripts/verify-doc-titles.ts](../scripts/verify-doc-titles.ts) |
 
-Rules 1, 4, 8, 9, and 10 are review-only; rules 2, 3, 5, 6, 7, 11, and 12 are decided by the named check, with review covering what the check cannot see. A rule whose criterion cannot be applied to a diff does not enter this table.
+Rules 1, 4, 5, 6, 8, 9, and 10 are review-only; rules 2, 7, 11, and 12 are decided by the named check, rule 3's check decides its folder half, and review covers what no check can see. A rule whose criterion cannot be applied to a diff does not enter this table.
 
 ## Gate limits
 

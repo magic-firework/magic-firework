@@ -12,10 +12,10 @@
 
 | 改动 | 先读 |
 |---|---|
-| 内容解析、网络边界或持久化边界 | `general.md` |
-| 物品标签、蓝图或配方 | `general.md`、`docs/content-format.md` |
-| 运行时生命周期或 tick 预算 | `general.md`、`docs/architecture.md` |
-| 其余改动 | `general.md` |
+| 内容解析、网络边界或持久化边界 | [general.md](general.zh.md) |
+| 物品标签、蓝图或配方 | [general.md](general.zh.md)、[docs/content-format.md](../content-format.zh.md) |
+| 运行时生命周期或 tick 预算 | [general.md](general.zh.md)、[docs/architecture.md](../architecture.zh.md) |
+| 其余改动 | [general.md](general.zh.md) |
 
 ## 一条规则包含什么
 
@@ -23,7 +23,7 @@
 
 ## 什么样的规则可以进来
 
-只有同类缺陷在本仓库至少发生过一次，且首次发生处能引用 `docs/engineering-review.md` 里记录它的评审条目时，规则才可以进来；没有这条证据的规则删除，不放宽。
+只有同类缺陷在本仓库至少发生过一次，且首次发生处能引用 `docs/postmortem/YYYY-MM-DD-<topic>.md` 里记录它的事故复盘时，规则才可以进来；没有这条证据的规则删除，不放宽。
 
 ## 新增一条规则
 

@@ -49,6 +49,6 @@
 
 | 改动 | 先读 |
 |---|---|
-| 新增一个 op | `program/Op`、`program/ProgramParser`、`program/Interpreter`、`content-format.zh.md`、`ProgramParserTest`、`InterpreterTest` |
-| 新增一种内容 | `content/ContentLoader`、`content/ContentSnapshot`、`registry/Definitions`、`SchemaParityTest`、`scripts/validate_content.py`、`content-format.zh.md` |
-| 新增一个数据包 | `network/FireworkNetworking`、`platform/CloudProtocol`、协议版本字节、`CloudProtocolReadLimitTest`、`src/client/java` 的回放代码 |
+| 新增一个 op | [program/Op](../src/main/java/com/magic/firework/program/Op.java)、[program/ProgramParser](../src/main/java/com/magic/firework/program/ProgramParser.java)、[program/Interpreter](../src/main/java/com/magic/firework/program/Interpreter.java)、[content-format.zh.md](content-format.zh.md)、`ProgramParserTest`、`InterpreterTest` |
+| 新增一种内容 | [content/ContentLoader](../src/main/java/com/magic/firework/content/ContentLoader.java)、[content/ContentSnapshot](../src/main/java/com/magic/firework/content/ContentSnapshot.java)、[registry/Definitions](../src/main/java/com/magic/firework/registry/Definitions.java)、`SchemaParityTest`、[scripts/validate_content.py](../scripts/validate_content.py)、[content-format.zh.md](content-format.zh.md) |
+| 新增一个数据包 | [network/FireworkNetworking](../src/main/java/com/magic/firework/network/FireworkNetworking.java)、[platform/CloudProtocol](../src/main/java/com/magic/firework/platform/CloudProtocol.java)、协议版本字节、`CloudProtocolReadLimitTest`、`src/client/java` 的回放代码 |

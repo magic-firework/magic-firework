@@ -49,6 +49,6 @@ The light ledger persists per dimension, and startup removes only blocks that ar
 
 | Change | Read first |
 |---|---|
-| A new op | `program/Op`, `program/ProgramParser`, `program/Interpreter`, `content-format.md`, `ProgramParserTest`, `InterpreterTest` |
-| A new content kind | `content/ContentLoader`, `content/ContentSnapshot`, `registry/Definitions`, `SchemaParityTest`, `scripts/validate_content.py`, `content-format.md` |
-| A new packet | `network/FireworkNetworking`, `platform/CloudProtocol`, the protocol version byte, `CloudProtocolReadLimitTest`, `src/client/java` replay code |
+| A new op | [program/Op](../src/main/java/com/magic/firework/program/Op.java), [program/ProgramParser](../src/main/java/com/magic/firework/program/ProgramParser.java), [program/Interpreter](../src/main/java/com/magic/firework/program/Interpreter.java), [content-format.md](content-format.md), `ProgramParserTest`, `InterpreterTest` |
+| A new content kind | [content/ContentLoader](../src/main/java/com/magic/firework/content/ContentLoader.java), [content/ContentSnapshot](../src/main/java/com/magic/firework/content/ContentSnapshot.java), [registry/Definitions](../src/main/java/com/magic/firework/registry/Definitions.java), `SchemaParityTest`, [scripts/validate_content.py](../scripts/validate_content.py), [content-format.md](content-format.md) |
+| A new packet | [network/FireworkNetworking](../src/main/java/com/magic/firework/network/FireworkNetworking.java), [platform/CloudProtocol](../src/main/java/com/magic/firework/platform/CloudProtocol.java), the protocol version byte, `CloudProtocolReadLimitTest`, `src/client/java` replay code |

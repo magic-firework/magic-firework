@@ -12,10 +12,10 @@ Four habits underlie the rules here and govern new ones: make correctness explic
 
 | Changing | Read |
 |---|---|
-| a content parse, a network boundary, or a persistence boundary | `general.md` |
-| an item tag, the blueprint, or a recipe | `general.md`, `docs/content-format.md` |
-| a runtime lifecycle or the tick budget | `general.md`, `docs/architecture.md` |
-| anything else | `general.md` |
+| a content parse, a network boundary, or a persistence boundary | [general.md](general.md) |
+| an item tag, the blueprint, or a recipe | [general.md](general.md), [docs/content-format.md](../content-format.md) |
+| a runtime lifecycle or the tick budget | [general.md](general.md), [docs/architecture.md](../architecture.md) |
+| anything else | [general.md](general.md) |
 
 ## What a rule contains
 
@@ -23,7 +23,7 @@ Every rule has six parts in a fixed order: an imperative name, the defect class 
 
 ## When a rule may enter
 
-A rule enters only after a defect of that class has landed here at least once and its first occurrence cites the review item that recorded it in `docs/engineering-review.md`; a rule without that evidence is deleted, not softened.
+A rule enters only after a defect of that class has landed here at least once and its first occurrence cites the postmortem that recorded it in `docs/postmortem/YYYY-MM-DD-<topic>.md`; a rule without that evidence is deleted, not softened.
 
 ## Adding a rule
 

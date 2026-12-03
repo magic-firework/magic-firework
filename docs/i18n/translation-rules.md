@@ -30,7 +30,7 @@ The pairing gate checks heading depths, fenced code blocks, table row and column
 - inline code spans (commands, flags, config keys, file paths, event names, API names, version numbers) — verbatim, never translated or reformatted,
 - links and anchors: every relative document link MUST keep the same semantic target and exact query/fragment suffix. When the target belongs to the active bilingual corpus, the English side uses its `.md` path and the Chinese side uses its `.zh.md` path; a missing counterpart in that corpus is an error, while targets outside it keep the original path. External URLs, images, and pure in-page fragments stay unchanged. The language switcher remains the explicit cross-locale exception, and a README rendered outside GitHub MAY use the canonical public repository URL to its exact counterpart as documented in [README.md](README.md). Link TEXT is translated.
 
-The repo's Markdown conventions apply to `.zh.md` files unchanged: `python3 scripts/check_doc_style.py` checks both sides, and every file ends with exactly one newline.
+The repo's Markdown conventions apply to `.zh.md` files unchanged: the same documentation gates read both sides, and every file ends with exactly one newline.
 
 ## Terminology
 

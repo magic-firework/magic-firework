@@ -25,10 +25,10 @@ This repository maintains every document in scope in English and Simplified Chin
 
 ## The gate: verify-translation-pairing
 
-`npm run i18n:check` runs the gate in [`scripts/i18n/`](../../scripts/i18n) over the whole corpus; `npm ci` installs its dependencies, and CI runs it before Gradle. It enforces the contract mechanically:
+`npm run i18n:check` runs the gate in `scripts/i18n/` over the whole corpus; `npm ci` installs its dependencies, and CI runs it before Gradle. It enforces the contract mechanically:
 
 1. Every document in scope has a complete pair. README discovery matches the basename case-insensitively.
-2. Every pair artifact that exists is complete and consistent: the three files are present, the record is canonical and its entries equal the entries computed from the current contents, both sides carry the language switcher, every ordinary relative document link uses its own side's locale, generated regions are byte-identical after locale normalization, and the structural signatures agree in order.
+2. Every pair artifact that exists is complete and consistent: the three files are present, the record is canonical and its entries equal the entries computed from the current contents, both sides carry the language switcher, every ordinary relative document link uses its own side's locale and resolves to a file on disk, generated regions are byte-identical after locale normalization, and the structural signatures agree in order.
 3. Files listed in [`manifest.json`](../../scripts/i18n/manifest.json) as excluded have no `.zh.md` and no `.i18n.yaml`; an excluded document that gains either is reported, never deleted.
 
 `npm run i18n:list` prints one row per pair, `ok`, `missing`, `out-of-sync`, or the class of the first violation. It never fails.
@@ -51,8 +51,9 @@ Generated regions carry no translated prose: a generator writes identical bytes 
 
 **Excluded** (never paired, and the gate rejects a `.zh.md` or `.i18n.yaml` for them):
 
+An exclusion here is a pairing decision, not a reprieve from review: the documentation gates read their own list in `scripts/doc-scope.ts`, so an unpaired page is still judged for its links, its paragraphs, its code blocks, and its title.
+
 - [AGENTS.md](../AGENTS.md) — the documentation standard, maintained in English because it states rules for maintainers rather than content a reader consumes in one language.
-- [engineering-review.md](../engineering-review.md) — a frozen review snapshot, not an evolving document.
 - [terminology.md](../terminology.md) — bilingual by construction: one table holding both languages.
 - [terminology.md](terminology.md) — the imported reference glossary, bilingual by construction.
 - [style-samples.md](style-samples.md) — bilingual by construction: English source and Chinese sample side by side.
