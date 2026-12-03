@@ -4,11 +4,9 @@ Magic Firework is a Minecraft 1.20.1 firework mod built on Fabric, with a JSON p
 
 | If you change | Read first |
 |---|---|
-| a page under `docs/`, or a comment or a file header | `docs/AGENTS.md` |
-| code under `src/` | `docs/architecture.md` |
-| a parse, network, persistence, or limit boundary | `docs/defensive-patterns/general.md` |
-| anything, before claiming done | `.agents/skills/pre-push-checks/SKILL.md` |
-| anything, once it is ready to commit | `.agents/skills/commit-policy/SKILL.md` |
+| a page under `docs/`, or a comment or a file header | [docs/AGENTS.md](docs/AGENTS.md) |
+| code under `src/` | [docs/architecture.md](docs/architecture.md) |
+| a parse, network, persistence, or limit boundary | [docs/defensive-patterns/general.md](docs/defensive-patterns/general.md) |
 
 ## Evidence
 
@@ -18,11 +16,12 @@ A claim that work is done is accepted only when it attaches the commands and the
 
 | Command | What it proves |
 |---|---|
-| `npm run gates` | documentation style, links, paragraph wrapping, code blocks, titles, the command table, and the empty-catch rule |
+| `npm run gates` | documentation links, paragraph wrapping, code blocks, titles, word budgets, the command table, the empty-catch rule, and the content-format tokens |
 | `npm run gates:content` | shipped and fixture content against the schemas |
 | `npm run i18n:check` | every documentation pair is complete, consistent, and recorded |
 | `npm test` | the gates' own counter-example tests |
 | `npm run typecheck` | the TypeScript gates compile |
+| `npm run hooks:install` | the committed hook is active in this clone: `git config core.hooksPath` names `.githooks` |
 | `./gradlew test` | the Java suite still passes |
 
 ## Repository layout

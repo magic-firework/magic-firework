@@ -15,9 +15,13 @@
 ./gradlew build
 ```
 
+## 提交前钩子
+
+`npm run hooks:install` 把本克隆的 Git 指向 `.githooks`。此后每次提交都会在整个仓库上跑 `npm run gates` 与 `npm run i18n:check`（几秒钟），遇到第一个失败就停下；`git commit --no-verify` 可跳过单次检查。CI 无论如何仍会跑这两条命令和构建。
+
 ## 文档
 
-内容契约见 [`docs/content-format.zh.md`](docs/content-format.zh.md)；哪类事实归哪份文件、页面该怎么写，见 [`docs/AGENTS.zh.md`](docs/AGENTS.zh.md)；改 `src/` 下的代码前先读 [`docs/architecture.zh.md`](docs/architecture.zh.md)。`docs/` 下的每个页面都以英文与简体中文成对维护，`npm run i18n:check` 验证每一对都完整且一致。
+内容契约见 [`docs/content-format.zh.md`](docs/content-format.zh.md)；哪类事实归哪份文件、页面该怎么写，见 [`docs/AGENTS.md`](docs/AGENTS.md)；改 `src/` 下的代码前先读 [`docs/architecture.zh.md`](docs/architecture.zh.md)。`docs/` 下的每个页面都以英文与简体中文成对维护，`npm run i18n:check` 验证每一对都完整且一致。
 
 ## 许可证
 

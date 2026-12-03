@@ -13,9 +13,12 @@
 /readmemd/build:
   en: b09ff23eb8ce9780
   zh: 7f72cbf6fe8b99f1
+/readmemd/pre-commit-hook:
+  en: 2708d77ebb2a990d
+  zh: f94ad6bf7aa2df50
 /readmemd/documentation:
   en: 7943b6e8093a95f5
-  zh: 1d74f8d08d5fdd16
+  zh: dbb16acccd2caebf
 /readmemd/license:
   en: 10a278f32ebb7236
   zh: 6b396a9bb116c288

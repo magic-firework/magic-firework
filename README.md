@@ -15,6 +15,10 @@ a firework mod for minecraft
 ./gradlew build
 ```
 
+## Pre-commit hook
+
+`npm run hooks:install` points Git at `.githooks` for this clone. Every commit then runs `npm run gates` and `npm run i18n:check` over the whole repository — a few seconds — and stops on the first failure, so `git commit --no-verify` skips it for one commit. CI runs both commands and the build regardless.
+
 ## Documentation
 
 The content contract is [`docs/content-format.md`](docs/content-format.md); [`docs/AGENTS.md`](docs/AGENTS.md) states which file owns which kind of fact and how a page must be written; read [`docs/architecture.md`](docs/architecture.md) before changing code under `src/`. Every page under `docs/` is maintained as an English and Simplified Chinese pair, and `npm run i18n:check` verifies that each pair is complete and consistent.

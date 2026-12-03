@@ -8,6 +8,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "hooks:install": "git config core.hooksPath .githooks",
     "test": "node --test scripts/*.test.ts scripts/i18n/*.test.ts",
     "gates:content": "python3 scripts/validate_content.py",
     "verify:doc-refs": "node scripts/verify-doc-refs.ts",
