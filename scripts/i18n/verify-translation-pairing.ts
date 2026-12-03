@@ -28,11 +28,13 @@ import {
 } from './translation-pairing-record.ts'
 import {
   checkLinkLocales,
+  checkLinkTargets,
   collectLinkSites,
   linkViolations,
   normalizeDocument,
   resolveTarget,
   type LinkContext,
+  type LinkSite,
 } from './translation-links.ts'
 
 const USAGE = `usage: verify-translation-pairing [--list | --write <pair...>] [<pair>...]
@@ -64,6 +66,16 @@ function contextFor(root: string, pair: PairPaths, side: 'en' | 'zh', excluded: 
     isExcluded: (path: string) => excluded.has(path),
     exists: (path: string) => existsSync(join(root, path)),
   }
+}
+
+/** A dead link on either side is a defect of that side, so each side names its own file. */
+function targetViolations(path: string, sites: LinkSite[], context: LinkContext): Violation[] {
+  return checkLinkTargets(sites, context).map(problem => ({
+    path,
+    line: problem.line,
+    message: problem.message,
+    category: 'link-target',
+  }))
 }
 
 function deltaMessage(delta: SectionDelta): string {
@@ -215,6 +227,9 @@ function inspect(root: string, pair: PairPaths, excluded: Set<string>, options: 
   violations.push(...linkViolations(pair.source, checkLinkLocales(enSites.sites, enContext)))
   violations.push(...linkViolations(pair.zh, checkLinkLocales(zhSites.sites, zhContext)))
   for (const violation of violations) if (!violation.category) violation.category = 'link-locale'
+
+  violations.push(...targetViolations(pair.source, enSites.sites, enContext))
+  violations.push(...targetViolations(pair.zh, zhSites.sites, zhContext))
 
   violations.push(...regionViolations(enNormalized.content, zhNormalized.content, pair))
 

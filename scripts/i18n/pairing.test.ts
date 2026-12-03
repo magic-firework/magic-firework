@@ -242,6 +242,36 @@ test('the language switcher is required right after the H1 and is the only cross
   assert.match(second.run().err, /only legal cross-locale link; found 2/)
 })
 
+test('a link whose target is missing is reported on the side that authored it', () => {
+  const enSide = pairRepo()
+  enSide.write('docs/a.md', ALPHA_EN.replace('See [the beta page](b.md).', 'See [the beta page](gone.md).'))
+  assert.match(enSide.run().err, /docs\/a\.md:\d+: link target "gone\.md" does not exist/)
+
+  const zhSide = pairRepo()
+  zhSide.write('docs/a.zh.md', ALPHA_ZH.replace('见 [乙页](b.zh.md)。', '见 [乙页](gone.zh.md)。'))
+  assert.match(zhSide.run().err, /docs\/a\.zh\.md:\d+: link target "gone\.zh\.md" does not exist/)
+})
+
+test('a link count mismatch names the side that carries more links', () => {
+  const fewerInZh = pairRepo()
+  fewerInZh.write('docs/a.zh.md', ALPHA_ZH.replace('见 [乙页](b.zh.md)。', '见乙页。'))
+  const fewerResult = fewerInZh.run()
+  assert.equal(fewerResult.code, 1)
+  assert.match(
+    fewerResult.err,
+    /link target count differs: docs\/a\.md has 1, docs\/a\.zh\.md has 0; docs\/a\.md has 1 more/,
+  )
+
+  const moreInZh = pairRepo()
+  moreInZh.write('docs/a.zh.md', ALPHA_ZH.replace('见 [乙页](b.zh.md)。', '见 [乙页](b.zh.md) 与 [乙页](b.zh.md)。'))
+  const moreResult = moreInZh.run()
+  assert.equal(moreResult.code, 1)
+  assert.match(
+    moreResult.err,
+    /link target count differs: docs\/a\.zh\.md has 2, docs\/a\.md has 1; docs\/a\.zh\.md has 1 more/,
+  )
+})
+
 test('a heading count mismatch names both sides', () => {
   const repo = pairRepo()
   repo.write('docs/a.zh.md', ALPHA_ZH.replace('## 用法', '## 用法\n\n### 多出来的一节'))
@@ -256,7 +286,8 @@ test('--list never fails and still reports the missing pairs', () => {
   const result = repo.run('--list')
   assert.equal(result.code, 0)
   assert.match(result.out, /missing\s+docs\/b\.md/)
-  assert.match(result.out, /ok\s+docs\/a\.md/)
+  // Deleting the counterpart leaves docs/a.zh.md's link to it dead.
+  assert.match(result.out, /link-target\s+docs\/a\.md/)
 })
 
 test('misuse exits 2: unknown pair, excluded pair, --write without counterparts', () => {

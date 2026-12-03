@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Everything that needs only Python: seconds to run, so it fails before the
+  # Everything outside Gradle: seconds to run, so it fails before the
   # Gradle job spends a runner on a build that is already known to be bad.
   gates:
     name: static gates

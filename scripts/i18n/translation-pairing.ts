@@ -50,6 +50,7 @@ export type ViolationCategory =
   | 'out-of-sync'
   | 'switcher'
   | 'link-locale'
+  | 'link-target'
   | 'region'
   | 'structural'
 
@@ -64,24 +65,10 @@ export const BEGIN_REGION = /^<!-- BEGIN GENERATED ([A-Za-z0-9._-]+) -->$/
 export const END_REGION = /^<!-- END GENERATED ([A-Za-z0-9._-]+) -->$/
 const REGION_LOOKALIKE = /^<!--\s*(?:begin|end)\s+generated\b/i
 
-/** Directory names never walked for documents. */
-export const SKIP_DIRECTORIES = new Set([
-  '.git',
-  '.gradle',
-  '.pi',
-  '.ruff_cache',
-  '.settings',
-  '.vscode',
-  'bin',
-  'build',
-  'logs',
-  'node_modules',
-  'out',
-  'run',
-])
+/** The one page walk: skipping, pairing scope, and gate scope live in scripts/doc-scope.ts. */
+import { isScopeSource, SKIP_DIRS, SKIP_PREFIXES } from '../doc-scope.ts'
 
-/** Repository-relative prefixes never walked for documents. */
-export const SKIP_PREFIXES = ['scripts/fixtures']
+export { isScopeSource, SKIP_DIRS, SKIP_PREFIXES }
 
 export interface Exclusion {
   path: string
@@ -129,19 +116,12 @@ export function sourceOfDerivative(path: string): string | null {
   return null
 }
 
-/** The documents this repository pairs: the root-named READMEs and everything under docs/. */
-export function isScopeSource(path: string): boolean {
-  if (!path.endsWith('.md') || path.endsWith('.zh.md')) return false
-  if (path.startsWith('docs/')) return true
-  return /^readme\.md$/i.test(basename(path))
-}
-
 export function walkFiles(root: string, dir = ''): string[] {
   const files: string[] = []
   for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
     const rel = dir ? `${dir}/${entry.name}` : entry.name
     if (entry.isDirectory()) {
-      if (SKIP_DIRECTORIES.has(entry.name)) continue
+      if (SKIP_DIRS.has(entry.name)) continue
       if (SKIP_PREFIXES.some(prefix => rel === prefix || rel.startsWith(`${prefix}/`))) continue
       files.push(...walkFiles(root, rel))
       continue
@@ -417,9 +397,16 @@ export function structuralSignature(markdown: string): {
     return !excluded.some(range => position.start.offset < range.end && position.end.offset > range.start)
   }
 
+  // The root spans every excluded range, so it is the one node the guard must not prune.
+  const walkOutside = (visit: (node: MdNode) => boolean | void): void => {
+    walk(tree, node => {
+      if (node.type !== 'root' && !outside(node)) return false
+      return visit(node)
+    })
+  }
+
   const definitions = new Map<string, string>()
-  walk(tree, node => {
-    if (!outside(node)) return false
+  walkOutside(node => {
     if (node.type === 'definition' && node.identifier && node.url) {
       definitions.set(node.identifier, node.url)
     }
@@ -427,8 +414,7 @@ export function structuralSignature(markdown: string): {
   })
 
   const signature: Signature = { headings: [], code: [], tables: [], lists: [], links: [] }
-  walk(tree, node => {
-    if (!outside(node)) return false
+  walkOutside(node => {
     switch (node.type) {
       case 'heading':
         signature.headings.push(node.depth ?? 0)
@@ -488,9 +474,13 @@ export function compareSignatures(
       break
     }
     if (left.length !== right.length) {
+      const [morePath, fewerPath, moreCount, fewerCount] =
+        left.length > right.length
+          ? [sourcePath, counterpartPath, left.length, right.length]
+          : [counterpartPath, sourcePath, right.length, left.length]
       violations.push({
         path: counterpartPath,
-        message: `${label} count ${right.length} differs from ${sourcePath} (${left.length})`,
+        message: `${label} count differs: ${morePath} has ${moreCount}, ${fewerPath} has ${fewerCount}; ${morePath} has ${moreCount - fewerCount} more`,
         category: 'structural',
       })
     }

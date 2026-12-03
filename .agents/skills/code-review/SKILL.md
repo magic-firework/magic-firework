@@ -20,7 +20,7 @@ Run the slop checklist below as a second pass; each item names a symptom and the
 
 ## Slop checklist
 
-- A duplicated rule (rule 3): keep one home and turn the rest into links.
+- A duplicated rule (rule 3): keep one home and turn the rest into links; a page added to a folder home without a row in that folder's index is unreachable from its home.
 - A status annotation such as implemented, future, or not yet: the tree, manifests, and tests carry status instead.
 - A hand-restated catalog such as schema bounds, test inventories, or fixture lists: point at the schema, the test, or the fixture directory.
 - A reasoning transcript or a test walkthrough (rule 8): keep the contract or the durable reason and delete the derivation.

@@ -20,7 +20,6 @@ Introducing a rule together with the gate that enforces it is one commit, becaus
 These files need a second approver who is not the author:
 
 - `docs/AGENTS.md`
-- `scripts/check_doc_style.py`
 - `scripts/doc-budgets.json`
 - `.github/PULL_REQUEST_TEMPLATE.md`
 - CI configuration

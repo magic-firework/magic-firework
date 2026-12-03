@@ -168,6 +168,27 @@ export function expectedPath(site: LinkSite, context: LinkContext): string | nul
   return localizedTarget(site.path, context.side)
 }
 
+/**
+ * A relative document link must resolve to a file. A pair is checked as two sides, so each
+ * side's own targets are judged: the source exists check never reaches a counterpart that a
+ * documentation gate does not scan, and a link normalized to the same source target can still
+ * be dead on the side that authored it.
+ */
+export function checkLinkTargets(
+  sites: LinkSite[],
+  context: LinkContext,
+): { line: number; message: string }[] {
+  const problems: { line: number; message: string }[] = []
+  for (const site of sites) {
+    if (context.exists(site.target)) continue
+    problems.push({
+      line: site.line,
+      message: `link target "${site.raw}" does not exist; point it at a file on disk or delete the link`,
+    })
+  }
+  return problems
+}
+
 export function checkLinkLocales(
   sites: LinkSite[],
   context: LinkContext,

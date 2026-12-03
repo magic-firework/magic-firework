@@ -5,7 +5,7 @@ description: Use after an incident, a silent data loss, a user-visible failure, 
 
 # Postmortem
 
-Write one page at `docs/postmortem/YYYY-MM-DD-<topic>.md`, landed as a documentation pair. What happened belongs to the postmortem and nowhere else; a behavior change or a rule that comes out of it moves to its own home in the same or the next change.
+Write one page at `docs/postmortem/YYYY-MM-DD-<topic>.md`, landed as a documentation pair. Putting the first page in a folder that holds none also lands that folder's index pair, lists the page there, and turns the ownership table's naming pattern into a link to that index. What happened belongs to the postmortem and nowhere else; a behavior change or a rule that comes out of it moves to its own home in the same or the next change.
 
 Record, in this order: what a user or operator observed, the impact with its bounds, the timeline of the event and of the response, the root cause in terms of the symbol or data that was wrong, why the gates and the review missed it, and the follow-up with an owner. Cite commits and symbols, never line numbers, and state times with their timezone.
 

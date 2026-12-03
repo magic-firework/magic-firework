@@ -14,7 +14,7 @@ function workspace(scripts: Record<string, string>, rows: string[]): string {
 
 test('a table that names every leaf script passes', () => {
   const root = workspace(
-    { gates: 'npm run gates:py', 'gates:py': 'python3 scripts/check_docs.py', 'i18n:list': 'node scripts/i18n/list.ts' },
+    { gates: 'npm run verify:md-wrap', 'verify:md-wrap': 'node scripts/verify-md-wrap.ts', 'i18n:list': 'node scripts/i18n/list.ts' },
     ['| `npm run gates` | everything |'],
   )
   assert.deepEqual(checkScriptNames(root), [])
