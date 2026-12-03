@@ -1,0 +1,24 @@
+{
+  "excluded": [
+    {
+      "path": "docs/AGENTS.md",
+      "reason": "Single-language standard: it states maintenance rules for this repository, not content a reader consumes in one language; translating every rule edit would double each change for no reader."
+    },
+    {
+      "path": "docs/terminology.md",
+      "reason": "Bilingual by construction: one table holding both languages."
+    },
+    {
+      "path": "docs/i18n/terminology.md",
+      "reason": "Bilingual by construction: the imported reference glossary."
+    },
+    {
+      "path": "docs/i18n/style-samples.md",
+      "reason": "Bilingual by construction: English source and Chinese sample side by side."
+    },
+    {
+      "path": "docs/i18n/translation-prompt.md",
+      "reason": "Prompt template whose body enters a model request verbatim; translating it would change pipeline behavior."
+    }
+  ]
+}

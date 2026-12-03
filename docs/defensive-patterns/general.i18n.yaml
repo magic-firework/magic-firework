@@ -1,0 +1,18 @@
+# Bilingual-pair record for docs/defensive-patterns/general.md.
+# Canonical form; do not hand-edit.
+# One entry per heading section holds the sha256 (16 hex) of each side's blocks
+# outside fenced code and generated regions.
+# Re-record (from the repository root):
+#   npm run i18n:write -- docs/defensive-patterns/general.md
+/generalmd:
+  en: ae41543c342b6169
+  zh: bf80664caee98a76
+/generalmd/validate-a-count-before-you-allocate-it:
+  en: 18cf06337441c8c9
+  zh: b254355b4a2f15b7
+/generalmd/keep-one-declaration-per-contract:
+  en: 7b0f6ec3d5e17541
+  zh: 9f5fa1928bd4cb56
+/generalmd/account-for-every-discarded-input:
+  en: 3cb24267b016161f
+  zh: ca6d72462c6ceaf4

@@ -1,0 +1,24 @@
+# Bilingual-pair record for docs/content-format.md.
+# Canonical form; do not hand-edit.
+# One entry per heading section holds the sha256 (16 hex) of each side's blocks
+# outside fenced code and generated regions.
+# Re-record (from the repository root):
+#   npm run i18n:write -- docs/content-format.md
+/content-formatmd:
+  en: 309a1fbad715a6f0
+  zh: 844ca55f91b9b7c5
+/content-formatmd/profile:
+  en: c78582cc442f2d46
+  zh: dff96cbf75a7add3
+/content-formatmd/ops:
+  en: 10c8d9c66107e770
+  zh: f8aacd3ed0ee5d25
+/content-formatmd/flight-and-time:
+  en: 368e057242622eaa
+  zh: 9704f99486d6dbe0
+/content-formatmd/show-and-flicker:
+  en: 8d68bb5823bca235
+  zh: e5db53683a3bb792
+/content-formatmd/limits:
+  en: 31c949e4e0a02fc5
+  zh: 7a992e8198020ce2

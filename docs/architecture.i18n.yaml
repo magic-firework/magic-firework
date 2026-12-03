@@ -1,0 +1,24 @@
+# Bilingual-pair record for docs/architecture.md.
+# Canonical form; do not hand-edit.
+# One entry per heading section holds the sha256 (16 hex) of each side's blocks
+# outside fenced code and generated regions.
+# Re-record (from the repository root):
+#   npm run i18n:write -- docs/architecture.md
+/architecturemd:
+  en: 35952cacefa45292
+  zh: 642cc56215f727da
+/architecturemd/layers:
+  en: 258050d558b396a9
+  zh: de1d8b2bdd4e3232
+/architecturemd/dependency-direction:
+  en: 5a7e39904073fb31
+  zh: 3d5504cc596b2834
+/architecturemd/seams:
+  en: 2d1d4fb1e32bb247
+  zh: 03396d972d6fe90d
+/architecturemd/runtime-lifecycle:
+  en: afdac012dc95a2f3
+  zh: 89dfeab74e0fc8bf
+/architecturemd/extension-points:
+  en: 8d82d92c7633ba22
+  zh: 48b36474a8169a4b

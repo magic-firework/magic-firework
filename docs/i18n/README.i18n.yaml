@@ -1,0 +1,18 @@
+# Bilingual-pair record for docs/i18n/README.md.
+# Canonical form; do not hand-edit.
+# One entry per heading section holds the sha256 (16 hex) of each side's blocks
+# outside fenced code and generated regions.
+# Re-record (from the repository root):
+#   npm run i18n:write -- docs/i18n/README.md
+/readmemd:
+  en: 8fd0292ff33f2f75
+  zh: 86c72fa5a3c56fde
+/readmemd/the-pairing-contract:
+  en: 0f4e44243ff853af
+  zh: c871e23727b18e6f
+/readmemd/the-gate-verify-translation-pairing:
+  en: 52d00c13329142a3
+  zh: cbf8a0ab0f815a7d
+/readmemd/scope-and-exclusions:
+  en: 6106db2f8026e2fd
+  zh: 809b21cc6dd9f3b7

@@ -1,0 +1,21 @@
+#!/bin/sh
+# The pre-commit gate: run the whole-repository static checks, never the staged
+# subset, so a commit cannot land a page that the gates no longer read. Gradle is
+# absent on purpose: its build takes minutes and stays in pre-push and CI. A clone
+# without node_modules warns and commits, because a check that cannot run must not
+# block work it never read.
+set -u
+
+root=$(git rev-parse --show-toplevel) || exit 1
+cd "$root" || exit 1
+
+if [ ! -d node_modules ]; then
+  echo "pre-commit: node_modules is missing, so the static gates cannot run; npm ci enables this hook"
+  exit 0
+fi
+
+echo "pre-commit: npm run gates"
+npm run --silent gates || exit 1
+
+echo "pre-commit: npm run i18n:check"
+npm run --silent i18n:check || exit 1

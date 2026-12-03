@@ -1,0 +1,24 @@
+# Bilingual-pair record for docs/defensive-patterns/README.md.
+# Canonical form; do not hand-edit.
+# One entry per heading section holds the sha256 (16 hex) of each side's blocks
+# outside fenced code and generated regions.
+# Re-record (from the repository root):
+#   npm run i18n:write -- docs/defensive-patterns/README.md
+/readmemd:
+  en: a268c478ae8aeed5
+  zh: ca052a8449ddc5f2
+/readmemd/why-these-rules:
+  en: 4de7512e9b615dd7
+  zh: f3c4d419231532aa
+/readmemd/changing--read:
+  en: 77b6122561b4d500
+  zh: fad22755ad280547
+/readmemd/what-a-rule-contains:
+  en: 09b01c11a71fc4bd
+  zh: 095656ff59ca9044
+/readmemd/when-a-rule-may-enter:
+  en: 1c8864378848cc13
+  zh: bb75ff79c81612e3
+/readmemd/adding-a-rule:
+  en: c081d358b29fd73c
+  zh: e57d3a00823f9be0

@@ -48,5 +48,11 @@ __pycache__/
 *.pyc
 .ruff_cache/
 
+# node
+node_modules/
+
 # logs
 logs/
+
+# windows download artifacts
+*:Zone.Identifier
