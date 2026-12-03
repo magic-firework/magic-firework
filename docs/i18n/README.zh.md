@@ -58,4 +58,3 @@
 - [terminology.md](terminology.md)：导入的参考术语表，本身中英对照。
 - [style-samples.md](style-samples.md)：本身中英对照——英文原文与中文定稿并排。
 - [translation-prompt.md](translation-prompt.md)：翻译流水线的提示词模板，正文逐字进入模型请求。本仓库没有这样的流水线在跑。
-
