@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Magic Firework is a Fabric mod for Minecraft 1.20.1. One developer works in this repository, often with an agent. This file holds every rule that governs a change here, apart from the decision records.
+Magic Firework is a Fabric mod for Minecraft 1.20.1. One developer works in this repository, often with an agent. This file holds every rule that governs a change here, apart from the decision records and the documentation standard in [`docs/AGENTS.md`](docs/AGENTS.md).
 
 Read [Commands](#commands) and [Conventions](#conventions) before every change. Read the remaining section only for the artifact you are touching — [Mixins](#mixins) when you mixin, [Testing and evidence](#testing-and-evidence) when you claim something works, [Prose, comments, and names](#prose-comments-and-names) when you write text a player or a future reader sees.
 
@@ -108,6 +108,14 @@ Minecraft's server tick is single-threaded. Assume everything you write runs on 
 - The first time generated assets are needed, wire the output folder into the main source set (`sourceSets.main.resources.srcDir "src/main/generated"`) in the same change; until then the folder is inert.
 - Generated JSON is reviewed like handwritten JSON: a removed entry is a behavior change.
 
+## Package contract README
+
+Every package under `src/main/java` and `src/client/java` carries a `README.md` that is the package contract: its configuration, semantics, limitations, extension points, and Model Experience, in six fixed sections the doc gate enforces. Three things are forbidden there — restating the package's comments or JSDoc, restating a generated catalog such as an event or tool table, and another package's business — because each already has an owner and a second copy drifts. [`docs/AGENTS.md`](docs/AGENTS.md) defines what each section owes its reader.
+
+## Documentation gates
+
+`./gradlew build` runs six documentation gates inside `test`: links and anchors, package contracts, bilingual pairs with their consistency records, word budgets, one paragraph per physical line, and Chinese typography. A green build is not a green review — meaning, terminology, and tone are the reviewer's half. [`docs/doc-gates.md`](docs/doc-gates.md) lists each gate and how to read its failure, and [`docs/i18n/README.md`](docs/i18n/README.md) states the bilingual contract.
+
 ## Testing and evidence
 
 `./gradlew build` fails below 100% line and branch coverage of every class that is not on the exclusion list, and no change is done without evidence: build output, exact in-game steps, and a run against a pre-change world for registration, world data, or a mixin. Read [`docs/testing.md`](docs/testing.md) before claiming a behavior works.
@@ -118,12 +126,7 @@ Fail loud at load when a configuration or a required resource is wrong, log thro
 
 ## Prose, comments, and names
 
-- A comment states a fact the code cannot: the unit, the valid range, which side it runs on, which thread, how long a value lives. It never narrates the change that produced it, and never mentions a pull request, an issue number, or "previously".
-- Do not restate the code in prose. If a comment can be deleted without losing a fact, delete it.
-- Delete the scaffold's sample comments (`// This logger is used to...`, `// This code runs as soon as...`) as the code they describe becomes real.
-- Indentation is tabs, matching the Java, Gradle, and JSON files here. End every file with exactly one newline. Write prose one paragraph per physical line.
-- English, sentence case, for anything a player sees. Java `camelCase` methods, `PascalCase` types, registry paths and ids in lowercase `snake_case`. No abbreviations except `id`, `pos`, `nbt`, `s2c`/`c2s`.
-- Every player-visible string is a translation key in `assets/magic-firework/lang/en_us.json`, added in the same commit as the code that uses it. A missing key shows the raw key in game — that is a bug, not a cosmetic issue.
+A comment states a fact the code cannot and is deleted when it can go without losing one. Player-visible text is English and lives in a translation key. [`docs/AGENTS.md`](docs/AGENTS.md#prose-comments-and-names) holds the full rules for comments, indentation, and names.
 
 ## Version and migration
 
@@ -146,7 +149,7 @@ Fail loud at load when a configuration or a required resource is wrong, log thro
 
 ## Editing these instructions
 
-This file is the whole rulebook apart from the decision records, and it is the file most likely to rot. Four rules keep it honest:
+This file is the whole rulebook apart from the decision records and the documentation standard in [`docs/AGENTS.md`](docs/AGENTS.md), and it is the file most likely to rot. Four rules keep it honest:
 
 - Edit this file. If a `CLAUDE.md` appears, make it a symlink to this file, never a copy.
 - Every rule stays self-contained: a reader who has never seen the discussion must be able to apply it.
@@ -159,7 +162,6 @@ The decision-record rules live in [`.agents/notes/AGENTS.md`](.agents/notes/AGEN
 
 | Section | Future home | Trigger |
 | --- | --- | --- |
-| Prose, comments, and names | `docs/AGENTS.md` | A second kind of document (README, contributor guide) exists |
 | Version and migration | `docs/upgrade-guide/` | First released version players keep a world on |
 | Conventions, Mixins | `docs/recipes/` | A recipe is copied a third time |
 | This file exceeds 2,500 words | split per the table above | immediately |

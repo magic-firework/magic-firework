@@ -1,0 +1,493 @@
+package com.magic.firework.docs;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Line-oriented Markdown reader for the documentation gates. It understands the subset this
+ * repository writes — ATX headings, fenced code, pipe tables, lists, block quotes, HTML lines,
+ * reference definitions, inline links and images — and keeps 1-based line numbers so a violation
+ * names a place a reader can open.
+ */
+public final class Markdown {
+
+	/** What one physical line is, as far as the gates care. */
+	public enum LineKind {
+		BLANK, FENCE, HEADING, TABLE, LIST, QUOTE, HTML, RULE, REFERENCE, PROSE
+	}
+
+	/** An ATX heading: {@code text} has Markdown syntax removed, {@code slug} is its GitHub anchor. */
+	public record Heading(int depth, String text, int line, String slug) {
+	}
+
+	/** An inline link, image, or reference definition target. */
+	public record Link(String target, int line) {
+	}
+
+	/**
+	 * One heading section: its slug path ({@code /} for text before the first heading), the hash of
+	 * its non-code blocks, and whether it carries any prose at all.
+	 */
+	public record Section(String key, String hash, boolean hasContent) {
+	}
+
+	private static final Pattern FENCE_OPEN = Pattern.compile("^ {0,3}(`{3,}|~{3,})(.*)$");
+	private static final Pattern HEADING = Pattern.compile("^ {0,3}(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*$");
+	private static final Pattern LIST_ITEM = Pattern.compile("^(\\s*)([-*+]|(\\d+)[.)])\\s+.*$");
+	private static final Pattern TABLE_ROW = Pattern.compile("^ {0,3}\\|.*$");
+	private static final Pattern RULE = Pattern.compile("^ {0,3}([-*_])(\\s*\\1){2,}[ \t]*$");
+	private static final Pattern REFERENCE = Pattern.compile("^ {0,3}\\[[^\\]]+\\]:\\s*(\\S+).*$");
+	private static final Pattern INLINE_LINK = Pattern.compile("!?\\[[^\\]]*\\]\\(([^)\\s]+)\\)");
+	private static final Pattern LINK_TEXT = Pattern.compile("\\[([^\\]]*)\\]\\([^)]*\\)");
+	private static final Pattern ANCHOR_ID = Pattern.compile("<a\\s+(?:id|name)\\s*=\\s*\"([^\"]+)\"");
+	private static final Pattern INLINE_CODE = Pattern.compile("`[^`]*`");
+	private static final Pattern WHITESPACE = Pattern.compile("[ \t]+");
+
+	private final String path;
+	private final List<String> lines;
+	private final List<LineKind> kinds = new ArrayList<>();
+	private final List<Heading> headings = new ArrayList<>();
+	private final List<Link> links = new ArrayList<>();
+	private final List<String> signature = new ArrayList<>();
+	private List<Section> sections = List.of();
+	private Map<String, Integer> anchors = Map.of();
+
+	private Markdown(String path, List<String> lines) {
+		this.path = path;
+		this.lines = lines;
+		parse();
+	}
+
+	/**
+	 * Reads one document.
+	 *
+	 * @param root repository root or fixture directory
+	 * @param repoPath repo-relative path joined with {@code /}
+	 * @return the parsed document
+	 */
+	public static Markdown read(Path root, String repoPath) {
+		Path file = DocSet.resolve(root, repoPath);
+		try {
+			return new Markdown(repoPath, Files.readAllLines(file, StandardCharsets.UTF_8));
+		} catch (IOException exception) {
+			throw new UncheckedIOException("cannot read " + repoPath, exception);
+		}
+	}
+
+	/** Removes inline code spans so link, anchor, and typography scans skip code. */
+	public static String stripInlineCode(String line) {
+		return INLINE_CODE.matcher(line).replaceAll(" ");
+	}
+
+	/**
+	 * Hashes one block string: SHA-256 over UTF-8, first 16 lowercase hex digits.
+	 *
+	 * @param text the text to hash
+	 * @return 16 hex characters
+	 */
+	public static String hash(String text) {
+		try {
+			MessageDigest digest = MessageDigest.getInstance("SHA-256");
+			return HexFormat.of().formatHex(digest.digest(text.getBytes(StandardCharsets.UTF_8))).substring(0, 16);
+		} catch (NoSuchAlgorithmException exception) {
+			throw new IllegalStateException("SHA-256 is required of every JVM", exception);
+		}
+	}
+
+	public String path() {
+		return path;
+	}
+
+	public List<String> lines() {
+		return lines;
+	}
+
+	public LineKind kindAt(int index) {
+		return kinds.get(index);
+	}
+
+	public List<Heading> headings() {
+		return List.copyOf(headings);
+	}
+
+	public List<Link> links() {
+		return List.copyOf(links);
+	}
+
+	public Map<String, Integer> anchors() {
+		return anchors;
+	}
+
+	public List<Section> sections() {
+		return sections;
+	}
+
+	/**
+	 * The structural tokens in document order — heading depths, fenced blocks, tables, lists, and
+	 * link targets — that a translation must mirror.
+	 *
+	 * @return comparable tokens, one per structural element
+	 */
+	public List<String> signature() {
+		return List.copyOf(signature);
+	}
+
+	/** The first heading whose text equals {@code text}, or {@code null}. */
+	public Heading heading(String text) {
+		for (Heading heading : headings) {
+			if (heading.text().equals(text)) {
+				return heading;
+			}
+		}
+		return null;
+	}
+
+	/** Headings nested under {@code parent}: after it, deeper, until a heading at its depth or above. */
+	public List<Heading> childHeadings(Heading parent) {
+		List<Heading> children = new ArrayList<>();
+		boolean inside = false;
+		for (Heading heading : headings) {
+			if (heading == parent) {
+				inside = true;
+				continue;
+			}
+			if (!inside) {
+				continue;
+			}
+			if (heading.depth() <= parent.depth()) {
+				break;
+			}
+			children.add(heading);
+		}
+		return children;
+	}
+
+	/** Raw content lines of a section, excluding fences, blank lines, and nested headings. */
+	public List<String> bodyLines(Heading heading) {
+		List<String> body = new ArrayList<>();
+		int start = heading.line();
+		for (int index = start; index < lines.size(); index++) {
+			LineKind kind = kinds.get(index);
+			if (kind == LineKind.HEADING) {
+				Heading next = headingAtLine(index + 1);
+				if (next != null && next.depth() <= heading.depth()) {
+					break;
+				}
+				body.add(lines.get(index));
+				continue;
+			}
+			if (kind == LineKind.BLANK || kind == LineKind.FENCE) {
+				continue;
+			}
+			body.add(lines.get(index));
+		}
+		return body;
+	}
+
+	/** Whitespace-separated word count of the given lines. */
+	public static int words(List<String> content) {
+		int words = 0;
+		for (String line : content) {
+			String stripped = line.strip();
+			if (!stripped.isEmpty()) {
+				words += stripped.split("\\s+").length;
+			}
+		}
+		return words;
+	}
+
+	private Heading headingAtLine(int line) {
+		for (Heading heading : headings) {
+			if (heading.line() == line) {
+				return heading;
+			}
+		}
+		return null;
+	}
+
+	private void parse() {
+		int index = skipFrontMatter();
+		while (index < lines.size()) {
+			String raw = lines.get(index);
+			String trimmed = raw.strip();
+			if (trimmed.isEmpty()) {
+				kinds.add(LineKind.BLANK);
+				index++;
+				continue;
+			}
+			Matcher fence = FENCE_OPEN.matcher(raw);
+			if (fence.matches()) {
+				index = readFence(index, fence);
+				continue;
+			}
+			Matcher heading = HEADING.matcher(raw);
+			if (heading.matches()) {
+				index = readHeading(index, heading);
+				continue;
+			}
+			if (TABLE_ROW.matcher(raw).matches()) {
+				index = readTable(index);
+				continue;
+			}
+			Matcher item = LIST_ITEM.matcher(raw);
+			if (item.matches()) {
+				index = readList(index, item);
+				continue;
+			}
+			if (trimmed.startsWith(">")) {
+				kinds.add(LineKind.QUOTE);
+				index++;
+				continue;
+			}
+			if (trimmed.startsWith("<")) {
+				kinds.add(LineKind.HTML);
+				index++;
+				continue;
+			}
+			Matcher reference = REFERENCE.matcher(raw);
+			if (reference.matches()) {
+				links.add(new Link(reference.group(1), index + 1));
+				kinds.add(LineKind.REFERENCE);
+				index++;
+				continue;
+			}
+			if (RULE.matcher(raw).matches()) {
+				kinds.add(LineKind.RULE);
+				index++;
+				continue;
+			}
+			readFlowLine(index);
+			kinds.add(LineKind.PROSE);
+			index++;
+		}
+		sections = readSections();
+		anchors = GithubSlug.anchors(headings, readExplicitAnchors());
+	}
+
+	/**
+	 * Treats a leading {@code ---} block as front matter: its lines are neither prose nor structure,
+	 * so a wrapped YAML description never trips the line-wrap gate.
+	 */
+	private int skipFrontMatter() {
+		if (lines.isEmpty() || !lines.get(0).strip().equals("---")) {
+			return 0;
+		}
+		int closing = 1;
+		while (closing < lines.size() && !lines.get(closing).strip().equals("---")) {
+			closing++;
+		}
+		if (closing >= lines.size()) {
+			return 0;
+		}
+		for (int line = 0; line <= closing; line++) {
+			kinds.add(LineKind.REFERENCE);
+		}
+		return closing + 1;
+	}
+
+	private int readFence(int start, Matcher open) {
+		String marker = open.group(1);
+		char markerChar = marker.charAt(0);
+		int markerLength = marker.length();
+		String info = open.group(2).strip();
+		List<String> body = new ArrayList<>();
+		kinds.add(LineKind.FENCE);
+		int index = start + 1;
+		while (index < lines.size()) {
+			String candidate = lines.get(index).strip();
+			boolean closing = candidate.length() >= markerLength
+					&& candidate.chars().allMatch(value -> value == markerChar);
+			kinds.add(LineKind.FENCE);
+			index++;
+			if (closing) {
+				break;
+			}
+			body.add(lines.get(index - 1));
+		}
+		signature.add("fence " + info + " " + hash(String.join("\n", body)));
+		return index;
+	}
+
+	private int readHeading(int index, Matcher heading) {
+		int depth = heading.group(1).length();
+		String text = renderInline(heading.group(2));
+		headings.add(new Heading(depth, text, index + 1, GithubSlug.of(text)));
+		signature.add("h" + depth);
+		kinds.add(LineKind.HEADING);
+		return index + 1;
+	}
+
+	private int readTable(int start) {
+		int rows = 0;
+		int columns = 0;
+		int index = start;
+		while (index < lines.size() && TABLE_ROW.matcher(lines.get(index)).matches()) {
+			if (rows == 0) {
+				columns = countColumns(lines.get(index));
+			}
+			rows++;
+			readFlowLine(index);
+			kinds.add(LineKind.TABLE);
+			index++;
+		}
+		signature.add("table " + rows + "x" + columns);
+		return index;
+	}
+
+	private int readList(int start, Matcher first) {
+		int baseIndent = first.group(1).length();
+		Matcher item = LIST_ITEM.matcher(lines.get(start));
+		boolean ordered = item.matches() && Character.isDigit(item.group(2).charAt(0));
+		int number = ordered && item.matches() ? Integer.parseInt(item.group(3)) : 1;
+		int count = 0;
+		int index = start;
+		while (index < lines.size()) {
+			String raw = lines.get(index);
+			Matcher candidate = LIST_ITEM.matcher(raw);
+			if (candidate.matches()) {
+				if (candidate.group(1).length() == baseIndent) {
+					count++;
+				}
+				readFlowLine(index);
+				kinds.add(LineKind.LIST);
+				index++;
+				continue;
+			}
+			if (raw.strip().isEmpty()) {
+				boolean continues = index + 1 < lines.size()
+						&& LIST_ITEM.matcher(lines.get(index + 1)).matches();
+				if (!continues) {
+					break;
+				}
+				kinds.add(LineKind.BLANK);
+				index++;
+				continue;
+			}
+			if (leadingSpaces(raw) > baseIndent) {
+				readFlowLine(index);
+				kinds.add(LineKind.LIST);
+				index++;
+				continue;
+			}
+			break;
+		}
+		signature.add("list " + (ordered ? "ordered" : "bullet") + " " + number + " " + count);
+		return index;
+	}
+
+	private void readFlowLine(int index) {
+		String raw = lines.get(index);
+		String withoutCode = stripInlineCode(raw);
+		Matcher link = INLINE_LINK.matcher(withoutCode);
+		while (link.find()) {
+			String target = link.group(1);
+			links.add(new Link(target, index + 1));
+			signature.add("link " + PairSignature.normalizeTarget(target));
+		}
+	}
+
+	private List<Section> readSections() {
+		List<Section> sections = new ArrayList<>();
+		Map<Integer, Heading> headingByLine = new LinkedHashMap<>();
+		for (Heading heading : headings) {
+			headingByLine.put(heading.line(), heading);
+		}
+		List<Integer> depths = new ArrayList<>();
+		List<String> slugs = new ArrayList<>();
+		Map<String, Integer> occurrences = new LinkedHashMap<>();
+		List<String> blocks = new ArrayList<>();
+		List<String> flow = new ArrayList<>();
+		String key = "/";
+		for (int index = 0; index < lines.size(); index++) {
+			LineKind kind = kinds.get(index);
+			if (kind == LineKind.HEADING) {
+				closeSection(sections, key, blocks, flow);
+				Heading heading = headingByLine.get(index + 1);
+				while (!depths.isEmpty() && depths.get(depths.size() - 1) >= heading.depth()) {
+					depths.remove(depths.size() - 1);
+					slugs.remove(slugs.size() - 1);
+				}
+				depths.add(heading.depth());
+				slugs.add(heading.slug());
+				String candidate = "/" + String.join("/", slugs);
+				int seen = occurrences.merge(candidate, 1, Integer::sum);
+				key = seen == 1 ? candidate : candidate + "~" + seen;
+				continue;
+			}
+			if (kind == LineKind.BLANK || kind == LineKind.FENCE) {
+				flushBlock(blocks, flow);
+				continue;
+			}
+			flow.add(lines.get(index));
+		}
+		closeSection(sections, key, blocks, flow);
+		return sections;
+	}
+
+	private static void closeSection(List<Section> sections, String key, List<String> blocks, List<String> flow) {
+		flushBlock(blocks, flow);
+		if (blocks.isEmpty()) {
+			return;
+		}
+		sections.add(new Section(key, hash(String.join("\n", blocks)), true));
+		blocks.clear();
+	}
+
+	private static void flushBlock(List<String> blocks, List<String> flow) {
+		if (flow.isEmpty()) {
+			return;
+		}
+		String block = WHITESPACE.matcher(String.join("\n", flow)).replaceAll(" ").strip();
+		if (!block.isEmpty()) {
+			blocks.add(block);
+		}
+		flow.clear();
+	}
+
+	private Map<String, Integer> readExplicitAnchors() {
+		Map<String, Integer> found = new LinkedHashMap<>();
+		for (int index = 0; index < lines.size(); index++) {
+			if (kinds.get(index) == LineKind.FENCE) {
+				continue;
+			}
+			Matcher anchor = ANCHOR_ID.matcher(stripInlineCode(lines.get(index)));
+			while (anchor.find()) {
+				found.putIfAbsent(anchor.group(1), index + 1);
+			}
+		}
+		return found;
+	}
+
+	private static String renderInline(String text) {
+		String rendered = LINK_TEXT.matcher(text).replaceAll("$1");
+		return rendered.replace("`", "").replace("**", "");
+	}
+
+	private static int countColumns(String row) {
+		String withoutEscapes = row.replace("\\|", "");
+		String[] cells = withoutEscapes.split("\\|", -1);
+		int first = cells.length > 0 && cells[0].isBlank() ? 1 : 0;
+		int last = cells.length > first && cells[cells.length - 1].isBlank() ? cells.length - 1 : cells.length;
+		return Math.max(0, last - first);
+	}
+
+	private static int leadingSpaces(String line) {
+		int count = 0;
+		while (count < line.length() && line.charAt(count) == ' ') {
+			count++;
+		}
+		return count;
+	}
+}

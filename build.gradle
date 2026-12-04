@@ -97,6 +97,15 @@ tasks.named('test') {
 	useJUnitPlatform()
 	// One Knot instance per JVM, so there is nothing to gain from a second fork.
 	maxParallelForks = 1
+	// The documentation gates read the working tree, so they need the project root and a document
+	// edit has to make this task out of date. Only bookkeeping files are declared, never the sources
+	// the compile tasks already track.
+	systemProperty 'magicfirework.projectDir', projectDir.absolutePath
+	inputs.file(layout.projectDirectory.file('AGENTS.md'))
+	inputs.dir(layout.projectDirectory.dir('docs'))
+	inputs.dir(layout.projectDirectory.dir('.agents'))
+	inputs.files(fileTree('.') { include 'README*.md' })
+	inputs.files(fileTree('src') { include '**/README*.md', '**/*.i18n.yaml' })
 }
 
 tasks.named('jacocoTestReport') {
