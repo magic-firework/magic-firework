@@ -37,7 +37,9 @@ run/                                    Dev world and logs; never committed
 ## Commands
 
 ```sh
-./gradlew build              # compile both source sets, jar into build/libs/ — what CI runs
+./gradlew build              # compile, test, coverage gate, jar — what CI runs
+./gradlew check              # everything build verifies; see docs/testing.md and docs/linting.md
+./gradlew test               # the JUnit tests alone
 ./gradlew runClient          # dev client with a throwaway world under run/
 ./gradlew runServer          # dev server; the only proof common code is side-clean
 ./gradlew runDatagen         # regenerate src/main/generated
@@ -52,7 +54,7 @@ If `./gradlew` fails because the sandbox blocks network access, the Gradle daemo
 
 ### Run relevant checks locally
 
-- Before pushing: `./gradlew build`.
+- Before pushing: `./gradlew build`. It runs Checkstyle, `verifyProject`, the tests and the coverage gate; a violation fails the build rather than waiting for review. See [`docs/linting.md`](docs/linting.md) and [`docs/testing.md`](docs/testing.md).
 - Anything touching rendering, particles, HUD, keys, or tooltips: also `./gradlew runClient` and look at it. A compiling client is not a working client.
 - Anything touching registration or common code: also `./gradlew runServer` once. Client-only leakage shows up as a crash on world load, not at build time.
 - Anything touching datagen: run `./gradlew runDatagen` and review the diff. Generated files are part of the change.
@@ -108,28 +110,11 @@ Minecraft's server tick is single-threaded. Assume everything you write runs on 
 
 ## Testing and evidence
 
-There are no automated tests yet, and `./gradlew build` runs none. That is a known gap, not a permission to claim unverified behavior.
-
-A change is done when you can show evidence:
-
-1. `./gradlew build` output for the commit that ships it.
-2. Exact steps that reproduce the behavior in game — which command, which item, which world type — not "tested locally".
-3. For anything visible (rendering, particles, HUD, tooltip, screen), a screenshot or a short GIF.
-4. For registration, world data, or a mixin, one run against a world created before the change.
-
-Verify the world, not the self-report. `LOGGER.info("registered")` proves a line ran, not that the item exists in the creative menu. Open the menu.
-
-Prefer the real environment over a stand-in: `runClient` and `runServer` are the real thing, and a mock proves nothing that a Minecraft API call would break. When logic is genuinely hard to exercise — a formula, a scheduler, an id resolver — extract it into a plain Java class that takes primitives and returns primitives. That class is testable and is the seam that keeps Minecraft types out of the part worth testing.
-
-When the first JUnit test lands, it goes under `src/test/java`, declares its dependency in the same commit, and names the behavior it pins. Tests describe behavior; when behavior changes on purpose, the test changes with it and the reason goes in the pull request.
+`./gradlew build` fails below 100% line and branch coverage of every class that is not on the exclusion list, and no change is done without evidence: build output, exact in-game steps, and a run against a pre-change world for registration, world data, or a mixin. Read [`docs/testing.md`](docs/testing.md) before claiming a behavior works.
 
 ## Failure handling
 
-- Fail loud at load when a configuration or a required resource is wrong: throw in `onInitialize` with the mod id and the offending value in the message. A silently skipped feature costs more debugging time than a crash.
-- No empty `catch`. If a failure is genuinely ignorable, name the exception type and why it is safe, and keep the `try` body to the one statement that can throw.
-- Never catch `Throwable`. Never `printStackTrace()`.
-- Use `LOGGER`: `info` for lifecycle events, `warn` for a recovered condition, `error` only for something a player or a server admin must act on. Include the mod id once in the message, not in every line.
-- An unknown outcome is reported as unknown. If a save, a datapack load, or a client packet can fail half-way, say so in the log and leave the state visibly untrusted instead of continuing as if it succeeded.
+Fail loud at load when a configuration or a required resource is wrong, log through `LOGGER` at the level the condition deserves, and report an unknown outcome as unknown. Never catch `Throwable` and never call `printStackTrace()`. Read [`docs/failure-handling.md`](docs/failure-handling.md).
 
 ## Prose, comments, and names
 
@@ -173,8 +158,7 @@ This file is the whole rulebook apart from the decision records, and it is the f
 The decision-record rules live in [`.agents/notes/AGENTS.md`](.agents/notes/AGENTS.md), so the table lists only moves still pending. Each section below names its future home and the condition that triggers the move. When a trigger fires, that rule keeps one to three lines here plus a link, and its reasoning moves whole.
 
 | Section | Future home | Trigger |
-|---|---|---|
-| Testing and evidence, Failure handling | `docs/testing.md`, `docs/failure-handling.md` | First automated test, or a third contributor |
+| --- | --- | --- |
 | Prose, comments, and names | `docs/AGENTS.md` | A second kind of document (README, contributor guide) exists |
 | Version and migration | `docs/upgrade-guide/` | First released version players keep a world on |
 | Conventions, Mixins | `docs/recipes/` | A recipe is copied a third time |

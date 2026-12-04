@@ -6,6 +6,12 @@
 name: build
 on: [pull_request, push]
 
+# A push to a branch with an open pull request triggers both events. The newer
+# run wins; the superseded one is not worth the runner minutes.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -21,8 +27,44 @@ jobs:
           distribution: 'microsoft'
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
+      # check runs test, jacocoTestCoverageVerification and
+      # verifyCoverageScope.
       - name: build
         run: ./gradlew build
+      # always(): a coverage failure must still upload its report.
+      - name: upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: |
+            build/reports/jacoco/test/
+            build/reports/tests/test/
+            build/test-results/test/
+      - name: write coverage summary
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import os
+          import xml.etree.ElementTree as ET
+
+          path = 'build/reports/jacoco/test/jacocoTestReport.xml'
+          if not os.path.exists(path):
+              print('Coverage: no report, the test task did not finish.')
+          else:
+              root = ET.parse(path).getroot()
+              counters = {c.get('type'): c for c in root.findall('counter')}
+              print('| counter | covered | total |')
+              print('| --- | --- | --- |')
+              for name in ('LINE', 'BRANCH'):
+                  counter = counters.get(name)
+                  if counter is None:
+                      print(f'| {name.lower()} | 0 | 0 |')
+                      continue
+                  covered = int(counter.get('covered'))
+                  total = covered + int(counter.get('missed'))
+                  print(f'| {name.lower()} | {covered} | {total} |')
+          PY
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:

@@ -32,6 +32,10 @@ bin/
 
 run/
 
+# test
+# The test JVM runs in the project directory, and log4j rotates its log into logs/ there.
+logs/
+
 # java
 
 hs_err_*.log

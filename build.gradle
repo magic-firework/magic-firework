@@ -2,6 +2,7 @@ plugins {
 	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 	id 'maven-publish'
 	id 'checkstyle'
+	id 'jacoco'
 }
 
 def modIdValue = project.property('mod_id')
@@ -41,6 +42,15 @@ dependencies {
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
+	// Test only: never part of the jar. The BOM is the single source of the JUnit versions, and
+	// junit-platform-launcher has to be asked for by name because Gradle 9 stopped adding it.
+	testImplementation platform("org.junit:junit-bom:${project.junit_version}")
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+	// Boots the Fabric loader for tests, so a test sees the mapped Minecraft classes, the loader
+	// and a real logging binding instead of a bare classpath.
+	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
 }
 
 processResources {
@@ -54,6 +64,143 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 17
+}
+
+jacoco {
+	toolVersion = project.property('jacoco_version')
+}
+
+// Every class is covered by tests unless it cannot run without the game. The report, the
+// verification rule and verifyCoverageScope read this one list, so an exclusion is declared once.
+def coverageExcludes = [
+	'com/magic/firework/mixin/**',
+	'com/magic/firework/client/mixin/**',
+	'com/magic/firework/client/MagicFireworkClient.class',
+	'com/magic/firework/client/MagicFireworkDataGenerator.class',
+]
+
+// splitEnvironmentSourceSets() compiles into two directories and Loom hands the test task only
+// the common one. The client classes are added here, or they are silently not measured.
+def coverageClassDirs = files(
+	layout.buildDirectory.dir('classes/java/main'),
+	layout.buildDirectory.dir('classes/java/client'),
+)
+def coverageSourceDirs = files(
+	layout.projectDirectory.dir('src/main/java'),
+	layout.projectDirectory.dir('src/client/java'),
+)
+def coverageClassTrees = {
+	coverageClassDirs.files.collect { dir -> fileTree(dir) { exclude coverageExcludes } }
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+	// One Knot instance per JVM, so there is nothing to gain from a second fork.
+	maxParallelForks = 1
+}
+
+tasks.named('jacocoTestReport') {
+	dependsOn tasks.named('test')
+	sourceDirectories = coverageSourceDirs
+	classDirectories = files(coverageClassTrees())
+	reports {
+		xml.required = true
+		html.required = true
+		csv.required = false
+	}
+}
+
+tasks.named('jacocoTestCoverageVerification') {
+	dependsOn tasks.named('test')
+	sourceDirectories = coverageSourceDirs
+	classDirectories = files(coverageClassTrees())
+	violationRules {
+		rule {
+			element = 'CLASS'
+			limit {
+				counter = 'LINE'
+				value = 'COVEREDRATIO'
+				minimum = 1.0
+			}
+			limit {
+				counter = 'BRANCH'
+				value = 'COVEREDRATIO'
+				minimum = 1.0
+			}
+		}
+	}
+}
+
+// jacocoTestCoverageVerification cannot see a class that never reached the report, so a class
+// added to a source set the report does not read would pass unnoticed. This task fails when a
+// compiled class is neither measured nor excluded, when an exclusion matches no class, or when
+// the measured scope is empty.
+tasks.register('verifyCoverageScope') {
+	group = 'verification'
+	description = 'Checks that every compiled class is either measured for coverage or excluded on purpose.'
+
+	def reportFile = layout.buildDirectory.file('reports/jacoco/test/jacocoTestReport.xml').get().asFile
+	def classDirs = coverageClassDirs.files
+	def excludes = coverageExcludes.toList()
+
+	inputs.file(reportFile)
+	inputs.files(classDirs)
+	outputs.upToDateWhen { false }
+	dependsOn tasks.named('jacocoTestReport')
+
+	doLast {
+		if (!reportFile.isFile()) {
+			throw new GradleException("magic-firework coverage scope: the JaCoCo report is missing at ${reportFile}")
+		}
+
+		def measured = new TreeSet<String>()
+		def slurper = new groovy.xml.XmlSlurper()
+		// JaCoCo writes a DOCTYPE. Nothing is validated and the external DTD is never fetched.
+		slurper.setFeature('http://apache.org/xml/features/disallow-doctype-decl', false)
+		slurper.setFeature('http://apache.org/xml/features/nonvalidating/load-external-dtd', false)
+		slurper.parse(reportFile).depthFirst().each { node ->
+			if (node.name() == 'class') {
+				measured << node.'@name'.text() + '.class'
+			}
+		}
+
+		// A nested class is covered together with its outer class, so it is reported as that class.
+		def compiled = new TreeSet<String>()
+		classDirs.each { dir ->
+			if (dir.isDirectory()) {
+				dir.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+					if (file.name.endsWith('.class')) {
+						def relative = dir.toPath().relativize(file.toPath()).toString().replace(File.separator, '/')
+						compiled << relative.replaceAll(/\$.*$/, '')
+					}
+				}
+			}
+		}
+
+		def matches = { String path ->
+			excludes.any { pattern -> org.apache.tools.ant.types.selectors.SelectorUtils.matchPath(pattern, path) }
+		}
+
+		def problems = []
+		compiled.each { path ->
+			if (!measured.contains(path) && !matches(path)) {
+				problems << "$path is compiled but neither measured by JaCoCo nor excluded"
+			}
+		}
+		excludes.each { pattern ->
+			if (!compiled.any { path -> matches(path) && org.apache.tools.ant.types.selectors.SelectorUtils.matchPath(pattern, path) }) {
+				problems << "coverage exclusion '$pattern' matches no compiled class"
+			}
+		}
+		if (measured.isEmpty()) {
+			problems << 'the coverage scope is empty: no class was measured'
+		}
+
+		if (!problems.isEmpty()) {
+			throw new GradleException('magic-firework coverage scope failed:\n - ' + problems.join('\n - '))
+		}
+		logger.lifecycle("coverage scope: ${measured.size()} classes measured, ${compiled.size() - measured.size()} excluded")
+	}
 }
 
 java {
@@ -100,15 +247,15 @@ checkstyle {
 }
 
 // config/checkstyle/checkstyle.xml gives the rules that bind src/main only a
-// ${mainOnly*} pattern. The client source set uses every API those rules forbid, so
-// it gets patterns that cannot match instead of a second copy of the rule file.
+// ${mainOnly*} pattern. The client source set and the test source set use every API those
+// rules forbid, so they get patterns that cannot match instead of a second copy of the rule file.
 def mainSourceSetChecks = [
 	mainOnlyIllegalPkgs  : 'net.minecraft.client,com.magic.firework.client',
 	mainOnlyThreadSleep  : '\\bThread\\.sleep\\s*\\(',
 	mainOnlyBlockingIo   : '^import\\s+(java\\.io|java\\.nio\\.file|java\\.net|javax\\.net)\\.',
 	mainOnlyComponentLit : '\\bComponent\\.literal\\s*\\(',
 ]
-def clientSourceSetChecks = [
+def nonMainSourceSetChecks = [
 	mainOnlyIllegalPkgs  : 'com.magic.firework.none',
 	mainOnlyThreadSleep  : '(?!)',
 	mainOnlyBlockingIo   : '(?!)',
@@ -129,7 +276,11 @@ tasks.named('checkstyleMain') {
 }
 
 tasks.named('checkstyleClient') {
-	configProperties = clientSourceSetChecks
+	configProperties = nonMainSourceSetChecks
+}
+
+tasks.named('checkstyleTest') {
+	configProperties = nonMainSourceSetChecks
 }
 
 // The mod id, the two mixin config names, and the class list inside each config must
@@ -225,4 +376,6 @@ tasks.register('verifyProject') {
 
 tasks.named('check') {
 	dependsOn(tasks.named('verifyProject'))
+	dependsOn(tasks.named('jacocoTestReport'), tasks.named('jacocoTestCoverageVerification'),
+		tasks.named('verifyCoverageScope'))
 }
