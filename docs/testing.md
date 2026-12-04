@@ -1,5 +1,7 @@
 # Testing and coverage
 
+English | [中文](testing.zh.md)
+
 `./gradlew build` runs the JUnit tests and then fails when any measured class is below 100% line or 100% branch coverage. The gate is part of `check`, so the command you run locally is the command CI runs.
 
 ```sh
@@ -8,6 +10,8 @@
 ./gradlew check                   # everything the build verifies, coverage included
 ./gradlew verifyCoverageScope     # only the exclusion-list hygiene check
 ```
+
+Documentation has its own six checks, listed in [doc-gates.md](doc-gates.md); they run inside the same `test` task, so a broken document fails this command too.
 
 ## What the gate enforces
 

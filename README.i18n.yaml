@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record.
+# Source: README.md
+# After editing either side, keep both sides saying the same thing and paste
+# the canonical record the bilingual gate prints.
+/magic-firework:
+  en: 1a399fe0825d38cf
+  zh: 84fcdb74fce99106
+/magic-firework/languages:
+  en: a9a78da5a420dcf5
+  zh: 1244e1562ab25edb
+/magic-firework/package-contracts:
+  en: 76e87a59016a1312
+  zh: ddce2818dce19c2c
+/magic-firework/where-to-read-next:
+  en: 76579bccdca1dbb5
+  zh: 83389076eb79214e

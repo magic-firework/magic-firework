@@ -1,5 +1,7 @@
 # Failure handling
 
+English | [中文](failure-handling.zh.md)
+
 A mod that silently stops working is worse than one that refuses to start, and a tick-handed failure is worse than a load-time one. These rules keep a failure visible at the point a player or a server admin can act on it.
 
 - Fail loud at load when a configuration or a required resource is wrong: throw in `onInitialize` with the mod id and the offending value in the message. A silently skipped feature costs more debugging time than a crash.

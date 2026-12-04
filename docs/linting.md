@@ -1,5 +1,7 @@
 # Linting
 
+English | [中文](linting.zh.md)
+
 `./gradlew build` runs Checkstyle over all three Java source sets and a project verification task, so a violation fails the build here and in CI. Nothing else is linted: `build.gradle`, JSON, and `src/main/generated` are outside the rules.
 
 ```sh
