@@ -27,7 +27,7 @@ class MarkdownLinkGateTest {
 	@Test
 	void missingTargetFails(@TempDir Path root) {
 		Fixtures.write(root, "docs/a.md", "# A", "", "See [b](missing.md).");
-		assertViolation(MarkdownLinkGate.check(root), "target file does not exist");
+		assertViolation(MarkdownLinkGate.check(root), "docs/a.md:3  missing.md  target file does not exist");
 	}
 
 	@Test
@@ -47,5 +47,40 @@ class MarkdownLinkGateTest {
 	void escapingTheRepositoryFails(@TempDir Path root) {
 		Fixtures.write(root, "docs/a.md", "# A", "", "See [b](../../outside.md).");
 		assertViolation(MarkdownLinkGate.check(root), "resolves outside the repository");
+	}
+
+	@Test
+	void linksOnHtmlAndQuoteLinesAreChecked(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "# A", "",
+				"<div>[b](missing.md)</div>", "",
+				"> [b](quoted.md)");
+		GateReport report = MarkdownLinkGate.check(root);
+		assertViolation(report, "docs/a.md:3  missing.md  target file does not exist");
+		assertViolation(report, "docs/a.md:5  quoted.md  target file does not exist");
+	}
+
+	@Test
+	void angleBracketTargetIsChecked(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "# A", "", "See [b](<my file.md>).");
+		assertViolation(MarkdownLinkGate.check(root), "my file.md  target file does not exist");
+	}
+
+	@Test
+	void spaceInTargetIsReported(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "# A", "", "See [b](my file.md).");
+		assertViolation(MarkdownLinkGate.check(root), "docs/a.md:3  my file.md  a link target may not contain a space");
+	}
+
+	@Test
+	void unresolvedReferenceDefinitionIsChecked(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "# A", "", "See [b][ref].", "",
+				"[ref]: missing.md");
+		assertViolation(MarkdownLinkGate.check(root), "docs/a.md:5  missing.md  target file does not exist");
+	}
+
+	@Test
+	void indentedCodeSampleIsNotALink(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "# A", "", "The syntax:", "", "    [b](missing.md)", "", "Done.");
+		assertClean(MarkdownLinkGate.check(root));
 	}
 }

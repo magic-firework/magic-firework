@@ -5,6 +5,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -66,13 +67,21 @@ public final class BilingualPairGate {
 	private static void checkSwitcher(Markdown english, Markdown chinese, GateReport report) {
 		String englishName = fileName(english.path());
 		String chineseName = fileName(chinese.path());
-		String chineseSwitcher = "[English](" + englishName + ") | \u4e2d\u6587";
-		String englishSwitcher = "English | [\u4e2d\u6587](" + chineseName + ")";
-		if (!chineseSwitcher.equals(firstLineAfterTitle(chinese))) {
-			report.add(chinese.path(), 0, "the Chinese file links back with exactly: " + chineseSwitcher);
+		checkSwitcherLine(chinese, "[English](" + englishName + ") | \u4e2d\u6587", report);
+		checkSwitcherLine(english, "English | [\u4e2d\u6587](" + chineseName + ")", report);
+	}
+
+	private static void checkSwitcherLine(Markdown document, String expected, GateReport report) {
+		int title = titleLine(document);
+		if (title == 0) {
+			report.add(document.path(), 1,
+					"no level-one title; add \"# <title>\" and put the switcher on the next line");
+			return;
 		}
-		if (!englishSwitcher.equals(firstLineAfterTitle(english))) {
-			report.add(english.path(), 0, "the English file links to its counterpart with exactly: " + englishSwitcher);
+		int number = firstLineAfter(document, title);
+		String actual = number == 0 ? "" : document.lines().get(number - 1).strip();
+		if (!expected.equals(actual)) {
+			report.add(document.path(), number == 0 ? title : number, "the switcher must be exactly: " + expected);
 		}
 	}
 
@@ -86,28 +95,73 @@ public final class BilingualPairGate {
 			return;
 		}
 		PairRecord.Parsed parsed = PairRecord.parse(read(file));
-		for (String problem : parsed.problems()) {
-			report.add(recordPath, 0, problem);
+		for (PairRecord.Problem problem : parsed.problems()) {
+			report.add(recordPath, problem.line(), problem.message());
 		}
-		if (parsed.problems().isEmpty() && !parsed.entries().equals(expected)) {
-			report.add(recordPath, 0, "the record no longer matches the pair; replace the file with exactly:\n"
-					+ PairRecord.render(source, expected));
+		if (!parsed.problems().isEmpty()) {
+			return;
+		}
+		String canonical = PairRecord.render(source, expected);
+		Map<String, Integer> sectionLines = new HashMap<>();
+		for (Markdown.Section section : chinese.sections()) {
+			sectionLines.put(section.key(), section.line());
+		}
+		boolean printed = false;
+		for (Map.Entry<String, PairRecord.Entry> entry : expected.entrySet()) {
+			PairRecord.Entry recorded = parsed.entries().get(entry.getKey());
+			if (recorded == null) {
+				report.add(chinese.path(), sectionLines.getOrDefault(entry.getKey(), 0), "section "
+						+ PairRecord.quote(entry.getKey()) + " is in the pair but missing from " + recordPath
+						+ repair(printed, canonical));
+				printed = true;
+				continue;
+			}
+			if (!recorded.equals(entry.getValue())) {
+				report.add(recordPath, parsed.lines().get(entry.getKey()), "section "
+						+ PairRecord.quote(entry.getKey()) + " no longer matches the pair ("
+						+ changedSide(recorded, entry.getValue()) + ")" + repair(printed, canonical));
+				printed = true;
+			}
+		}
+		for (String key : parsed.entries().keySet()) {
+			if (!expected.containsKey(key)) {
+				report.add(recordPath, parsed.lines().get(key), "section " + PairRecord.quote(key)
+						+ " is in the record but the pair no longer has it" + repair(printed, canonical));
+				printed = true;
+			}
 		}
 	}
 
-	private static String firstLineAfterTitle(Markdown document) {
-		boolean afterTitle = false;
-		for (String line : document.lines()) {
-			String stripped = line.strip();
-			if (!afterTitle) {
-				afterTitle = stripped.startsWith("# ");
-				continue;
-			}
-			if (!stripped.isEmpty()) {
-				return stripped;
+	/** The canonical record is printed once per pair; every later violation names only its section. */
+	private static String repair(boolean printed, String canonical) {
+		return printed ? "; the canonical record is printed above" : "; replace the file with exactly:\n" + canonical;
+	}
+
+	private static String changedSide(PairRecord.Entry recorded, PairRecord.Entry expected) {
+		boolean englishChanged = !recorded.english().equals(expected.english());
+		boolean chineseChanged = !recorded.chinese().equals(expected.chinese());
+		return englishChanged && chineseChanged ? "both sides changed"
+				: englishChanged ? "the English side changed" : "the Chinese side changed";
+	}
+
+	/** The line of the level-one title, or 0 when the document has none. */
+	private static int titleLine(Markdown document) {
+		for (Markdown.Heading heading : document.headings()) {
+			if (heading.depth() == 1) {
+				return heading.line();
 			}
 		}
-		return "";
+		return 0;
+	}
+
+	/** The line of the first non-blank line after {@code title}, or 0 when nothing follows it. */
+	private static int firstLineAfter(Markdown document, int title) {
+		for (int index = title; index < document.lines().size(); index++) {
+			if (!document.lines().get(index).strip().isEmpty()) {
+				return index + 1;
+			}
+		}
+		return 0;
 	}
 
 	private static String fileName(String path) {

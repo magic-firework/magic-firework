@@ -47,8 +47,7 @@ public final class PackageReadmeGate {
 		}
 		List<String> actual = sections.stream().map(Markdown.Heading::text).toList();
 		if (!actual.equals(PackageContracts.SECTIONS)) {
-			report.add(document.path(), 0, "level-two sections are " + actual + "; they must be exactly "
-					+ PackageContracts.SECTIONS + " in that order");
+			report.add(document.path(), sectionLine(sections, actual), sectionMessage(actual));
 		}
 		for (Markdown.Heading heading : document.headings()) {
 			if (!heading.text().equals("Limitations") && LIMITATIONS_LIKE.matcher(heading.text()).find()) {
@@ -58,6 +57,34 @@ public final class PackageReadmeGate {
 		}
 		checkSummary(document, sections, report);
 		checkModelExperience(document, sections, packageName, report);
+	}
+
+	private static int sectionLine(List<Markdown.Heading> sections, List<String> actual) {
+		for (int index = 0; index < actual.size(); index++) {
+			if (index >= PackageContracts.SECTIONS.size()
+					|| !actual.get(index).equals(PackageContracts.SECTIONS.get(index))) {
+				return sections.get(index).line();
+			}
+		}
+		return sections.isEmpty() ? 1 : sections.get(sections.size() - 1).line();
+	}
+
+	private static String sectionMessage(List<String> actual) {
+		String contract = "the contract's six sections are " + PackageContracts.SECTIONS + ", in that order";
+		for (int index = 0; index < actual.size(); index++) {
+			if (index >= PackageContracts.SECTIONS.size()) {
+				return "section " + (index + 1) + " is " + quote(actual.get(index))
+						+ ", which the contract does not have; " + contract;
+			}
+			if (!actual.get(index).equals(PackageContracts.SECTIONS.get(index))) {
+				return "section " + (index + 1) + " is " + quote(actual.get(index)) + "; " + contract;
+			}
+		}
+		return contract + "; only " + actual.size() + " are present";
+	}
+
+	private static String quote(String value) {
+		return '"' + value + '"';
 	}
 
 	private static void checkSummary(Markdown document, List<Markdown.Heading> sections, GateReport report) {
@@ -98,9 +125,9 @@ public final class PackageReadmeGate {
 		}
 		List<String> texts = blocks.stream().map(Markdown.Heading::text).toList();
 		if (!texts.equals(PackageContracts.AGENT_BLOCKS)) {
-			report.add(document.path(), experience.line(), "level-four blocks are " + texts + "; a canonical "
-					+ "Model Experience has exactly " + PackageContracts.AGENT_BLOCKS + ", or the package joins "
-					+ "PackageContracts.TERSE with a reason");
+			report.add(document.path(), experience.line(), "Model Experience blocks are " + texts
+					+ "; a canonical Model Experience is " + PackageContracts.AGENT_BLOCKS
+					+ ", or the package joins PackageContracts.TERSE with a reason");
 			return;
 		}
 		for (Markdown.Heading block : blocks) {

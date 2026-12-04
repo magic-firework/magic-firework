@@ -19,6 +19,18 @@ public final class GateReport {
 		violations.add(line > 0 ? path + ":" + line + "  " + message : path + "  " + message);
 	}
 
+	/**
+	 * Records one violation whose position is a single character of a line.
+	 *
+	 * @param path repo-relative document path
+	 * @param line 1-based line number
+	 * @param column 1-based character offset within the line, counted in code points
+	 * @param message what is wrong and what fixes it
+	 */
+	public void add(String path, int line, int column, String message) {
+		violations.add(path + ":" + line + ":" + column + "  " + message);
+	}
+
 	/** Records one violation that belongs to no single file, such as a registry entry. */
 	public void add(String message) {
 		violations.add(message);

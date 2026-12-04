@@ -2,6 +2,7 @@ package com.magic.firework.docs;
 
 import static com.magic.firework.docs.GateAssertions.assertClean;
 import static com.magic.firework.docs.GateAssertions.assertViolation;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.nio.file.Path;
 
@@ -29,6 +30,39 @@ class MdWrapGateTest {
 	void hardWrappedParagraphFails(@TempDir Path root) {
 		Fixtures.write(root, "docs/a.md", "# Title", "",
 				"A paragraph that was wrapped", "with an editor at column eighty.");
-		assertViolation(MdWrapGate.check(root), "hard-wrapped paragraph");
+		assertViolation(MdWrapGate.check(root),
+				"docs/a.md:3  hard-wrapped paragraph continues on line 4; keep one paragraph on one physical line");
+	}
+
+	@Test
+	void aRunOfWrappedLinesIsReportedOnce(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "# Title", "", "one", "two", "three");
+		GateReport report = MdWrapGate.check(root);
+		assertViolation(report, "docs/a.md:3  hard-wrapped paragraph continues on lines 4-5");
+		assertEquals(1, report.violations().size(), report.render());
+	}
+
+	@Test
+	void quotedParagraphWrapFails(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "# Title", "", "> a quoted paragraph", "> wrapped onto a second line");
+		assertViolation(MdWrapGate.check(root), "docs/a.md:3  hard-wrapped paragraph continues on line 4");
+	}
+
+	@Test
+	void listContinuationWrapFails(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "# Title", "", "- an item that was wrapped", "  onto a second line");
+		assertViolation(MdWrapGate.check(root), "docs/a.md:3  hard-wrapped paragraph continues on line 4");
+	}
+
+	@Test
+	void deeperIndentedListContentPasses(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "# Title", "", "- item", "    continued nested block");
+		assertClean(MdWrapGate.check(root));
+	}
+
+	@Test
+	void indentedCodeBlockPasses(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "# Title", "", "Sample:", "", "    first();", "    second();", "", "Done.");
+		assertClean(MdWrapGate.check(root));
 	}
 }

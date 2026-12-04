@@ -21,10 +21,12 @@ public final class CjkTypographyGate {
 			}
 			Path file = DocSet.resolve(root, document);
 			String text = read(file);
+			Markdown markdown = Markdown.read(root, document);
 			if (!text.endsWith("\n") || text.endsWith("\n\n")) {
-				report.add(document, 0, "the file must end with exactly one newline");
+				report.add(document, Math.max(1, markdown.lines().size()),
+						"the file must end with exactly one newline");
 			}
-			CjkTypography.check(Markdown.read(root, document), report);
+			CjkTypography.check(markdown, report);
 		}
 		return report;
 	}

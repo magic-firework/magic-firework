@@ -18,8 +18,12 @@ public final class PairRecord {
 	public record Entry(String english, String chinese) {
 	}
 
-	/** What a record file said, plus every way it broke the canonical form. */
-	public record Parsed(Map<String, Entry> entries, List<String> problems) {
+	/** One break in the canonical form, with the 1-based line that carries it. */
+	public record Problem(int line, String message) {
+	}
+
+	/** What a record file said, the line each section key sits on, and every way it broke the form. */
+	public record Parsed(Map<String, Entry> entries, Map<String, Integer> lines, List<Problem> problems) {
 	}
 
 	private static final Pattern KEY = Pattern.compile("^([^\\s#][^:]*):$");
@@ -35,55 +39,66 @@ public final class PairRecord {
 	 * Reads a record file, rejecting anything outside the canonical form.
 	 *
 	 * @param text the whole file
-	 * @return the entries it declared and the problems found
+	 * @return the entries it declared, their lines, and the problems found
 	 */
 	public static Parsed parse(String text) {
-		List<String> problems = new ArrayList<>();
+		List<Problem> problems = new ArrayList<>();
 		Map<String, Entry> entries = new LinkedHashMap<>();
+		Map<String, Integer> lines = new LinkedHashMap<>();
+		String[] split = text.split("\n", -1);
+		int count = text.endsWith("\n") ? split.length - 1 : split.length;
 		if (!text.endsWith("\n") || text.endsWith("\n\n")) {
-			problems.add("the record must end with exactly one newline");
+			problems.add(new Problem(Math.max(1, count), "the record must end with exactly one newline"));
 		}
-		String[] lines = text.split("\n", -1);
-		int count = text.endsWith("\n") ? lines.length - 1 : lines.length;
 		for (int index = 0; index < Math.min(HEADER_LINES, count); index++) {
-			if (!lines[index].startsWith("# ")) {
-				problems.add("line " + (index + 1) + ": the record opens with three '# ' comment lines");
+			if (!split[index].startsWith("# ")) {
+				problems.add(new Problem(index + 1, "the record opens with three '# ' comment lines"));
 				break;
 			}
 		}
 		int index = HEADER_LINES;
 		while (index < count) {
-			Matcher key = KEY.matcher(lines[index]);
+			Matcher key = KEY.matcher(split[index]);
 			if (!key.matches()) {
-				problems.add("line " + (index + 1) + ": a section key line was expected, found " + quote(lines[index]));
+				problems.add(new Problem(index + 1, "a section key line was expected, found " + quote(split[index])));
 				index++;
 				continue;
 			}
 			String section = key.group(1);
 			if (index + ENTRY_LINES > count) {
-				problems.add("line " + (index + 1) + ": section " + quote(section) + " has no 'en' and 'zh' pair");
+				problems.add(new Problem(index + 1, "section " + quote(section) + " has no 'en' and 'zh' pair"));
 				break;
 			}
-			Matcher english = ENGLISH.matcher(lines[index + 1]);
-			Matcher chinese = CHINESE.matcher(lines[index + 2]);
+			Matcher english = ENGLISH.matcher(split[index + 1]);
+			Matcher chinese = CHINESE.matcher(split[index + 2]);
 			if (!english.matches() || !chinese.matches()) {
-				problems.add("line " + (index + 1) + ": section " + quote(section)
-						+ " needs '  en: <16 hex>' and '  zh: <16 hex>' on the next two lines");
+				problems.add(new Problem(index + 1, "section " + quote(section)
+						+ " needs '  en: <16 hex>' and '  zh: <16 hex>' on the next two lines"));
 				index++;
 				continue;
 			}
 			if (entries.putIfAbsent(section, new Entry(english.group(1), chinese.group(1))) != null) {
-				problems.add("line " + (index + 1) + ": section " + quote(section) + " appears twice");
+				problems.add(new Problem(index + 1, "section " + quote(section) + " appears twice"));
+			} else {
+				lines.put(section, index + 1);
 			}
 			index += ENTRY_LINES;
 		}
+		checkOrder(entries, lines, problems);
+		return new Parsed(entries, lines, problems);
+	}
+
+	private static void checkOrder(Map<String, Entry> entries, Map<String, Integer> lines, List<Problem> problems) {
 		List<String> keys = new ArrayList<>(entries.keySet());
 		List<String> sorted = new ArrayList<>(keys);
 		sorted.sort(String::compareTo);
-		if (!keys.equals(sorted)) {
-			problems.add("sections must be sorted by key; found " + keys + ", expected " + sorted);
+		for (int index = 0; index < keys.size(); index++) {
+			if (!keys.get(index).equals(sorted.get(index))) {
+				problems.add(new Problem(lines.get(keys.get(index)), "sections must be sorted by key; "
+						+ quote(keys.get(index)) + " cannot come where " + quote(sorted.get(index)) + " belongs"));
+				return;
+			}
 		}
-		return new Parsed(entries, problems);
 	}
 
 	/**
@@ -123,15 +138,16 @@ public final class PairRecord {
 		List<Markdown.Section> left = english.sections();
 		List<Markdown.Section> right = chinese.sections();
 		if (left.size() != right.size()) {
-			report.add(chinese.path(), 0, "the pair has " + left.size() + " English sections against "
-					+ right.size() + " Chinese sections; check the heading structure");
+			report.add(chinese.path(), lastSectionLine(right),
+					"the pair has " + left.size() + " English sections against " + right.size()
+							+ " Chinese sections; check the heading structure");
 			return entries;
 		}
 		for (int index = 0; index < left.size(); index++) {
 			Markdown.Section source = left.get(index);
 			Markdown.Section target = right.get(index);
 			if (source.hasContent() != target.hasContent()) {
-				report.add(chinese.path(), 0, "section " + quote(source.key())
+				report.add(chinese.path(), target.line(), "section " + quote(source.key())
 						+ " carries prose on only one side of the pair");
 				continue;
 			}
@@ -140,6 +156,10 @@ public final class PairRecord {
 			}
 		}
 		return entries;
+	}
+
+	private static int lastSectionLine(List<Markdown.Section> sections) {
+		return sections.isEmpty() ? 1 : sections.get(sections.size() - 1).line();
 	}
 
 	static String quote(String value) {

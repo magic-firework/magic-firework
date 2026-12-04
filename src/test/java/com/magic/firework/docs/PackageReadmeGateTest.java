@@ -64,14 +64,29 @@ class PackageReadmeGateTest {
 	@Test
 	void missingSectionFails(@TempDir Path root) {
 		Fixtures.write(root, "pkg/README.md", "# com.example.pkg", "", "## Summary", "", "Only a summary.");
-		assertViolation(checks(root), "level-two sections are");
+		assertViolation(checks(root), "pkg/README.md:3  the contract's six sections are");
 	}
 
 	@Test
-	void reorderedSectionsFail(@TempDir Path root) {
+	void reorderedSectionIsLocated(@TempDir Path root) {
 		Fixtures.write(root, "pkg/README.md", "# com.example.pkg", "", "## Configuration", "", "None.",
 				"", "## Summary", "", "Swapped.");
-		assertViolation(checks(root), "level-two sections are");
+		assertViolation(checks(root), "pkg/README.md:3  section 1 is \"Configuration\"");
+	}
+
+	@Test
+	void extraSectionIsLocated(@TempDir Path root) {
+		Fixtures.write(root, "pkg/README.md", "# com.example.pkg", "",
+				"## Summary", "", "One.", "", "## Configuration", "", "Two.", "", "## Semantics", "", "Three.", "",
+				"## Extension Points", "", "Four.", "", "## Limitations", "", "Five.", "",
+				"## Model Experience", "", "Six.", "", "## Appendix", "", "Seven.");
+		assertViolation(checks(root), "pkg/README.md:27  section 7 is \"Appendix\", which the contract does not have");
+	}
+
+	@Test
+	void readmeWithoutSectionsFailsAtLineOne(@TempDir Path root) {
+		Fixtures.write(root, "pkg/README.md", "# com.example.pkg", "", "Prose only.");
+		assertViolation(checks(root), "pkg/README.md:1  the contract's six sections are");
 	}
 
 	@Test
@@ -92,14 +107,16 @@ class PackageReadmeGateTest {
 	void incompleteAgentBlocksFail(@TempDir Path root) {
 		Fixtures.write(root, "pkg/README.md", "# com.example.pkg", "",
 				"## Model Experience", "", "#### What an agent reads", "", "Only one block.");
-		assertViolation(checks(root), "Model Experience has exactly");
+		assertViolation(checks(root), "Model Experience blocks are [What an agent reads]; a canonical "
+				+ "Model Experience is [What an agent reads, What an agent must be told, "
+				+ "What the code already states]");
 	}
 
 	@Test
 	void tersePackageWithoutRegistrationFails(@TempDir Path root) {
 		Fixtures.write(root, "pkg/README.md", "# com.example.pkg", "",
 				"## Model Experience", "", "One sentence.");
-		assertViolation(checks(root), "Model Experience has exactly");
+		assertViolation(checks(root), "a canonical Model Experience is");
 	}
 
 	private static GateReport checks(Path root) {

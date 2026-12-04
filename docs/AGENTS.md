@@ -39,7 +39,7 @@ Three things never appear in a package README: a restatement of the comments or 
 
 ## Wordcount budgets
 
-Every document has a ceiling in `DocBudgets`, and the budget gate fails on an unregistered document or an exceeded ceiling. When a document goes over, work in this order:
+Every document has a ceiling in `DocBudgets`, and the budget gate fails on an unregistered document or an exceeded ceiling. A ceiling measures the English side in words; a Chinese counterpart inherits the same number and is not measured again. When a document goes over, work in this order:
 
 1. Relocate content that belongs to another tier, leaving one line and a link.
 2. Condense content that belongs here.

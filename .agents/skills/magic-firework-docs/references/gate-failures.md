@@ -8,60 +8,70 @@ One section per gate, in the order the gates run. Each gives a real message, wha
 docs/x.md:42  ../docs/nope.md  target file does not exist
 docs/x.md:42  #anchor  no heading or <a id> in docs/y.md declares that anchor
 docs/x.md:42  ../../outside.md  resolves outside the repository
+docs/x.md:42  my file.md  a link target may not contain a space; wrap it in <...> or write %20
 ```
 
-The path was mistyped, the file was renamed, or the anchor no longer exists. Fix the link, or create the target in the same change. A renamed file is fixed in one commit together with every inbound link.
+The path was mistyped, the file was renamed, or the anchor no longer exists. Fix the link, or create the target in the same change. A renamed file is fixed in one commit together with every inbound link. Links count wherever they sit, including a quote line and a line that starts with `<`, and a target wrapped in `<>` is resolved like any other; a target with a raw space is reported instead of skipped, because no Markdown reader would follow it.
 
 ## G2 package contract
 
 ```text
 src/main/java/com/magic/firework/README.md  every Java package needs a contract README
-src/main/java/com/magic/firework/README.md  level-two sections are [...]; they must be exactly [...] in that order
-src/main/java/com/magic/firework/README.md:12  "Known Limitations" reads as a limitations section; the canonical name is "Limitations"
+src/main/java/com/magic/firework/README.md:12  section 2 is "Semantics"; the contract's six sections are [...], in that order
+src/main/java/com/magic/firework/README.md:1  the contract's six sections are [...], in that order; only 0 are present
+src/main/java/com/magic/firework/README.md:23  "Known Limitations" reads as a limitations section; the canonical name is "Limitations"
 src/main/java/com/magic/firework/README.md:8  the Summary runs to 120 words; the limit is 100
-src/main/java/com/magic/firework/README.md:30  level-four blocks are [...]; a canonical Model Experience has exactly [...]
+src/main/java/com/magic/firework/README.md:30  Model Experience blocks are [...]; a canonical Model Experience is [...]
 ```
 
-Copy the six section names from the message. A package with no agent-visible context uses one sentence and is registered in `PackageContracts.TERSE` with its reason; the registration and the README change together.
+Copy the six section names from the message. The line is the first heading that departs from the contract, or the last heading when sections are missing entirely. A package with no agent-visible context uses one sentence and is registered in `PackageContracts.TERSE` with its reason; the registration and the README change together.
 
 ## G3 bilingual pair
 
 ```text
 docs/x.zh.md  missing Chinese counterpart of docs/x.md
+docs/x.zh.md:1  no level-one title; add "# <title>" and put the switcher on the next line
+docs/x.zh.md:3  the switcher must be exactly: [English](x.md) | 中文
+docs/x.md:3  the switcher must be exactly: English | [中文](x.zh.md)
+docs/x.zh.md:14  structure token 7 does not mirror docs/x.md:12: English has list bullet 1 3, Chinese has list bullet 1 2
+docs/x.zh.md:9  structure token 5 (table 2x2) has no English counterpart in docs/x.md
 docs/x.i18n.yaml  missing consistency record; create it with exactly: ...
-docs/x.i18n.yaml  the record no longer matches the pair; replace the file with exactly: ...
-docs/x.zh.md  structure token 7 does not mirror docs/x.md: English has list bullet 1 3, Chinese has list bullet 1 2
-docs/x.md  the English file links to its counterpart with exactly: English | [中文](x.zh.md)
+docs/x.i18n.yaml:8  section "/usage" no longer matches the pair (the English side changed); replace the file with exactly: ...
+docs/x.zh.md:14  section "/usage" is in the pair but missing from docs/x.i18n.yaml
+docs/x.i18n.yaml:8  section "/usage" is in the record but the pair no longer has it
+docs/x.i18n.yaml:5  a section key line was expected, found "  en: 0123"
 docs/AGENTS.md  exempt from pairing, so it must carry no .zh.md and no .i18n.yaml
 ```
 
-Paste what the gate printed; never hand-edit a hash. A structure token counts headings, fences, tables, lists, and links in document order, so a missing list item is reported at its position, not at its text.
+Paste what the gate printed; never hand-edit a hash. A structure token counts headings, fences, tables, lists, and links in document order, so a missing list item is reported at its position on both sides, not at its text. A missing level-one title is its own failure, so a switched-off title never reads as a broken switcher.
 
 ## G4 word budget
 
 ```text
-docs/x.md  1430 words exceeds the ceiling of 1200; relocate detail to its owner, condense, and raise the ceiling only with a reason
+docs/x.md:142  1201 words exceeds the ceiling of 900; relocate detail to its owner, condense, and raise the ceiling only with a reason
 docs/x.md  no word budget is registered for this document
 ```
 
-Relocate first, condense second, raise the ceiling last and only with a reason in the diff. The Chinese side is measured in characters against twice its English ceiling.
+Relocate first, condense second, raise the ceiling last and only with a reason in the diff. A ceiling measures the English side in words and the line names where the count crosses it; a Chinese counterpart inherits the same ceiling and is not measured again.
 
 ## G5 line wrap
 
 ```text
-docs/x.md:9  hard-wrapped paragraph; keep one paragraph on one physical line and let the editor wrap
+docs/x.md:9  hard-wrapped paragraph continues on line 10; keep one paragraph on one physical line and let the editor wrap
+docs/x.md:9  hard-wrapped paragraph continues on lines 10-12; ...
 ```
 
-Join the wrapped lines. A pair cannot align one unit per line if one side is wrapped and the other is not.
+Join the wrapped lines. The run is reported once, at its first line, and a list continuation counts as wrapped text while a new list item does not. A pair cannot align one unit per line if one side is wrapped and the other is not.
 
 ## G6 Chinese typography
 
 ```text
-docs/x.zh.md:12  a Han character touches a Latin letter or digit; leave one half-width space
-docs/x.zh.md:14  use the full-width mark after Chinese prose
-docs/x.zh.md:16  full-width ASCII (１); write half-width letters and digits
-docs/x.zh.md:18  use U+4F60 (ni) as the second person, not U+60A8
-docs/x.zh.md:20  trailing whitespace
+docs/x.zh.md:12:5  a Han character touches a Latin letter or digit; leave one half-width space ("…用Fabric加…")
+docs/x.zh.md:14:5  use the full-width mark after Chinese prose ("…服务端,…")
+docs/x.zh.md:16:3  full-width ASCII (１); write half-width letters and digits ("…共 １２３…")
+docs/x.zh.md:18:2  use U+4F60 (ni) as the second person, not U+60A8 ("请…")
+docs/x.zh.md:20:7  trailing whitespace
+docs/x.zh.md:41  the file must end with exactly one newline
 ```
 
-Inline code spans, link targets, and HTML tags are exempt, so a command or a path never trips this gate. The rules behind each message are the typography section of [translation-rules.md](../../../../docs/i18n/translation-rules.md).
+The column and the quoted text are the exact character, which is what makes a violation findable in a paragraph that occupies one long line. Inline code spans, link targets, and HTML tags are exempt, so a command or a path never trips this gate, and so is an indented code block. The rules behind each message are the typography section of [translation-rules.md](../../../../docs/i18n/translation-rules.md).

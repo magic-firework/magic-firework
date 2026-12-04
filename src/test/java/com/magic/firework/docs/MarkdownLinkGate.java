@@ -27,6 +27,10 @@ public final class MarkdownLinkGate {
 			for (Markdown.Link link : markdown.links()) {
 				checkLink(root, document, link, cache, report);
 			}
+			for (Markdown.Link link : markdown.spacedLinks()) {
+				report.add(document, link.line(), link.target()
+						+ "  a link target may not contain a space; wrap it in <...> or write %20");
+			}
 		}
 		return report;
 	}

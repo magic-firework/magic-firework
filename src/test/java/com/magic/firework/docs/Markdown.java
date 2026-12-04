@@ -25,7 +25,7 @@ public final class Markdown {
 
 	/** What one physical line is, as far as the gates care. */
 	public enum LineKind {
-		BLANK, FENCE, HEADING, TABLE, LIST, QUOTE, HTML, RULE, REFERENCE, PROSE
+		BLANK, CODE, FENCE, HEADING, TABLE, LIST, QUOTE, HTML, RULE, REFERENCE, PROSE
 	}
 
 	/** An ATX heading: {@code text} has Markdown syntax removed, {@code slug} is its GitHub anchor. */
@@ -36,11 +36,15 @@ public final class Markdown {
 	public record Link(String target, int line) {
 	}
 
+	/** One structural element the pair gate compares, with the line that carries it. */
+	public record Token(String text, int line) {
+	}
+
 	/**
 	 * One heading section: its slug path ({@code /} for text before the first heading), the hash of
 	 * its non-code blocks, and whether it carries any prose at all.
 	 */
-	public record Section(String key, String hash, boolean hasContent) {
+	public record Section(String key, String hash, boolean hasContent, int line) {
 	}
 
 	private static final Pattern FENCE_OPEN = Pattern.compile("^ {0,3}(`{3,}|~{3,})(.*)$");
@@ -48,8 +52,9 @@ public final class Markdown {
 	private static final Pattern LIST_ITEM = Pattern.compile("^(\\s*)([-*+]|(\\d+)[.)])\\s+.*$");
 	private static final Pattern TABLE_ROW = Pattern.compile("^ {0,3}\\|.*$");
 	private static final Pattern RULE = Pattern.compile("^ {0,3}([-*_])(\\s*\\1){2,}[ \t]*$");
-	private static final Pattern REFERENCE = Pattern.compile("^ {0,3}\\[[^\\]]+\\]:\\s*(\\S+).*$");
-	private static final Pattern INLINE_LINK = Pattern.compile("!?\\[[^\\]]*\\]\\(([^)\\s]+)\\)");
+	private static final Pattern REFERENCE = Pattern.compile("^ {0,3}\\[[^\\]]+\\]:\\s*(?:<([^<>]*)>|(\\S+)).*$");
+	private static final Pattern INLINE_LINK = Pattern.compile("!?\\[[^\\]]*\\]\\((?:<([^<>]*)>|([^()\\s]*))\\)");
+	private static final Pattern SPACED_LINK = Pattern.compile("!?\\[[^\\]]*\\]\\(([^()]*\\s[^()]*)\\)");
 	private static final Pattern LINK_TEXT = Pattern.compile("\\[([^\\]]*)\\]\\([^)]*\\)");
 	private static final Pattern ANCHOR_ID = Pattern.compile("<a\\s+(?:id|name)\\s*=\\s*\"([^\"]+)\"");
 	private static final Pattern INLINE_CODE = Pattern.compile("`[^`]*`");
@@ -60,7 +65,8 @@ public final class Markdown {
 	private final List<LineKind> kinds = new ArrayList<>();
 	private final List<Heading> headings = new ArrayList<>();
 	private final List<Link> links = new ArrayList<>();
-	private final List<String> signature = new ArrayList<>();
+	private final List<Link> spacedLinks = new ArrayList<>();
+	private final List<Token> signature = new ArrayList<>();
 	private List<Section> sections = List.of();
 	private Map<String, Integer> anchors = Map.of();
 
@@ -126,6 +132,11 @@ public final class Markdown {
 		return List.copyOf(links);
 	}
 
+	/** Link targets that carry a raw space, which no Markdown reader treats as a link. */
+	public List<Link> spacedLinks() {
+		return List.copyOf(spacedLinks);
+	}
+
 	public Map<String, Integer> anchors() {
 		return anchors;
 	}
@@ -140,7 +151,7 @@ public final class Markdown {
 	 *
 	 * @return comparable tokens, one per structural element
 	 */
-	public List<String> signature() {
+	public List<Token> signature() {
 		return List.copyOf(signature);
 	}
 
@@ -188,7 +199,7 @@ public final class Markdown {
 				body.add(lines.get(index));
 				continue;
 			}
-			if (kind == LineKind.BLANK || kind == LineKind.FENCE) {
+			if (kind == LineKind.BLANK || kind == LineKind.FENCE || kind == LineKind.CODE) {
 				continue;
 			}
 			body.add(lines.get(index));
@@ -241,24 +252,30 @@ public final class Markdown {
 				index = readTable(index);
 				continue;
 			}
+			if (isIndentedCode(raw) && opensCodeBlock(index)) {
+				index = readCode(index);
+				continue;
+			}
 			Matcher item = LIST_ITEM.matcher(raw);
 			if (item.matches()) {
 				index = readList(index, item);
 				continue;
 			}
 			if (trimmed.startsWith(">")) {
+				readFlowLine(index);
 				kinds.add(LineKind.QUOTE);
 				index++;
 				continue;
 			}
 			if (trimmed.startsWith("<")) {
+				readFlowLine(index);
 				kinds.add(LineKind.HTML);
 				index++;
 				continue;
 			}
 			Matcher reference = REFERENCE.matcher(raw);
 			if (reference.matches()) {
-				links.add(new Link(reference.group(1), index + 1));
+				links.add(new Link(reference.group(1) != null ? reference.group(1) : reference.group(2), index + 1));
 				kinds.add(LineKind.REFERENCE);
 				index++;
 				continue;
@@ -316,7 +333,7 @@ public final class Markdown {
 			}
 			body.add(lines.get(index - 1));
 		}
-		signature.add("fence " + info + " " + hash(String.join("\n", body)));
+		signature.add(new Token("fence " + info + " " + hash(String.join("\n", body)), start + 1));
 		return index;
 	}
 
@@ -324,7 +341,7 @@ public final class Markdown {
 		int depth = heading.group(1).length();
 		String text = renderInline(heading.group(2));
 		headings.add(new Heading(depth, text, index + 1, GithubSlug.of(text)));
-		signature.add("h" + depth);
+		signature.add(new Token("h" + depth, index + 1));
 		kinds.add(LineKind.HEADING);
 		return index + 1;
 	}
@@ -342,7 +359,7 @@ public final class Markdown {
 			kinds.add(LineKind.TABLE);
 			index++;
 		}
-		signature.add("table " + rows + "x" + columns);
+		signature.add(new Token("table " + rows + "x" + columns, start + 1));
 		return index;
 	}
 
@@ -383,7 +400,7 @@ public final class Markdown {
 			}
 			break;
 		}
-		signature.add("list " + (ordered ? "ordered" : "bullet") + " " + number + " " + count);
+		signature.add(new Token("list " + (ordered ? "ordered" : "bullet") + " " + number + " " + count, start + 1));
 		return index;
 	}
 
@@ -391,11 +408,70 @@ public final class Markdown {
 		String raw = lines.get(index);
 		String withoutCode = stripInlineCode(raw);
 		Matcher link = INLINE_LINK.matcher(withoutCode);
+		List<int[]> ranges = new ArrayList<>();
 		while (link.find()) {
-			String target = link.group(1);
+			String target = link.group(1) != null ? link.group(1) : link.group(2);
 			links.add(new Link(target, index + 1));
-			signature.add("link " + PairSignature.normalizeTarget(target));
+			signature.add(new Token("link " + PairSignature.normalizeTarget(target), index + 1));
+			ranges.add(new int[] {link.start(), link.end()});
 		}
+		Matcher spaced = SPACED_LINK.matcher(withoutCode);
+		while (spaced.find()) {
+			if (!inside(ranges, spaced.start())) {
+				spacedLinks.add(new Link(spaced.group(1).strip(), index + 1));
+			}
+		}
+	}
+
+	private static boolean inside(List<int[]> ranges, int position) {
+		for (int[] range : ranges) {
+			if (position >= range[0] && position < range[1]) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Whether a line is indented far enough to be code: a tab or four spaces before its first
+	 * non-space character.
+	 */
+	private static boolean isIndentedCode(String raw) {
+		if (raw.strip().isEmpty()) {
+			return false;
+		}
+		return raw.charAt(0) == '\t' || raw.startsWith("    ");
+	}
+
+	/**
+	 * Whether an indented line starts a code block instead of continuing a paragraph: only after a
+	 * blank line, after another code line, or at the top of the file.
+	 */
+	private boolean opensCodeBlock(int index) {
+		if (index == 0) {
+			return true;
+		}
+		LineKind previous = kinds.get(index - 1);
+		return previous == LineKind.BLANK || previous == LineKind.CODE;
+	}
+
+	private int readCode(int start) {
+		int index = start;
+		while (index < lines.size() && isIndentedCode(lines.get(index))) {
+			kinds.add(LineKind.CODE);
+			index++;
+			int next = index;
+			while (next < lines.size() && lines.get(next).strip().isEmpty()) {
+				next++;
+			}
+			if (next > index && next < lines.size() && isIndentedCode(lines.get(next))) {
+				while (index < next) {
+					kinds.add(LineKind.CODE);
+					index++;
+				}
+			}
+		}
+		return index;
 	}
 
 	private List<Section> readSections() {
@@ -410,10 +486,11 @@ public final class Markdown {
 		List<String> blocks = new ArrayList<>();
 		List<String> flow = new ArrayList<>();
 		String key = "/";
+		int line = 1;
 		for (int index = 0; index < lines.size(); index++) {
 			LineKind kind = kinds.get(index);
 			if (kind == LineKind.HEADING) {
-				closeSection(sections, key, blocks, flow);
+				closeSection(sections, key, blocks, flow, line);
 				Heading heading = headingByLine.get(index + 1);
 				while (!depths.isEmpty() && depths.get(depths.size() - 1) >= heading.depth()) {
 					depths.remove(depths.size() - 1);
@@ -424,24 +501,26 @@ public final class Markdown {
 				String candidate = "/" + String.join("/", slugs);
 				int seen = occurrences.merge(candidate, 1, Integer::sum);
 				key = seen == 1 ? candidate : candidate + "~" + seen;
+				line = index + 1;
 				continue;
 			}
-			if (kind == LineKind.BLANK || kind == LineKind.FENCE) {
+			if (kind == LineKind.BLANK || kind == LineKind.FENCE || kind == LineKind.CODE) {
 				flushBlock(blocks, flow);
 				continue;
 			}
 			flow.add(lines.get(index));
 		}
-		closeSection(sections, key, blocks, flow);
+		closeSection(sections, key, blocks, flow, line);
 		return sections;
 	}
 
-	private static void closeSection(List<Section> sections, String key, List<String> blocks, List<String> flow) {
+	private static void closeSection(List<Section> sections, String key, List<String> blocks,
+			List<String> flow, int line) {
 		flushBlock(blocks, flow);
 		if (blocks.isEmpty()) {
 			return;
 		}
-		sections.add(new Section(key, hash(String.join("\n", blocks)), true));
+		sections.add(new Section(key, hash(String.join("\n", blocks)), true, line));
 		blocks.clear();
 	}
 
@@ -459,7 +538,7 @@ public final class Markdown {
 	private Map<String, Integer> readExplicitAnchors() {
 		Map<String, Integer> found = new LinkedHashMap<>();
 		for (int index = 0; index < lines.size(); index++) {
-			if (kinds.get(index) == LineKind.FENCE) {
+			if (kinds.get(index) == LineKind.FENCE || kinds.get(index) == LineKind.CODE) {
 				continue;
 			}
 			Matcher anchor = ANCHOR_ID.matcher(stripInlineCode(lines.get(index)));
@@ -483,7 +562,13 @@ public final class Markdown {
 		return Math.max(0, last - first);
 	}
 
-	private static int leadingSpaces(String line) {
+	/** Whether a line begins a list item, for the wrap gate's nested-item check. */
+	static boolean startsListItem(String line) {
+		return LIST_ITEM.matcher(line).matches();
+	}
+
+	/** The number of leading spaces, for the wrap gate's nested-block check. */
+	static int leadingSpaces(String line) {
 		int count = 0;
 		while (count < line.length() && line.charAt(count) == ' ') {
 			count++;

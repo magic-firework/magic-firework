@@ -5,8 +5,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * G4: every document has a registered ceiling and stays under it. The Chinese side is measured in
- * characters against twice its English word ceiling, so a translation cannot quietly grow.
+ * G4: every document has a registered ceiling and stays under it. The ceiling measures the English
+ * side in words, so a document has exactly one budget: a Chinese counterpart inherits that number
+ * and is not measured a second time.
  */
 public final class DocBudgetGate {
 
@@ -24,13 +25,10 @@ public final class DocBudgetGate {
 						+ "DocBudgets, or relocate the content into a document that owns it");
 				continue;
 			}
-			Markdown markdown = Markdown.read(root, document);
-			StringBuilder prose = new StringBuilder();
-			for (String line : markdown.lines()) {
-				prose.append(CjkTypography.scannable(line)).append('\n');
+			if (document.endsWith(".zh.md")) {
+				continue;
 			}
-			String text = prose.toString();
-			for (String violation : measure(document, text, ceiling).violations()) {
+			for (String violation : measure(document, Markdown.read(root, document).lines(), ceiling).violations()) {
 				report.add(violation);
 			}
 		}
@@ -43,37 +41,29 @@ public final class DocBudgetGate {
 		return report;
 	}
 
-	/** Measures one document against a ceiling; fixture tests call this directly. */
-	public static GateReport measure(String document, String text, int ceiling) {
+	/**
+	 * Measures one document against a ceiling, reporting the line where the count crosses it.
+	 *
+	 * @param document repo-relative path, used in the message
+	 * @param lines the document's lines
+	 * @param ceiling the English word ceiling
+	 * @return the violations, at most one
+	 */
+	static GateReport measure(String document, List<String> lines, int ceiling) {
 		GateReport report = new GateReport();
-		if (document.endsWith(".zh.md")) {
-			checkCharacters(document, text, ceiling, report);
-		} else {
-			checkWords(document, text, ceiling, report);
+		int words = 0;
+		int crossing = 0;
+		for (int index = 0; index < lines.size(); index++) {
+			words += Markdown.words(List.of(CjkTypography.scannable(lines.get(index))));
+			if (crossing == 0 && words > ceiling) {
+				crossing = index + 1;
+			}
+		}
+		if (crossing > 0) {
+			report.add(document, crossing, words + " words exceeds the ceiling of " + ceiling
+					+ "; relocate detail to its owner, condense, and raise the ceiling only with a reason "
+					+ "(docs/AGENTS.md, wordcount budgets)");
 		}
 		return report;
-	}
-
-	private static void checkWords(String document, String text, int ceiling, GateReport report) {
-		String stripped = text.strip();
-		int words = stripped.isEmpty() ? 0 : stripped.split("\\s+").length;
-		if (words > ceiling) {
-			exceeded(document, words, ceiling, "words", report);
-		}
-	}
-
-	private static void checkCharacters(String document, String text, int ceiling, GateReport report) {
-		String compact = text.replaceAll("\\s", "");
-		int characters = compact.isEmpty() ? 0 : compact.codePointCount(0, compact.length());
-		int limit = ceiling * 2;
-		if (characters > limit) {
-			exceeded(document, characters, limit, "characters", report);
-		}
-	}
-
-	private static void exceeded(String document, int measured, int limit, String unit, GateReport report) {
-		report.add(document, 0, measured + " " + unit + " exceeds the ceiling of " + limit
-				+ "; relocate detail to its owner, condense, and raise the ceiling only with a reason "
-				+ "(docs/AGENTS.md, wordcount budgets)");
 	}
 }
