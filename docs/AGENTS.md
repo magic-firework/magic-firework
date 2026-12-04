@@ -33,6 +33,7 @@ Three things never appear in a package README: a restatement of the comments or 
 - Document current state. History belongs in commits, decisions records, and the pull request body.
 - One paragraph per physical line; the line-wrap gate enforces it.
 - Link to the owner of a fact instead of restating it.
+- A link's text is prose, not inline code: a file name inside the brackets is written without backticks, so a link never renders in the code color.
 - Never edit `src/main/generated`; change the generator and run `./gradlew runDatagen`.
 - Add a language pair in the same change as the English text; see [i18n/README.md](i18n/README.md).
 

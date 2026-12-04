@@ -1,6 +1,6 @@
 # Decision records
 
-These rules govern what lands under `.agents/notes/`. The root [`AGENTS.md`](../../AGENTS.md) links here and holds every other rule.
+These rules govern what lands under `.agents/notes/`. The root [AGENTS.md](../../AGENTS.md) links here and holds every other rule.
 
 For now, the decision record is the pull request body: what changed, what else was considered, and why it lost. Keep it to a paragraph.
 

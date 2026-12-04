@@ -9,7 +9,7 @@
 ./gradlew checkstyleMain --info                 # one task, with the rule that fired
 ```
 
-覆盖率不是 lint，它记录在 [`testing.md`](testing.zh.md) 里；`check` 之所以跑它，是因为忽略覆盖率的构建只报告了一半结果。
+覆盖率不是 lint，它记录在 [testing.md](testing.zh.md) 里；`check` 之所以跑它，是因为忽略覆盖率的构建只报告了一半结果。
 
 HTML 报告落在 `build/reports/checkstyle/main.html` 与 `client.html`。每条规则都报错，所以这里不存在警告，`maxWarnings = 0` 让它保持如此。
 
@@ -40,7 +40,7 @@ return new ResourceLocation(MOD_ID, path);
 
 ## 覆盖率门禁检查什么
 
-`jacocoTestCoverageVerification` 与 `verifyCoverageScope` 决定一个类到底有没有被测量，它们的失败信息读起来与 Checkstyle 违规不同。100% 规则、排除表，以及每条信息的读法都在 [`testing.md`](testing.zh.md) 里。
+`jacocoTestCoverageVerification` 与 `verifyCoverageScope` 决定一个类到底有没有被测量，它们的失败信息读起来与 Checkstyle 违规不同。100% 规则、排除表，以及每条信息的读法都在 [testing.md](testing.zh.md) 里。
 
 ## 让这份文档保持诚实
 

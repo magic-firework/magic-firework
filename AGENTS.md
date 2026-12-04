@@ -2,7 +2,7 @@
 
 A Fabric mod for Minecraft 1.20.1 whose fireworks carry spell effects. It is pre-1.0: the scaffold builds, runs, registers one logger, and defines the single id helper every registry call goes through. One developer works in this repository, often with an agent.
 
-This file is the entry point: it holds every rule that governs a change here, apart from the decision records and the documentation standard in [`docs/AGENTS.md`](docs/AGENTS.md). Every other document is a bilingual pair except the agent instructions; [`docs/i18n/README.md`](docs/i18n/README.md) states that contract.
+This file is the entry point: it holds every rule that governs a change here, apart from the decision records and the documentation standard in [docs/AGENTS.md](docs/AGENTS.md). Every other document is a bilingual pair except the agent instructions; [docs/i18n/README.md](docs/i18n/README.md) states that contract.
 
 Read [Commands](#commands) and [Conventions](#conventions) before every change. Read the remaining section only for the artifact you are touching — [Mixins](#mixins) when you mixin, [Testing and evidence](#testing-and-evidence) when you claim something works, [Prose, comments, and names](#prose-comments-and-names) when you write text a player or a future reader sees.
 
@@ -10,10 +10,10 @@ Every rule here is short on purpose. The reasoning lives in the rule's last sent
 
 ## Where to read next
 
-- [`docs/AGENTS.md`](docs/AGENTS.md) — where each kind of fact lives, and what a package README owes its reader.
-- [`docs/doc-gates.md`](docs/doc-gates.md) — the six documentation checks that run inside `./gradlew test`.
-- [`docs/testing.md`](docs/testing.md), [`docs/linting.md`](docs/linting.md), [`docs/failure-handling.md`](docs/failure-handling.md) — the coverage gate, the Checkstyle rules, and how a failure is reported.
-- [`docs/i18n/README.md`](docs/i18n/README.md) — the bilingual pair, its consistency record, and how to repair one.
+- [docs/AGENTS.md](docs/AGENTS.md) — where each kind of fact lives, and what a package README owes its reader.
+- [docs/doc-gates.md](docs/doc-gates.md) — the six documentation checks that run inside `./gradlew test`.
+- [docs/testing.md](docs/testing.md), [docs/linting.md](docs/linting.md), [docs/failure-handling.md](docs/failure-handling.md) — the coverage gate, the Checkstyle rules, and how a failure is reported.
+- [docs/i18n/README.md](docs/i18n/README.md) — the bilingual pair, its consistency record, and how to repair one.
 
 ## Project status
 
@@ -41,7 +41,7 @@ run/                                    Dev world and logs; never committed
 
 `build.gradle` splits the source sets (`splitEnvironmentSourceSets()`), so `src/main` compiles without any client class on its classpath. A `net.minecraft.client.*` import in `src/main` is a compile error, not a style issue.
 
-`.agents/notes/` is outside the build; its [`AGENTS.md`](.agents/notes/AGENTS.md) holds the decision-record rules.
+`.agents/notes/` is outside the build; its [AGENTS.md](.agents/notes/AGENTS.md) holds the decision-record rules.
 
 ## Commands
 
@@ -63,7 +63,7 @@ If `./gradlew` fails because the sandbox blocks network access, the Gradle daemo
 
 ### Run relevant checks locally
 
-- Before pushing: `./gradlew build`. It runs Checkstyle, `verifyProject`, the tests and the coverage gate; a violation fails the build rather than waiting for review. See [`docs/linting.md`](docs/linting.md) and [`docs/testing.md`](docs/testing.md).
+- Before pushing: `./gradlew build`. It runs Checkstyle, `verifyProject`, the tests and the coverage gate; a violation fails the build rather than waiting for review. See [docs/linting.md](docs/linting.md) and [docs/testing.md](docs/testing.md).
 - Anything touching rendering, particles, HUD, keys, or tooltips: also `./gradlew runClient` and look at it. A compiling client is not a working client.
 - Anything touching registration or common code: also `./gradlew runServer` once. Client-only leakage shows up as a crash on world load, not at build time.
 - Anything touching datagen: run `./gradlew runDatagen` and review the diff. Generated files are part of the change.
@@ -119,30 +119,30 @@ Minecraft's server tick is single-threaded. Assume everything you write runs on 
 
 ## Package contract README
 
-Every package under `src/main/java` and `src/client/java` carries a `README.md` that is the package contract: its configuration, semantics, limitations, extension points, and Model Experience, in six fixed sections the doc gate enforces. Three things are forbidden there — restating the package's comments or JSDoc, restating a generated catalog such as an event or tool table, and another package's business — because each already has an owner and a second copy drifts. [`docs/AGENTS.md`](docs/AGENTS.md) defines what each section owes its reader.
+Every package under `src/main/java` and `src/client/java` carries a `README.md` that is the package contract: its configuration, semantics, limitations, extension points, and Model Experience, in six fixed sections the doc gate enforces. Three things are forbidden there — restating the package's comments or JSDoc, restating a generated catalog such as an event or tool table, and another package's business — because each already has an owner and a second copy drifts. [docs/AGENTS.md](docs/AGENTS.md) defines what each section owes its reader.
 
 The four packages and their contracts:
 
-- [`com.magic.firework`](src/main/java/com/magic/firework/README.md) — the entrypoint, the id helper, registration.
-- [`com.magic.firework.mixin`](src/main/java/com/magic/firework/mixin/README.md) — common mixins.
-- [`com.magic.firework.client`](src/client/java/com/magic/firework/client/README.md) — the client entrypoint.
-- [`com.magic.firework.client.mixin`](src/client/java/com/magic/firework/client/mixin/README.md) — client mixins.
+- [com.magic.firework](src/main/java/com/magic/firework/README.md) — the entrypoint, the id helper, registration.
+- [com.magic.firework.mixin](src/main/java/com/magic/firework/mixin/README.md) — common mixins.
+- [com.magic.firework.client](src/client/java/com/magic/firework/client/README.md) — the client entrypoint.
+- [com.magic.firework.client.mixin](src/client/java/com/magic/firework/client/mixin/README.md) — client mixins.
 
 ## Documentation gates
 
-`./gradlew build` runs six documentation gates inside `test`: links and anchors, package contracts, bilingual pairs with their consistency records, word budgets, one paragraph per physical line, and Chinese typography. A green build is not a green review — meaning, terminology, and tone are the reviewer's half. [`docs/doc-gates.md`](docs/doc-gates.md) lists each gate and how to read its failure, and [`docs/i18n/README.md`](docs/i18n/README.md) states the bilingual contract.
+`./gradlew build` runs six documentation gates inside `test`: links and anchors, package contracts, bilingual pairs with their consistency records, word budgets, one paragraph per physical line, and Chinese typography. A green build is not a green review — meaning, terminology, and tone are the reviewer's half. [docs/doc-gates.md](docs/doc-gates.md) lists each gate and how to read its failure, and [docs/i18n/README.md](docs/i18n/README.md) states the bilingual contract.
 
 ## Testing and evidence
 
-`./gradlew build` fails below 100% line and branch coverage of every class that is not on the exclusion list, and no change is done without evidence: build output, exact in-game steps, and a run against a pre-change world for registration, world data, or a mixin. Read [`docs/testing.md`](docs/testing.md) before claiming a behavior works.
+`./gradlew build` fails below 100% line and branch coverage of every class that is not on the exclusion list, and no change is done without evidence: build output, exact in-game steps, and a run against a pre-change world for registration, world data, or a mixin. Read [docs/testing.md](docs/testing.md) before claiming a behavior works.
 
 ## Failure handling
 
-Fail loud at load when a configuration or a required resource is wrong, log through `LOGGER` at the level the condition deserves, and report an unknown outcome as unknown. Never catch `Throwable` and never call `printStackTrace()`. Read [`docs/failure-handling.md`](docs/failure-handling.md).
+Fail loud at load when a configuration or a required resource is wrong, log through `LOGGER` at the level the condition deserves, and report an unknown outcome as unknown. Never catch `Throwable` and never call `printStackTrace()`. Read [docs/failure-handling.md](docs/failure-handling.md).
 
 ## Prose, comments, and names
 
-A comment states a fact the code cannot and is deleted when it can go without losing one. Player-visible text is English and lives in a translation key. [`docs/AGENTS.md`](docs/AGENTS.md#prose-comments-and-names) holds the full rules for comments, indentation, and names.
+A comment states a fact the code cannot and is deleted when it can go without losing one. Player-visible text is English and lives in a translation key. [docs/AGENTS.md](docs/AGENTS.md#prose-comments-and-names) holds the full rules for comments, indentation, and names.
 
 ## Version and migration
 
@@ -165,7 +165,7 @@ A comment states a fact the code cannot and is deleted when it can go without lo
 
 ## Editing these instructions
 
-This file is the whole rulebook apart from the decision records and the documentation standard in [`docs/AGENTS.md`](docs/AGENTS.md), and it is the file most likely to rot. Four rules keep it honest:
+This file is the whole rulebook apart from the decision records and the documentation standard in [docs/AGENTS.md](docs/AGENTS.md), and it is the file most likely to rot. Four rules keep it honest:
 
 - Edit this file. If a `CLAUDE.md` appears, make it a symlink to this file, never a copy.
 - Every rule stays self-contained: a reader who has never seen the discussion must be able to apply it.
@@ -174,7 +174,7 @@ This file is the whole rulebook apart from the decision records and the document
 
 ## Eviction plan
 
-The decision-record rules live in [`.agents/notes/AGENTS.md`](.agents/notes/AGENTS.md), so the table lists only moves still pending. Each section below names its future home and the condition that triggers the move. When a trigger fires, that rule keeps one to three lines here plus a link, and its reasoning moves whole.
+The decision-record rules live in [.agents/notes/AGENTS.md](.agents/notes/AGENTS.md), so the table lists only moves still pending. Each section below names its future home and the condition that triggers the move. When a trigger fires, that rule keeps one to three lines here plus a link, and its reasoning moves whole.
 
 | Section | Future home | Trigger |
 | --- | --- | --- |

@@ -10,4 +10,4 @@
 - 用 `LOGGER`：生命周期事件用 `info`，已经恢复的情况用 `warn`，只有玩家或服主必须处理的事情才用 `error`。模组 id 在消息里出现一次，而不是每一行都出现。
 - 结果未知就报未知。存档、datapack 加载或客户端数据包可能只完成一半时，在日志里说清楚，并让状态明显处于不可信状态，而不是当作已成功继续跑。
 
-`config/checkstyle/checkstyle.xml` 强制了其中的机械部分：`EmptyCatchBlock`、针对 `Throwable` 的 `IllegalCatch`，以及禁止 `printStackTrace` 与 `System.out`。豁免某条规则的方法见 [`linting.md`](linting.zh.md)。
+`config/checkstyle/checkstyle.xml` 强制了其中的机械部分：`EmptyCatchBlock`、针对 `Throwable` 的 `IllegalCatch`，以及禁止 `printStackTrace` 与 `System.out`。豁免某条规则的方法见 [linting.md](linting.zh.md)。

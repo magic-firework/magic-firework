@@ -9,7 +9,7 @@ English | [中文](linting.zh.md)
 ./gradlew checkstyleMain --info                 # one task, with the rule that fired
 ```
 
-Coverage is not linting and is documented in [`testing.md`](testing.md); `check` runs it because a build that ignores coverage is a build that reports half a result.
+Coverage is not linting and is documented in [testing.md](testing.md); `check` runs it because a build that ignores coverage is a build that reports half a result.
 
 The HTML report lands in `build/reports/checkstyle/main.html` and `client.html`. Every rule raises an error, so warnings do not exist here and `maxWarnings = 0` keeps it that way.
 
@@ -40,7 +40,7 @@ An exemption is a statement a reviewer can check. If the reason needs a paragrap
 
 ## What the coverage gate checks
 
-`jacocoTestCoverageVerification` and `verifyCoverageScope` decide whether a class is measured at all, and their failures read differently from a Checkstyle violation. [`testing.md`](testing.md) holds the 100% rule, the exclusion list, and how to read each message.
+`jacocoTestCoverageVerification` and `verifyCoverageScope` decide whether a class is measured at all, and their failures read differently from a Checkstyle violation. [testing.md](testing.md) holds the 100% rule, the exclusion list, and how to read each message.
 
 ## Keeping this honest
 
