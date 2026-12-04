@@ -25,6 +25,8 @@ src/client/java/com/magic/firework/     Client-only code; must not leak into mai
   client/MagicFireworkDataGenerator.java Datagen entrypoint
   client/mixin/                         Client mixins (see the client mixin config)
 src/client/resources/                   Client mixin config
+config/checkstyle/                      Checkstyle rules; see docs/linting.md
+docs/                                   Contributor-facing how-tos
 run/                                    Dev world and logs; never committed
 ```
 

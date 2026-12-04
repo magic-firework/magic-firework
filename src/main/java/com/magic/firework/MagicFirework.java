@@ -1,11 +1,10 @@
 package com.magic.firework;
 
 import net.fabricmc.api.ModInitializer;
-
-import net.minecraft.resources.ResourceLocation;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import net.minecraft.resources.ResourceLocation;
 
 public class MagicFirework implements ModInitializer {
 	public static final String MOD_ID = "magic-firework";
@@ -25,6 +24,8 @@ public class MagicFirework implements ModInitializer {
 	}
 
 	public static ResourceLocation id(String path) {
+		// CHECKSTYLE:OFF: this is the one place a ResourceLocation is constructed; every other id goes through this method.
 		return new ResourceLocation(MOD_ID, path);
+		// CHECKSTYLE:ON
 	}
 }

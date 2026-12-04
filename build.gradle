@@ -1,7 +1,10 @@
 plugins {
 	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 	id 'maven-publish'
+	id 'checkstyle'
 }
+
+def modIdValue = project.property('mod_id')
 
 repositories {
 	// Add repositories to retrieve artifacts from in here.
@@ -15,7 +18,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"magic-firework" {
+		"${modIdValue}" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
@@ -25,7 +28,7 @@ loom {
 fabricApi {
 	configureDataGeneration {
 		client = true
-		modId = "magic-firework"
+		modId = modIdValue
 	}
 }
 
@@ -37,6 +40,7 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
 }
 
 processResources {
@@ -86,4 +90,139 @@ publishing {
 		// The repositories here will be used for publishing your artifact, not for
 		// retrieving dependencies.
 	}
+}
+
+checkstyle {
+	toolVersion = project.property('checkstyle_version')
+	ignoreFailures = false
+	maxErrors = 0
+	maxWarnings = 0
+}
+
+// config/checkstyle/checkstyle.xml gives the rules that bind src/main only a
+// ${mainOnly*} pattern. The client source set uses every API those rules forbid, so
+// it gets patterns that cannot match instead of a second copy of the rule file.
+def mainSourceSetChecks = [
+	mainOnlyIllegalPkgs  : 'net.minecraft.client,com.magic.firework.client',
+	mainOnlyThreadSleep  : '\\bThread\\.sleep\\s*\\(',
+	mainOnlyBlockingIo   : '^import\\s+(java\\.io|java\\.nio\\.file|java\\.net|javax\\.net)\\.',
+	mainOnlyComponentLit : '\\bComponent\\.literal\\s*\\(',
+]
+def clientSourceSetChecks = [
+	mainOnlyIllegalPkgs  : 'com.magic.firework.none',
+	mainOnlyThreadSleep  : '(?!)',
+	mainOnlyBlockingIo   : '(?!)',
+	mainOnlyComponentLit : '(?!)',
+]
+
+tasks.withType(Checkstyle).configureEach {
+	configFile = file('config/checkstyle/checkstyle.xml')
+	showViolations = true
+	reports {
+		xml.required = false
+		html.required = true
+	}
+}
+
+tasks.named('checkstyleMain') {
+	configProperties = mainSourceSetChecks
+}
+
+tasks.named('checkstyleClient') {
+	configProperties = clientSourceSetChecks
+}
+
+// The mod id, the two mixin config names, and the class list inside each config must
+// agree. A mismatch here loads one mod and registers another, or silently skips a
+// mixin, so it fails the build instead of waiting for a log line.
+tasks.register('verifyProject') {
+	group = 'verification'
+	description = 'Checks that the mod id and the mixin configs agree with the code and resources.'
+
+	def modId = providers.gradleProperty('mod_id')
+	def fabricModJson = layout.projectDirectory.file('src/main/resources/fabric.mod.json').asFile
+	def modInitializer = layout.projectDirectory.file('src/main/java/com/magic/firework/MagicFirework.java').asFile
+	def mainResources = layout.projectDirectory.dir('src/main/resources')
+	def clientResources = layout.projectDirectory.dir('src/client/resources')
+	def mainMixinSources = layout.projectDirectory.dir('src/main/java/com/magic/firework/mixin')
+	def clientMixinSources = layout.projectDirectory.dir('src/client/java/com/magic/firework/client/mixin')
+
+	inputs.property('modId', modId)
+	inputs.files(fabricModJson, modInitializer)
+	inputs.dir(mainResources)
+	inputs.dir(clientResources)
+	inputs.dir(mainMixinSources)
+	inputs.dir(clientMixinSources)
+
+	doLast {
+		def problems = []
+		def id = modId.get()
+		// Concatenated, not templated: a GString never equals a String read from JSON.
+		def mainMixins = id + '.mixins.json'
+		def clientMixins = id + '.client.mixins.json'
+		def slurper = new groovy.json.JsonSlurper()
+
+		def fabric = slurper.parseText(fabricModJson.getText('UTF-8'))
+		if (fabric.id != id) {
+			problems << "fabric.mod.json id is '${fabric.id}', gradle.properties mod_id is '${id}'"
+		}
+		def declaredConfigs = (fabric.mixins ?: []).collect { it instanceof Map ? it.config : it }
+		[mainMixins, clientMixins].each { name ->
+			if (!declaredConfigs.contains(name)) {
+				problems << "fabric.mod.json mixins does not list '${name}'"
+			}
+		}
+
+		def declaredId = (modInitializer.getText('UTF-8') =~ /MOD_ID\s*=\s*"([^"]*)"/)
+		if (!declaredId.find()) {
+			problems << 'MagicFirework.MOD_ID is not a string literal'
+		} else if (declaredId.group(1) != id) {
+			problems << "MagicFirework.MOD_ID is '${declaredId.group(1)}', gradle.properties mod_id is '${id}'"
+		}
+
+		[
+			[config: new File(mainResources.asFile, mainMixins), sources: mainMixinSources.asFile,
+				keys: ['mixins', 'server'], side: 'src/main'],
+			[config: new File(clientResources.asFile, clientMixins), sources: clientMixinSources.asFile,
+				keys: ['client'], side: 'src/client'],
+		].each { spec ->
+			if (!spec.config.isFile()) {
+				problems << "${spec.side}: mixin config '${spec.config.name}' does not exist"
+				return
+			}
+
+			def config = slurper.parseText(spec.config.getText('UTF-8'))
+			def listed = []
+			spec.keys.each { key -> if (config[key]) { listed.addAll(config[key]) } }
+
+			def present = []
+			if (spec.sources.isDirectory()) {
+				spec.sources.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+					if (file.name.endsWith('.java')) {
+						def relative = spec.sources.toPath().relativize(file.toPath()).toString()
+						present << relative.replace(File.separator, '/').replaceAll(/\.java$/, '').replace('/', '.')
+					}
+				}
+			}
+			present.each { name ->
+				if (!listed.contains(name)) {
+					problems << "${spec.side}: mixin class '${name}' in package '${config['package']}' is not listed in ${spec.config.name}"
+				}
+			}
+			listed.each { name ->
+				if (!new File(spec.sources, name.replace('.', File.separator) + '.java').isFile()) {
+					problems << "${spec.side}: ${spec.config.name} lists '${name}' but no such class exists"
+				}
+			}
+		}
+
+		if (!problems.isEmpty()) {
+			throw new GradleException('magic-firework project verification failed:\n - '
+				+ problems.collect { it.toString() }.join('\n - '))
+		}
+	}
+}
+
+tasks.named('check') {
+	dependsOn(tasks.named('verifyProject'))
 }
