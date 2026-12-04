@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record.
+# Source: docs/i18n/translation-rules.md
+# After editing either side, keep both sides saying the same thing and paste
+# the canonical record the bilingual gate prints.
+/translation-rules:
+  en: 3a754953eb9cfebb
+  zh: 253468b6890750e4
+/translation-rules/faithfulness:
+  en: 1cadc51ab72a8368
+  zh: 52e96433e537c5d6
+/translation-rules/quality-bar:
+  en: f03cb618d8e8200b
+  zh: 529f19a16d050e4e
+/translation-rules/references:
+  en: c146f56c0ca313d2
+  zh: ebb7470b0088b7da
+/translation-rules/structure-preservation:
+  en: 7fcb274cce10bf5f
+  zh: 36cc2dd279d9a13d
+/translation-rules/terminology:
+  en: 91901241ca247f13
+  zh: 84eb7bf9f57f8e7b
+/translation-rules/typography:
+  en: 05f1d02bf55d3769
+  zh: 6d73e9ac53e5b468
+/translation-rules/voice:
+  en: 8fe83bb67ba9bcd3
+  zh: 9d8555f7e0d8b36b
