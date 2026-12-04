@@ -21,7 +21,7 @@ The limit, stated plainly: a green pair was confirmed consistent at these exact 
 
 ## Scope and exemptions
 
-In scope: the project `README.md`, everything under `docs/`, active decision records under `.agents/notes/`, documents under `.agents/skills/`, and every package `README.md`.
+In scope: everything under `docs/`, active decision records under `.agents/notes/`, documents under `.agents/skills/`, and every package `README.md`.
 
 Exempt, each with its reason in `PairManifest`: the agent instructions (`AGENTS.md`, `docs/AGENTS.md`, `.agents/notes/AGENTS.md`), every skill document, and the two files that are bilingual by construction, [terminology.md](terminology.md) and [style-samples.md](style-samples.md). An exempt document may not carry a counterpart.
 

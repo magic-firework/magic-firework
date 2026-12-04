@@ -21,7 +21,7 @@
 
 ## 范围与豁免
 
-在范围内：项目 `README.md`、`docs/` 下全部文档、`.agents/notes/` 下仍然有效的决策记录、`.agents/skills/` 下的文档，以及每个包的 `README.md`。
+在范围内：`docs/` 下全部文档、`.agents/notes/` 下仍然有效的决策记录、`.agents/skills/` 下的文档，以及每个包的 `README.md`。
 
 豁免项各自在 `PairManifest` 里写明理由：agent 指令（`AGENTS.md`、`docs/AGENTS.md`、`.agents/notes/AGENTS.md`）、全部 skill 文档，以及本来就是双语同文件的 [terminology.md](terminology.md) 与 [style-samples.md](style-samples.md)。被豁免的文档不得携带对侧。
 

@@ -6,7 +6,7 @@ This file decides where a fact lives, what a package README owes its reader, and
 
 | Tier | Job | Does not belong there |
 | --- | --- | --- |
-| Root `AGENTS.md` | Standing orders an agent needs in every session, one to three lines each, linking its home | Stories, worked examples, restatement of a linked home |
+| Root `AGENTS.md` | Entry point: the project summary, the build commands, the document map, and the standing orders an agent needs in every session, one to three lines each, linking its home | Stories, worked examples, restatement of a linked home |
 | `docs/` | How-tos and standards: testing, linting, failure handling, these documentation rules, the doc gates, the bilingual contract | Standing orders the root file already carries |
 | Package `README.md` | The package's contract: configuration, semantics, limitations, extension points, Model Experience | Comment or JSDoc restatement, generated-catalog restatement, another package's business |
 | `.agents/notes/` | Decision records: the problem, the decision, the alternatives that lost | Migration plans and acceptance checklists once the decision shipped |

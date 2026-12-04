@@ -4,7 +4,7 @@ Each sample below is a human-approved pair for one genre this repository writes.
 
 ## Project summary
 
-A summary says what a reader can do with the subject and what it costs, never what the subject "is" internally.
+A summary says what a reader can do with the subject and what it costs, never what the subject "is" internally; this sample is the opening of `AGENTS.md`, the repository entry point.
 
 #### English
 

@@ -1,10 +1,19 @@
-# AGENTS.md
+# Magic Firework
 
-Magic Firework is a Fabric mod for Minecraft 1.20.1. One developer works in this repository, often with an agent. This file holds every rule that governs a change here, apart from the decision records and the documentation standard in [`docs/AGENTS.md`](docs/AGENTS.md).
+A Fabric mod for Minecraft 1.20.1 whose fireworks carry spell effects. It is pre-1.0: the scaffold builds, runs, registers one logger, and defines the single id helper every registry call goes through. One developer works in this repository, often with an agent.
+
+This file is the entry point: it holds every rule that governs a change here, apart from the decision records and the documentation standard in [`docs/AGENTS.md`](docs/AGENTS.md). Every other document is a bilingual pair except the agent instructions; [`docs/i18n/README.md`](docs/i18n/README.md) states that contract.
 
 Read [Commands](#commands) and [Conventions](#conventions) before every change. Read the remaining section only for the artifact you are touching — [Mixins](#mixins) when you mixin, [Testing and evidence](#testing-and-evidence) when you claim something works, [Prose, comments, and names](#prose-comments-and-names) when you write text a player or a future reader sees.
 
 Every rule here is short on purpose. The reasoning lives in the rule's last sentence, not in a story.
+
+## Where to read next
+
+- [`docs/AGENTS.md`](docs/AGENTS.md) — where each kind of fact lives, and what a package README owes its reader.
+- [`docs/doc-gates.md`](docs/doc-gates.md) — the six documentation checks that run inside `./gradlew test`.
+- [`docs/testing.md`](docs/testing.md), [`docs/linting.md`](docs/linting.md), [`docs/failure-handling.md`](docs/failure-handling.md) — the coverage gate, the Checkstyle rules, and how a failure is reported.
+- [`docs/i18n/README.md`](docs/i18n/README.md) — the bilingual pair, its consistency record, and how to repair one.
 
 ## Project status
 
@@ -111,6 +120,13 @@ Minecraft's server tick is single-threaded. Assume everything you write runs on 
 ## Package contract README
 
 Every package under `src/main/java` and `src/client/java` carries a `README.md` that is the package contract: its configuration, semantics, limitations, extension points, and Model Experience, in six fixed sections the doc gate enforces. Three things are forbidden there — restating the package's comments or JSDoc, restating a generated catalog such as an event or tool table, and another package's business — because each already has an owner and a second copy drifts. [`docs/AGENTS.md`](docs/AGENTS.md) defines what each section owes its reader.
+
+The four packages and their contracts:
+
+- [`com.magic.firework`](src/main/java/com/magic/firework/README.md) — the entrypoint, the id helper, registration.
+- [`com.magic.firework.mixin`](src/main/java/com/magic/firework/mixin/README.md) — common mixins.
+- [`com.magic.firework.client`](src/client/java/com/magic/firework/client/README.md) — the client entrypoint.
+- [`com.magic.firework.client.mixin`](src/client/java/com/magic/firework/client/mixin/README.md) — client mixins.
 
 ## Documentation gates
 

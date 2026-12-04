@@ -5,8 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The documents that owe a Chinese counterpart: the project README, everything under {@code docs/},
- * active decision records, skill documents, and package READMEs. Agent instructions are listed in
+ * The documents that owe a Chinese counterpart: everything under {@code docs/}, active decision
+ * records, skill documents, and package READMEs. Agent instructions are listed in
  * {@link PairManifest} instead.
  */
 public final class PairScope {
@@ -21,8 +21,7 @@ public final class PairScope {
 			if (document.endsWith(".zh.md")) {
 				continue;
 			}
-			if (document.equals("README.md")
-					|| document.startsWith("docs/")
+			if (document.startsWith("docs/")
 					|| document.startsWith(".agents/skills/")
 					|| (document.startsWith(".agents/notes/") && !document.endsWith("/AGENTS.md"))) {
 				documents.add(document);

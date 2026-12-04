@@ -20,7 +20,6 @@ public final class DocBudgets {
 
 	static {
 		CEILINGS.put("AGENTS.md", 2500);
-		CEILINGS.put("README.md", 500);
 		CEILINGS.put(".agents/notes/AGENTS.md", 400);
 		CEILINGS.put("docs/AGENTS.md", 900);
 		CEILINGS.put("docs/doc-gates.md", 900);
