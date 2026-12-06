@@ -91,7 +91,9 @@ public final class ContentLibrary {
 					continue;
 				}
 				CompoundTag tag = NbtIo.read(file.toFile());
-				if (tag == null || !tag.contains("document")) {
+				// A file a player dropped in by hand may miss either field; a missing author is a skip like
+				// the others rather than a null UUID that reads back as an entry owned by nobody.
+				if (!tag.contains("document") || !tag.hasUUID("author")) {
 					continue;
 				}
 				CompoundTag document = tag.getCompound("document");

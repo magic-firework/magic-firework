@@ -31,8 +31,17 @@ public final class LightSources {
 	 * Runs once the server is started, when the levels exist.
 	 */
 	public void bind(MinecraftServer server) {
-		this.ledger = LightLedger.get(server);
+		this.ledger = ledger(server);
 		recover(server);
+	}
+
+	/**
+	 * The world's ledger, read through the overworld's data storage. Lives here rather than in
+	 * {@link LightLedger} so that class stays pure data with no server reference.
+	 */
+	public static LightLedger ledger(MinecraftServer server) {
+		return server.overworld().getDataStorage()
+				.computeIfAbsent(LightLedger::fromTag, LightLedger::new, LightLedger.DATA_NAME);
 	}
 
 	/** Drop a dimension that is going away; remove its live blocks and ledger rows. */

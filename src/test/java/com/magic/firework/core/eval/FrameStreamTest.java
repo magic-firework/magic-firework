@@ -1,6 +1,7 @@
 package com.magic.firework.core.eval;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -79,6 +80,41 @@ class FrameStreamTest {
 		assertEquals(1.0F, stream.flash(0).time(), TOLERANCE);
 		assertEquals(4.0F, stream.flash(1).time(), TOLERANCE);
 		assertTrue(stream.isTimeOrdered());
+	}
+
+	@Test
+	void aMissingFlashListIsAnEmptyOne() {
+		FrameStream stream = FrameStream.of(List.of(
+				new FrameStream.Point(new Vec3(0.0, 0.0, 0.0), 0.0F, 0xFFFFFF, 1.0F)), null);
+
+		assertEquals(1, stream.size());
+		assertEquals(0, stream.flashCount());
+	}
+
+	@Test
+	void anUnorderedStreamIsReportedAsSuch() {
+		FrameStream points = new FrameStream(List.of(
+				new FrameStream.Point(new Vec3(0.0, 0.0, 0.0), 2.0F, 0xFFFFFF, 1.0F),
+				new FrameStream.Point(new Vec3(0.0, 0.0, 0.0), 1.0F, 0xFFFFFF, 1.0F)), List.of());
+		FrameStream flashes = new FrameStream(List.of(), List.of(
+				new FrameStream.Flash(new Vec3(0.0, 0.0, 0.0), 2.0F, 0xFFFFFF),
+				new FrameStream.Flash(new Vec3(0.0, 0.0, 0.0), 1.0F, 0xFFFFFF)));
+
+		assertFalse(points.isTimeOrdered());
+		assertFalse(flashes.isTimeOrdered());
+	}
+
+	@Test
+	void aTransformMovesTheFlashesAndAColourOverrideRecoloursThem() {
+		FrameStream baked = FrameStream.of(List.of(), List.of(
+				new FrameStream.Flash(new Vec3(1.0, 0.0, 0.0), 1.0F, 0xFF0000)));
+
+		FrameStream moved = baked.transformed(Transform.rotation(0.0, Math.PI / 2.0, 0.0, 1.0), null);
+		FrameStream recoloured = baked.transformed(null, 0x00FF00);
+
+		assertEquals(-1.0, moved.flash(0).offset().z, 1.0E-9);
+		assertEquals(0xFF0000, moved.flash(0).argb(), "no override keeps the baked colour");
+		assertEquals(0x00FF00, recoloured.flash(0).argb());
 	}
 
 	@Test

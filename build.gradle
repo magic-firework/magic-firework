@@ -129,16 +129,22 @@ def coverageExcludes = [
 	'com/magic/firework/platform/ContentReloadListener.class',
 	'com/magic/firework/content/ContentLoader.class',
 
-	// The server runtime and the seams that need a MinecraftServer: the registry that locates the
-	// running server, the runtime it finds, and the service that plays a plan into a level.
+	// The server runtime and the seams that need a server: the registry that locates the running
+	// server, the runtime it finds, the service that plays a plan into a level, the tick service
+	// that releases scheduled effects into it, and the packet layer, whose receivers and sends
+	// need a live player connection. The wire formats beside them are measured.
 	'com/magic/firework/platform/FireworkRuntime.class',
 	'com/magic/firework/platform/RuntimeRegistry.class',
 	'com/magic/firework/platform/ShowService.class',
+	'com/magic/firework/platform/ScheduledEffects*.class',
+	'com/magic/firework/network/FireworkNetworking*.class',
 
-	// Effects that write into a level: sound lookup needs the sound registry, the trail and the
-	// light surface need a ServerLevel.
+	// Effects that write into a level: sound lookup needs the sound registry, the trail needs a
+	// ServerLevel, and the light engine's entry points take one too. The placement and recovery
+	// rules behind its LightSurface seam are measured.
 	'com/magic/firework/effect/Sounds.class',
 	'com/magic/firework/effect/TrailEmitter.class',
+	'com/magic/firework/effect/LightSources.class',
 	'com/magic/firework/effect/LightSources$ServerLevelSurface.class',
 ]
 
@@ -296,6 +302,13 @@ jar {
 	from("LICENSE") {
 		rename { "${it}_$projectName"}
 	}
+}
+
+// Both source sets hold classes in com.magic.firework.client, so that package's contract sits at
+// the same path twice. The sources jar carries sources and assets, never the repository documents:
+// that is also what the mod jar ships, and a document is read from the tree the doc gates check.
+sourcesJar {
+	exclude '**/README.md', '**/README.zh.md', '**/README.i18n.yaml'
 }
 
 // configure the maven publication

@@ -156,6 +156,24 @@ class InterpreterTest {
 	}
 
 	@Test
+	void thePerTickOpBudgetStopsALongProgram() {
+		List<Op> ops = new ArrayList<>();
+		for (int i = 0; i < FireworkLimits.MAX_OPS_PER_TICK + 44; i++) {
+			ops.add(new Op.Burst());
+		}
+		ops.add(new Op.End());
+		Program root = new Program(ROOT, List.copyOf(ops));
+		ProgramState state = ProgramState.start(root, AttributeBag.EMPTY, 1L, 0);
+
+		Effect.TickResult result = Interpreter.tick(state,
+				new InterpreterContext(lookup(root), new Vec3(0.0, 1.0, 0.0)));
+
+		assertEquals(FireworkLimits.MAX_OPS_PER_TICK, result.effects().size(),
+				"one tick runs at most the op budget and the rest waits for the next tick");
+		assertFalse(result.finished());
+	}
+
+	@Test
 	void launchUsesAttributeDirectionWhenPresent() {
 		Program root = program(ROOT,
 				new Op.Launch(0.2F),

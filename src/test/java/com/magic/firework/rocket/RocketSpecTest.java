@@ -14,6 +14,7 @@ import com.magic.firework.config.FireworkLimits;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 
@@ -86,6 +87,87 @@ class RocketSpecTest {
 
 		assertNotNull(loaded);
 		assertEquals(FireworkLimits.MAX_NESTING_NODES, nodes(loaded));
+	}
+
+	@Test
+	void aNullOverlayAndChildListAreEmpty() {
+		RocketSpec spec = new RocketSpec(ROOT, null, null);
+
+		assertEquals(AttributeBag.EMPTY, spec.overlay());
+		assertEquals(List.of(), spec.children());
+	}
+
+	@Test
+	void aChainDeeperThanTheBudgetWritesDownToTheLimit() {
+		RocketSpec deepest = RocketSpec.of(CHILD);
+		for (int level = 0; level < FireworkLimits.MAX_NESTING_NODES + 5; level++) {
+			deepest = new RocketSpec(ROOT, AttributeBag.EMPTY, List.of(deepest));
+		}
+
+		CompoundTag tag = deepest.save();
+
+		assertNotNull(tag.getString(RocketSpec.PROFILE));
+		assertEquals(FireworkLimits.MAX_NESTING_NODES, depth(RocketSpec.load(tag)),
+				"writing stops at the node budget, and the round trip keeps exactly that chain");
+	}
+
+	@Test
+	void aWideListIsCutOffWhenTheBudgetRunsOutMidList() {
+		RocketSpec wide = new RocketSpec(CHILD, AttributeBag.EMPTY,
+				List.of(RocketSpec.of(CHILD), RocketSpec.of(CHILD)));
+		RocketSpec spec = wide;
+		// Two nodes of budget are left when the wide node is written: its first child spends the last
+		// one, so the loop has to stop before the second.
+		for (int level = 0; level < FireworkLimits.MAX_NESTING_NODES - 2; level++) {
+			spec = new RocketSpec(ROOT, AttributeBag.EMPTY, List.of(spec));
+		}
+
+		CompoundTag tag = spec.save();
+
+		assertNotNull(tag.getString(RocketSpec.PROFILE), "writing stops at the budget instead of recursing");
+	}
+
+	@Test
+	void aTagThatIsNotACompoundIsNotARocket() {
+		assertNull(RocketSpec.load(IntTag.valueOf(1)));
+	}
+
+	@Test
+	void anEmptyChildListIsNotWrittenAndReadsBackAsALeaf() {
+		CompoundTag root = new CompoundTag();
+		root.putString(RocketSpec.PROFILE, ROOT.toString());
+		root.put(RocketSpec.CHILDREN, new ListTag());
+
+		RocketSpec loaded = RocketSpec.load(root);
+
+		assertNotNull(loaded);
+		assertEquals(List.of(), loaded.children());
+	}
+
+	@Test
+	void aChildWithoutAProfileIsDroppedFromTheList() {
+		CompoundTag root = new CompoundTag();
+		root.putString(RocketSpec.PROFILE, ROOT.toString());
+		ListTag children = new ListTag();
+		CompoundTag good = new CompoundTag();
+		good.putString(RocketSpec.PROFILE, CHILD.toString());
+		children.add(good);
+		children.add(new CompoundTag());
+		root.put(RocketSpec.CHILDREN, children);
+
+		RocketSpec loaded = RocketSpec.load(root);
+
+		assertNotNull(loaded);
+		assertEquals(List.of(RocketSpec.of(CHILD)), loaded.children());
+	}
+
+	@Test
+	void anUnparseableProfileFallsBackToTheGivenOne() {
+		CompoundTag root = new CompoundTag();
+		root.putString(RocketSpec.PROFILE, "not a valid id");
+
+		assertEquals(RocketSpec.of(CHILD), RocketSpec.load(root, CHILD));
+		assertNull(RocketSpec.load(root), "without a fallback the node is dropped");
 	}
 
 	@Test

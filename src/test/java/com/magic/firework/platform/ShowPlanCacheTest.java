@@ -62,6 +62,20 @@ class ShowPlanCacheTest {
 	}
 
 	@Test
+	void theCacheDropsTheOldestEntryPastItsCeiling() {
+		Show show = show("steady", 0.0);
+		ShowPlanCache cache = new ShowPlanCache();
+
+		for (int points = 1; points <= 40; points++) {
+			cache.put(show, 0L, points, Plan.empty());
+		}
+
+		assertEquals(32, cache.size(), "32 entries are cached; the 33rd evicts the oldest");
+		assertNull(cache.get(show, 0L, 1), "the first bake is the one that left");
+		assertNotNull(cache.get(show, 0L, 40));
+	}
+
+	@Test
 	void clearDropsEverything() {
 		Show show = show("steady", 0.0);
 		ShowPlanCache cache = new ShowPlanCache();

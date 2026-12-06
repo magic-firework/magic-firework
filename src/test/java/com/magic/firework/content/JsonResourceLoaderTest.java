@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import com.magic.firework.ScriptedResourceManager;
 import com.magic.firework.TestIds;
 import com.magic.firework.core.Id;
 import org.junit.jupiter.api.Test;
@@ -16,6 +17,39 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 
 class JsonResourceLoaderTest {
+	@Test
+	void aDirectoryIsListedOpenedAndConverted() {
+		ScriptedResourceManager manager = new ScriptedResourceManager()
+				.with("test:inks/ring.json", "{\"points\": [[0.0, 0.0]]}")
+				.with("test:inks/notes.txt", "ignored")
+				.with("test:shows/other.json", "{\"stamps\": []}");
+
+		Map<ResourceLocation, Tag> documents = JsonResourceLoader.load(manager, "inks");
+
+		assertEquals(1, documents.size());
+		assertNotNull(documents.get(TestIds.of("test", "inks/ring.json")));
+	}
+
+	@Test
+	void aFileThatCannotBeReadIsDroppedNotPropagated() {
+		ScriptedResourceManager manager = new ScriptedResourceManager()
+				.with("test:inks/good.json", "{\"points\": []}")
+				.with("test:inks/bad.json", "{ not json");
+
+		Map<ResourceLocation, Tag> documents = JsonResourceLoader.load(manager, "inks");
+
+		assertEquals(1, documents.size(), "the unreadable file is logged and skipped");
+		assertNotNull(documents.get(TestIds.of("test", "inks/good.json")));
+	}
+
+	@Test
+	void aDocumentOutsideTheDirectoryHasNoId() {
+		Map<ResourceLocation, Tag> documents = new LinkedHashMap<>();
+		documents.put(TestIds.of("test", "shows/ring.json"), new CompoundTag());
+
+		assertEquals(Map.of(), JsonResourceLoader.parse(documents, "inks", (id, tag) -> "parsed", "ink"));
+	}
+
 	@Test
 	void theDirectoryAndExtensionAreTrimmed() {
 		assertEquals(TestIds.of("test", "ring"),

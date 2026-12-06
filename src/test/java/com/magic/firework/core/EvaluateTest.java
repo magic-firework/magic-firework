@@ -13,6 +13,7 @@ import com.magic.firework.core.shape.Form;
 import com.magic.firework.core.shape.Ink;
 import com.magic.firework.core.show.EventSpec;
 import com.magic.firework.core.show.Show;
+import com.magic.firework.core.show.Spark;
 import com.magic.firework.core.show.Stamp;
 import org.junit.jupiter.api.Test;
 
@@ -184,6 +185,114 @@ class EvaluateTest {
 				new Seed(1L), Budget.of(32));
 
 		assertEquals(32, plan.stream().size());
+	}
+
+	private static Show sparkShow(Spark spark) {
+		Stamp stamp = new Stamp(dot(), 0, 0, null, Transform.IDENTITY, 1.0, 0.0, 0.0, List.of(), spark);
+		return show(stamp);
+	}
+
+	@Test
+	void anEmptyShowOrMissingSeedIsAnEmptyPlan() {
+		assertTrue(Evaluate.evaluate(null, new Seed(1L), Budget.of(16)).stream().isEmpty());
+		assertTrue(Evaluate.evaluate(show(), null, Budget.of(16)).stream().isEmpty());
+		assertTrue(Evaluate.evaluate(show(), new Seed(1L), Budget.of(16)).stream().isEmpty());
+	}
+
+	@Test
+	void aSparkWithoutSpreadKeepsTheBakedShape() {
+		Spark spark = new Spark(2.0, 0.0, 0.0, 10, 0, false, false, false, false, false,
+				new int[0], new int[0]);
+
+		FrameStream.Point point = Evaluate.evaluate(sparkShow(spark), new Seed(3L), Budget.of(16))
+				.stream().point(0);
+
+		assertEquals(0, point.lifetime() - 10);
+		assertEquals(0, point.fadeArgb(), "an empty fade palette means no fade colour");
+	}
+
+	@Test
+	void aNormalisedSparkWithNoSpeedProducesNoMotion() {
+		Spark spark = new Spark(0.0, 0.0, 0.0, 10, 0, false, false, false, true, false,
+				new int[0], new int[0]);
+
+		FrameStream.Point point = Evaluate.evaluate(sparkShow(spark), new Seed(3L), Budget.of(16))
+				.stream().point(0);
+
+		assertEquals(0.0, point.velocity().length(), 1.0E-9);
+	}
+
+	@Test
+	void aNormalisedSparkOnATinyShapeProducesNoMotion() {
+		Ink tiny = Ink.of(new Id("test", "tiny"), new Vec3[]{new Vec3(1.0E-8, 0.0, 0.0)},
+				new int[0], new double[]{1.0});
+		Spark spark = new Spark(16.0, 0.0, 0.0, 10, 0, false, false, false, true, true,
+				new int[0], new int[0]);
+		Stamp stamp = new Stamp(Form.leaf(tiny), 0, 0, null, Transform.IDENTITY, 1.0, 0.0, 0.0,
+				List.of(), spark);
+
+		FrameStream.Point point = Evaluate.evaluate(show(stamp), new Seed(3L), Budget.of(16))
+				.stream().point(0);
+
+		assertEquals(0.0, point.velocity().length(), 1.0E-12, "a divisor this close to zero is a still spark");
+	}
+
+	@Test
+	void aSparkWithItsOwnColoursUsesThem() {
+		// A spark colour is a palette index, so the palette carries the value the fade should resolve to.
+		Spark spark = new Spark(1.0, 0.0, 0.0, 10, 0, false, false, true, false, false,
+				new int[]{1}, new int[]{1});
+		Stamp stamp = new Stamp(dot(), 0, 0, null, Transform.IDENTITY, 1.0, 0.0, 0.0, List.of(), spark);
+		Show palette = new Show(SHOW, new int[]{0xFFFFFF, 0x405060}, List.of(stamp));
+
+		Plan plan = Evaluate.evaluate(palette, new Seed(3L), Budget.of(16));
+
+		assertEquals(1, plan.stream().flashCount(), "a flashing spark adds one flash");
+		assertEquals(0xFF405060, plan.stream().point(0).fadeArgb());
+		assertEquals(0xFF405060, plan.stream().point(0).argb());
+	}
+
+	@Test
+	void aNormalisedSparkOnAZeroPointProducesNoMotion() {
+		Ink zero = Ink.of(new Id("test", "zero"), new Vec3[]{Vec3.ZERO}, new int[0], new double[]{1.0});
+		Spark spark = new Spark(2.0, 0.0, 0.0, 10, 0, false, false, false, true, false,
+				new int[0], new int[0]);
+		Stamp stamp = new Stamp(Form.leaf(zero), 0, 0, null, Transform.IDENTITY, 1.0, 0.0, 0.0,
+				List.of(), spark);
+
+		assertEquals(0.0, Evaluate.evaluate(show(stamp), new Seed(3L), Budget.of(16))
+				.stream().point(0).velocity().length(), 1.0E-12);
+	}
+
+	@Test
+	void aSmallBallFlashesInTheFirstPaletteColour() {
+		Plan plan = Evaluate.evaluate(sparkShow(Spark.smallBall()), new Seed(3L), Budget.of(16));
+
+		assertEquals(1, plan.stream().flashCount());
+		assertEquals(0xFFFFFFFF, plan.stream().flash(0).argb(), "no spark colour means palette entry zero, opaque");
+	}
+
+	@Test
+	void anEventBudgetOfZeroSchedulesNothing() {
+		Stamp stamp = new Stamp(dot(), 0, 0, null, Transform.IDENTITY, 1.0, 0.0, 0.0,
+				List.of(EventSpec.light(0, 20)), null);
+
+		Plan plan = Evaluate.evaluate(show(stamp), new Seed(3L), new Budget(16, 0));
+
+		assertTrue(plan.events().isEmpty());
+	}
+
+	@Test
+	void aShowOverTheStepCeilingIsMarkedTruncated() {
+		Stamp[] stamps = new Stamp[18];
+		for (int index = 0; index < stamps.length; index++) {
+			stamps[index] = new Stamp(dot(), index, 4096, null, Transform.IDENTITY, 1.0, 0.0, 0.0,
+					List.of(), null);
+		}
+
+		Plan plan = Evaluate.evaluate(show(stamps), new Seed(3L), new Budget(1_000_000, 64));
+
+		assertTrue(plan.truncated(), "the per-show step ceiling stops the bake before the budget does");
 	}
 
 	@Test

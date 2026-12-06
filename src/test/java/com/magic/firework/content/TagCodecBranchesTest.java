@@ -17,6 +17,7 @@ import com.magic.firework.core.show.Spark;
 import com.magic.firework.core.show.Stamp;
 import org.junit.jupiter.api.Test;
 
+import net.minecraft.nbt.ByteArrayTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.IntArrayTag;
@@ -76,6 +77,52 @@ class TagCodecBranchesTest {
 		ink.put("points", points);
 
 		assertThrows(TagCodec.CodecException.class, () -> TagCodec.parseInk(INK, ink));
+	}
+
+	@Test
+	void anInkWithNeitherPointsNorUvIsRejected() {
+		assertThrows(TagCodec.CodecException.class, () -> TagCodec.parseInk(INK, tag("""
+				{ "size": 1.0 }
+				""")));
+	}
+
+	@Test
+	void aByteArrayIsAcceptedForColours() throws Exception {
+		CompoundTag ink = new CompoundTag();
+		ListTag points = new ListTag();
+		points.add(pair(0.0, 0.0));
+		points.add(pair(1.0, 0.0));
+		ink.put("points", points);
+		ink.put("colors", new ByteArrayTag(new byte[]{7, -1}));
+
+		Ink parsed = TagCodec.parseInk(INK, ink);
+
+		assertEquals(7, parsed.color(0));
+		assertEquals(255, parsed.color(1), "a byte colour is read unsigned");
+	}
+
+	@Test
+	void aMirrorOnOneAxisIsAccepted() throws Exception {
+		assertEquals(2, show("""
+				{
+				  "stamps": [ {
+				    "shape": { "type": "mirror", "shape": "test:ink", "axes": ["y"] }
+				  } ]
+				}
+				""").stamps().get(0).form().nodes());
+	}
+
+	@Test
+	void aMirrorOnEveryAxisIsAccepted() throws Exception {
+		Stamp stamp = show("""
+				{
+				  "stamps": [ {
+				    "shape": { "type": "mirror", "shape": "test:ink", "axes": ["x", "y", "z"] }
+				  } ]
+				}
+				""").stamps().get(0);
+
+		assertEquals(2, stamp.form().nodes(), "a mirror is one node above its child, whatever the axes");
 	}
 
 	@Test

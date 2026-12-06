@@ -2,14 +2,17 @@ package com.magic.firework.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.EndTag;
 import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 
 class NbtTreeTest {
@@ -68,6 +71,52 @@ class NbtTreeTest {
 
 		assertEquals("leaf", json.get("name").getAsString());
 		assertEquals(2, json.get("count").getAsInt());
+	}
+
+	@Test
+	void everyNbtTypeSurvivesTheCanonicalForm() {
+		CompoundTag tag = new CompoundTag();
+		tag.putByte("byte", (byte) 1);
+		tag.putShort("short", (short) 2);
+		tag.putInt("int", 3);
+		tag.putLong("long", 4L);
+		tag.putFloat("float", 5.5F);
+		tag.putDouble("double", 6.5);
+		tag.putString("string", "seven");
+		tag.putByteArray("bytes", new byte[]{8, -9});
+		tag.putIntArray("ints", new int[]{10});
+		tag.putLongArray("longs", new long[]{11L});
+		tag.put("list", new ListTag());
+		tag.put("nested", new CompoundTag());
+
+		assertEquals(6.5, NbtTree.toJson(tag).getAsJsonObject().get("double").getAsDouble(), 0.0);
+		assertEquals("seven", NbtTree.toJson(tag).getAsJsonObject().get("string").getAsString());
+		assertNotEquals(0L, NbtTree.fingerprint(tag));
+		assertEquals(2, NbtTree.fingerprint128(tag).length);
+	}
+
+	@Test
+	void anEmptyTagConvertsToJsonNull() {
+		assertTrue(NbtTree.toJson(null).isJsonNull());
+		assertTrue(NbtTree.toJson(EndTag.INSTANCE).isJsonNull(), "TAG_END carries nothing");
+		assertNotEquals(0xCBF29CE484222325L, NbtTree.fingerprint(EndTag.INSTANCE),
+				"TAG_END writes its id byte and nothing else, so the hash is still stepped once");
+	}
+
+	@Test
+	void aStringToWideForUtfIsReportedLoudly() {
+		StringTag wide = StringTag.valueOf("x".repeat(70_000));
+
+		IllegalStateException thrown = assertThrows(IllegalStateException.class, () -> NbtTree.fingerprint(wide));
+		assertTrue(thrown.getMessage().contains("NBT"));
+	}
+
+	@Test
+	void anUnavailableDigestIsReportedLoudly() {
+		IllegalStateException thrown = assertThrows(IllegalStateException.class,
+				() -> NbtTree.fingerprint128(sample(false), "NO-SUCH-DIGEST"));
+
+		assertTrue(thrown.getMessage().contains("NO-SUCH-DIGEST"));
 	}
 
 	@Test

@@ -60,6 +60,20 @@ class FireworkConfigTest {
 	}
 
 	@Test
+	void valuesOfTheWrongShapeKeepTheDefaults() throws Exception {
+		Path file = directory.resolve("magic-firework.json");
+		Files.writeString(file, "{\"maxChildren\":{},\"maxDepth\":[1],\"maxSpeed\":[1.5],"
+				+ "\"allowLightBlocks\":{}}");
+
+		FireworkConfig config = FireworkConfig.load(file);
+
+		assertEquals(FireworkConfig.DEFAULTS.maxChildren(), config.maxChildren());
+		assertEquals(FireworkConfig.DEFAULTS.maxDepth(), config.maxDepth());
+		assertEquals(FireworkConfig.DEFAULTS.maxSpeed(), config.maxSpeed());
+		assertEquals(FireworkConfig.DEFAULTS.allowLightBlocks(), config.allowLightBlocks());
+	}
+
+	@Test
 	void badJsonKeepsTheDefaults() throws Exception {
 		Path file = directory.resolve("magic-firework.json");
 		Files.writeString(file, "{not json");

@@ -17,7 +17,8 @@ public final class FrameStream {
 	private final List<Point> points;
 	private final List<Flash> flashes;
 
-	private FrameStream(List<Point> points, List<Flash> flashes) {
+	/** Package-private so a test in this package can hand {@link #isTimeOrdered()} an unordered stream. */
+	FrameStream(List<Point> points, List<Flash> flashes) {
 		this.points = points;
 		this.flashes = flashes;
 	}

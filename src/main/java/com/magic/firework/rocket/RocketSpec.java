@@ -87,7 +87,8 @@ public record RocketSpec(ResourceLocation profileId, AttributeBag overlay, List<
 	}
 
 	private static RocketSpec read(Tag tag, ResourceLocation fallbackProfile, int[] nodes) {
-		if (!(tag instanceof CompoundTag compound) || nodes[0] <= 0) {
+		// The child loop below never descends once the budget is spent, so only the tag shape is checked here.
+		if (!(tag instanceof CompoundTag compound)) {
 			return null;
 		}
 		ResourceLocation profileId = profileId(compound, fallbackProfile);

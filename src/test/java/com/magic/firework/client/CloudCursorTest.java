@@ -140,4 +140,30 @@ class CloudCursorTest {
 		assertEquals(List.of(0.0F), recorder.echoes);
 		assertEquals(1, budget.droppedThisTick(), "the new point at tick 8 is dropped");
 	}
+
+	@Test
+	void aPendingFlashKeepsTheCursorAlive() {
+		CloudCursor cursor = new CloudCursor(
+				FrameStream.of(List.of(puff(0.0F)), List.of(flash(5.0F))), false, 0L);
+		PointBudget budget = new PointBudget(100);
+		Recorder recorder = new Recorder();
+
+		budget.beginTick();
+		recorder.advance(cursor, 0L, budget);
+
+		assertEquals(List.of(0.0F), recorder.points);
+		assertFalse(cursor.done(), "the flash at tick 5 has not been emitted yet");
+	}
+
+	@Test
+	void aPendingEchoKeepsTheCursorAlive() {
+		CloudCursor cursor = new CloudCursor(FrameStream.of(List.of(puff(0.0F))), true, 0L);
+		PointBudget budget = new PointBudget(100);
+		Recorder recorder = new Recorder();
+
+		budget.beginTick();
+		recorder.advance(cursor, 0L, budget);
+
+		assertFalse(cursor.done(), "the two echoes are still queued");
+	}
 }

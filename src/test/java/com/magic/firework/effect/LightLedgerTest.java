@@ -38,6 +38,47 @@ class LightLedgerTest {
 	}
 
 	@Test
+	void aNonNumericPositionKeyIsSkippedNotThrown() {
+		CompoundTag positions = new CompoundTag();
+		positions.putLong("not-a-long", 1L);
+		positions.putLong(Long.toString(A.asLong()), 2L);
+		CompoundTag dimensions = new CompoundTag();
+		dimensions.put(Level.OVERWORLD.location().toString(), positions);
+		CompoundTag tag = new CompoundTag();
+		tag.put("dimensions", dimensions);
+
+		LightLedger loaded = LightLedger.fromTag(tag);
+
+		assertEquals(Map.of(A, 2L), loaded.positions(Level.OVERWORLD),
+				"the unreadable row is dropped and the readable one survives");
+	}
+
+	@Test
+	void removingUnderUnknownConditionsIsANoOp() {
+		LightLedger ledger = new LightLedger();
+
+		ledger.remove(Level.OVERWORLD, A);
+		assertTrue(ledger.isEmpty(), "an unknown dimension has nothing to remove");
+
+		ledger.put(Level.OVERWORLD, A, 1L);
+		ledger.remove(Level.OVERWORLD, B);
+		assertEquals(Map.of(A, 1L), ledger.positions(Level.OVERWORLD), "an unknown position changes nothing");
+
+		ledger.put(Level.OVERWORLD, B, 2L);
+		ledger.remove(Level.OVERWORLD, A);
+		assertEquals(Map.of(B, 2L), ledger.positions(Level.OVERWORLD), "the dimension stays while it has rows");
+	}
+
+	@Test
+	void clearingAnEmptyLedgerIsANoOp() {
+		LightLedger ledger = new LightLedger();
+
+		ledger.clear();
+
+		assertTrue(ledger.isEmpty());
+	}
+
+	@Test
 	void removingTheLastPositionDropsTheDimension() {
 		LightLedger ledger = new LightLedger();
 		ledger.put(Level.OVERWORLD, A, 100L);

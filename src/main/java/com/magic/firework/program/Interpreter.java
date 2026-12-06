@@ -27,10 +27,8 @@ public final class Interpreter {
 		List<Effect> effects = new ArrayList<>();
 		int guard = 0;
 		while (!state.done() && guard++ < FireworkLimits.MAX_OPS_PER_TICK) {
+			// done() is false exactly while a frame is on the stack, so current() cannot be null here.
 			Frame frame = state.current();
-			if (frame == null) {
-				break;
-			}
 			if (frame.pc() >= frame.program().size()) {
 				state.pop();
 				continue;
@@ -61,10 +59,9 @@ public final class Interpreter {
 	private static void apply(Op op, ProgramState state, InterpreterContext ctx, List<Effect> out) {
 		AttributeBag bag = state.bag();
 		if (op instanceof Op.Launch launch) {
+			// launchDirection always returns a point on the unit sphere: pitch 0 is straight up and
+			// the horizontal part is unit length everywhere else, so it can never be the zero vector.
 			Vec3 direction = launchDirection(bag, ctx.lookDirection());
-			if (direction.lengthSqr() < 1.0E-6) {
-				direction = new Vec3(0.0, 1.0, 0.0);
-			}
 			// Attribute override wins when present, so an item overlay can change speed
 			// without rewriting the profile's launch op.
 			float speed = bag.has(Attributes.SPEED.key())

@@ -10,7 +10,6 @@ import com.google.gson.JsonPrimitive;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
-import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongTag;
@@ -60,7 +59,9 @@ public final class JsonToNbt {
 			Tag tag = convert(element);
 			elements.add(tag);
 			numeric &= tag instanceof NumericTag;
-			floating |= tag instanceof FloatTag || tag instanceof DoubleTag;
+			// convert() widens a JSON number to int, long or double only, so double is the only
+			// floating type an array can hold here.
+			floating |= tag instanceof DoubleTag;
 		}
 		ListTag list = new ListTag();
 		for (Tag tag : elements) {
