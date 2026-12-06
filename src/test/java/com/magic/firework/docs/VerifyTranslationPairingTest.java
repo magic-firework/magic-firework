@@ -11,7 +11,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-class BilingualPairGateTest {
+class VerifyTranslationPairingTest {
 
 	private static final List<String> ENGLISH = List.of(
 			"# Example",
@@ -39,14 +39,14 @@ class BilingualPairGateTest {
 
 	@Test
 	void repositoryPairsAreConsistent() {
-		assertClean(BilingualPairGate.check(DocRoot.resolve()));
+		assertClean(VerifyTranslationPairing.check(DocRoot.resolve()));
 	}
 
 	@Test
 	void completePairPasses(@TempDir Path root) {
 		String source = Fixtures.writePair(root, "docs/a.md", ENGLISH, CHINESE);
 		GateReport report = new GateReport();
-		BilingualPairGate.checkDocument(root, source, report);
+		VerifyTranslationPairing.checkDocument(root, source, report);
 		assertClean(report);
 	}
 
@@ -64,7 +64,7 @@ class BilingualPairGateTest {
 				"Then stop.");
 		String source = Fixtures.writePair(root, "docs/a.md", split, CHINESE);
 		GateReport report = new GateReport();
-		BilingualPairGate.checkDocument(root, source, report);
+		VerifyTranslationPairing.checkDocument(root, source, report);
 		assertClean(report);
 	}
 
@@ -72,7 +72,7 @@ class BilingualPairGateTest {
 	void missingCounterpartFails(@TempDir Path root) {
 		Fixtures.write(root, "docs/a.md", ENGLISH.toArray(String[]::new));
 		GateReport report = new GateReport();
-		BilingualPairGate.checkDocument(root, "docs/a.md", report);
+		VerifyTranslationPairing.checkDocument(root, "docs/a.md", report);
 		assertViolation(report, "missing Chinese counterpart");
 	}
 
@@ -82,7 +82,7 @@ class BilingualPairGateTest {
 		java.io.File record = DocSet.resolve(root, "docs/a.i18n.yaml").toFile();
 		record.delete();
 		GateReport report = new GateReport();
-		BilingualPairGate.checkDocument(root, "docs/a.md", report);
+		VerifyTranslationPairing.checkDocument(root, "docs/a.md", report);
 		assertViolation(report, "missing consistency record");
 	}
 
@@ -91,7 +91,7 @@ class BilingualPairGateTest {
 		List<String> untitled = List.of("\u4e2d\u6587", "", "\u8fd0\u884c\u5b83\u3002");
 		String source = Fixtures.writePair(root, "docs/a.md", ENGLISH, untitled);
 		GateReport report = new GateReport();
-		BilingualPairGate.checkDocument(root, source, report);
+		VerifyTranslationPairing.checkDocument(root, source, report);
 		assertViolation(report, "docs/a.zh.md:1  no level-one title");
 	}
 
@@ -107,7 +107,7 @@ class BilingualPairGateTest {
 				"\u8fd0\u884c\u5b83\u3002");
 		String source = Fixtures.writePair(root, "docs/a.md", ENGLISH, wrong);
 		GateReport report = new GateReport();
-		BilingualPairGate.checkDocument(root, source, report);
+		VerifyTranslationPairing.checkDocument(root, source, report);
 		assertViolation(report, "docs/a.zh.md:3  the switcher must be exactly: [English](a.md) | \u4e2d\u6587");
 	}
 
@@ -116,7 +116,7 @@ class BilingualPairGateTest {
 		List<String> withoutSwitcher = List.of("# Example", "", "## Usage", "", "Run the thing.");
 		String source = Fixtures.writePair(root, "docs/a.md", withoutSwitcher, CHINESE);
 		GateReport report = new GateReport();
-		BilingualPairGate.checkDocument(root, source, report);
+		VerifyTranslationPairing.checkDocument(root, source, report);
 		assertViolation(report, "docs/a.md:3  the switcher must be exactly: English | [\u4e2d\u6587](a.zh.md)");
 	}
 
@@ -124,7 +124,7 @@ class BilingualPairGateTest {
 	void switcherWithNothingAfterTheTitleFailsAtTheTitle(@TempDir Path root) {
 		String source = Fixtures.writePair(root, "docs/a.md", ENGLISH, List.of("# Example"));
 		GateReport report = new GateReport();
-		BilingualPairGate.checkDocument(root, source, report);
+		VerifyTranslationPairing.checkDocument(root, source, report);
 		assertViolation(report, "docs/a.zh.md:1  the switcher must be exactly: [English](a.md) | \u4e2d\u6587");
 	}
 
@@ -135,7 +135,7 @@ class BilingualPairGateTest {
 		Fixtures.write(root, "docs/a.zh.md",
 				"# Example", "", "[English](a.md) | \u4e2d\u6587", "", "## Usage", "", "- \u4e00");
 		GateReport report = new GateReport();
-		BilingualPairGate.checkDocument(root, "docs/a.md", report);
+		VerifyTranslationPairing.checkDocument(root, "docs/a.md", report);
 		assertViolation(report, "docs/a.zh.md:7  structure token 4 does not mirror docs/a.md:7: "
 				+ "English has list bullet 1 2, Chinese has list bullet 1 1");
 	}
@@ -148,7 +148,7 @@ class BilingualPairGateTest {
 				"# Example", "", "[English](a.md) | \u4e2d\u6587", "", "## Usage", "", "- \u4e00", "",
 				"| a | b |", "| --- | --- |");
 		GateReport report = new GateReport();
-		BilingualPairGate.checkDocument(root, "docs/a.md", report);
+		VerifyTranslationPairing.checkDocument(root, "docs/a.md", report);
 		assertViolation(report, "docs/a.zh.md:9  structure token 5 (table 2x2) has no English counterpart "
 				+ "in docs/a.md");
 	}
@@ -160,7 +160,7 @@ class BilingualPairGateTest {
 		Fixtures.write(root, "docs/a.zh.md",
 				"# Example", "", "[English](a.md) | \u4e2d\u6587", "", "## Usage", "", "\u8fd0\u884c\u5b83\u3002");
 		GateReport report = new GateReport();
-		BilingualPairGate.checkDocument(root, "docs/a.md", report);
+		VerifyTranslationPairing.checkDocument(root, "docs/a.md", report);
 		assertViolation(report, "docs/a.zh.md:7  docs/a.md:7 has structure token 4 (list bullet 1 2) "
 				+ "with no Chinese counterpart");
 	}
@@ -261,13 +261,13 @@ class BilingualPairGateTest {
 		Fixtures.exemptDocuments(root);
 		Fixtures.write(root, "docs/AGENTS.zh.md", "# Agents", "");
 		GateReport report = new GateReport();
-		BilingualPairGate.checkDocument(root, "docs/AGENTS.md", report);
+		VerifyTranslationPairing.checkDocument(root, "docs/AGENTS.md", report);
 		assertViolation(report, "must carry no .zh.md");
 	}
 
 	private static GateReport recordReport(Path root) {
 		GateReport report = new GateReport();
-		BilingualPairGate.checkDocument(root, "docs/a.md", report);
+		VerifyTranslationPairing.checkDocument(root, "docs/a.md", report);
 		return report;
 	}
 

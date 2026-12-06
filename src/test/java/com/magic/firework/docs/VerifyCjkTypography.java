@@ -7,9 +7,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /** G6: the mechanically checkable Chinese typography rules, applied to every {@code .zh.md}. */
-public final class CjkTypographyGate {
+public final class VerifyCjkTypography {
 
-	private CjkTypographyGate() {
+	private VerifyCjkTypography() {
 	}
 
 	/** Checks every Chinese document under {@code root}. */

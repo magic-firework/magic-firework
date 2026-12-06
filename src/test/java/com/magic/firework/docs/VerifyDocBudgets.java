@@ -9,9 +9,9 @@ import java.util.Map;
  * side in words, so a document has exactly one budget: a Chinese counterpart inherits that number
  * and is not measured a second time.
  */
-public final class DocBudgetGate {
+public final class VerifyDocBudgets {
 
-	private DocBudgetGate() {
+	private VerifyDocBudgets() {
 	}
 
 	/** Checks every Markdown document under {@code root}. */

@@ -13,9 +13,9 @@ import java.util.Map;
  * and {@code foo.i18n.yaml} — or is exempt in {@link PairManifest}. A pair must carry the language
  * switcher, mirror its structure, and hold a consistency record that matches both sides.
  */
-public final class BilingualPairGate {
+public final class VerifyTranslationPairing {
 
-	private BilingualPairGate() {
+	private VerifyTranslationPairing() {
 	}
 
 	/** Checks the whole pairing corpus under {@code root}. */

@@ -10,12 +10,12 @@ import java.util.regex.Pattern;
  * G1: every relative link, image, and reference definition resolves to a file, and a
  * {@code #fragment} names a real heading anchor or an explicit {@code <a id>} in that file.
  */
-public final class MarkdownLinkGate {
+public final class VerifyDocRefs {
 
 	private static final Pattern SCHEME = Pattern.compile("^[a-zA-Z][a-zA-Z0-9+.-]*:");
 	private static final Pattern QUERY = Pattern.compile("\\?.*$");
 
-	private MarkdownLinkGate() {
+	private VerifyDocRefs() {
 	}
 
 	/** Checks every Markdown document under {@code root}. */

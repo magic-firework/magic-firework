@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-class PackageReadmeGateTest {
+class VerifyPackageReadmesTest {
 
 	private static final String[] CONTRACT = {
 		"# com.example.pkg",
@@ -50,14 +50,14 @@ class PackageReadmeGateTest {
 
 	@Test
 	void repositoryPackagesCarryTheirContract() {
-		assertClean(PackageReadmeGate.check(DocRoot.resolve()));
+		assertClean(VerifyPackageReadmes.check(DocRoot.resolve()));
 	}
 
 	@Test
 	void canonicalContractPasses(@TempDir Path root) {
 		Fixtures.write(root, "pkg/README.md", CONTRACT);
 		GateReport report = new GateReport();
-		PackageReadmeGate.checkReadme(Markdown.read(root, "pkg/README.md"), "com.example.pkg", report);
+		VerifyPackageReadmes.checkReadme(Markdown.read(root, "pkg/README.md"), "com.example.pkg", report);
 		assertClean(report);
 	}
 
@@ -121,7 +121,7 @@ class PackageReadmeGateTest {
 
 	private static GateReport checks(Path root) {
 		GateReport report = new GateReport();
-		PackageReadmeGate.checkReadme(Markdown.read(root, "pkg/README.md"), "com.example.pkg", report);
+		VerifyPackageReadmes.checkReadme(Markdown.read(root, "pkg/README.md"), "com.example.pkg", report);
 		return report;
 	}
 }

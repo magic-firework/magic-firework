@@ -7,9 +7,9 @@ import java.nio.file.Path;
  * the Chinese side can no longer align one semantic unit against one line. A run of wrapped lines
  * is reported once, at the line the paragraph starts on.
  */
-public final class MdWrapGate {
+public final class VerifyMdWrap {
 
-	private MdWrapGate() {
+	private VerifyMdWrap() {
 	}
 
 	/** Checks every Markdown document under {@code root}. */

@@ -9,11 +9,11 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-class MdWrapGateTest {
+class VerifyMdWrapTest {
 
 	@Test
 	void repositoryKeepsOneParagraphPerLine() {
-		assertClean(MdWrapGate.check(DocRoot.resolve()));
+		assertClean(VerifyMdWrap.check(DocRoot.resolve()));
 	}
 
 	@Test
@@ -23,21 +23,21 @@ class MdWrapGateTest {
 				"- first item", "- second item", "",
 				"| cell | cell |", "| --- | --- |", "| cell | cell |", "",
 				"```java", "first();", "second();", "```");
-		assertClean(MdWrapGate.check(root));
+		assertClean(VerifyMdWrap.check(root));
 	}
 
 	@Test
 	void hardWrappedParagraphFails(@TempDir Path root) {
 		Fixtures.write(root, "docs/a.md", "# Title", "",
 				"A paragraph that was wrapped", "with an editor at column eighty.");
-		assertViolation(MdWrapGate.check(root),
+		assertViolation(VerifyMdWrap.check(root),
 				"docs/a.md:3  hard-wrapped paragraph continues on line 4; keep one paragraph on one physical line");
 	}
 
 	@Test
 	void aRunOfWrappedLinesIsReportedOnce(@TempDir Path root) {
 		Fixtures.write(root, "docs/a.md", "# Title", "", "one", "two", "three");
-		GateReport report = MdWrapGate.check(root);
+		GateReport report = VerifyMdWrap.check(root);
 		assertViolation(report, "docs/a.md:3  hard-wrapped paragraph continues on lines 4-5");
 		assertEquals(1, report.violations().size(), report.render());
 	}
@@ -45,24 +45,24 @@ class MdWrapGateTest {
 	@Test
 	void quotedParagraphWrapFails(@TempDir Path root) {
 		Fixtures.write(root, "docs/a.md", "# Title", "", "> a quoted paragraph", "> wrapped onto a second line");
-		assertViolation(MdWrapGate.check(root), "docs/a.md:3  hard-wrapped paragraph continues on line 4");
+		assertViolation(VerifyMdWrap.check(root), "docs/a.md:3  hard-wrapped paragraph continues on line 4");
 	}
 
 	@Test
 	void listContinuationWrapFails(@TempDir Path root) {
 		Fixtures.write(root, "docs/a.md", "# Title", "", "- an item that was wrapped", "  onto a second line");
-		assertViolation(MdWrapGate.check(root), "docs/a.md:3  hard-wrapped paragraph continues on line 4");
+		assertViolation(VerifyMdWrap.check(root), "docs/a.md:3  hard-wrapped paragraph continues on line 4");
 	}
 
 	@Test
 	void deeperIndentedListContentPasses(@TempDir Path root) {
 		Fixtures.write(root, "docs/a.md", "# Title", "", "- item", "    continued nested block");
-		assertClean(MdWrapGate.check(root));
+		assertClean(VerifyMdWrap.check(root));
 	}
 
 	@Test
 	void indentedCodeBlockPasses(@TempDir Path root) {
 		Fixtures.write(root, "docs/a.md", "# Title", "", "Sample:", "", "    first();", "    second();", "", "Done.");
-		assertClean(MdWrapGate.check(root));
+		assertClean(VerifyMdWrap.check(root));
 	}
 }

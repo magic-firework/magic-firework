@@ -11,12 +11,12 @@ import java.util.regex.Pattern;
  * order, whose Summary stays inside its word limit, and whose Model Experience matches the form
  * {@link PackageContracts} registers for that package.
  */
-public final class PackageReadmeGate {
+public final class VerifyPackageReadmes {
 
 	private static final Pattern LIMITATIONS_LIKE = Pattern.compile(
 			"(?i)(limitation|deferred work|non-goals?|what is not here)");
 
-	private PackageReadmeGate() {
+	private VerifyPackageReadmes() {
 	}
 
 	/** Checks every package under the production source sets. */
