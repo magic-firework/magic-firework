@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record.
+# Source: .agents/notes/docs/2026-12-06-doc-gate-family-verdicts.md
+# After editing either side, keep both sides saying the same thing and paste
+# the canonical record the bilingual gate prints.
+/keep-the-documentation-gates-in-the-gradle-host-and-take-the-remote-rules-that-host-can-carry:
+  en: 20f0f0cc90bd7e12
+  zh: cec7eead41e8c4a3
+/keep-the-documentation-gates-in-the-gradle-host-and-take-the-remote-rules-that-host-can-carry/alternatives-considered:
+  en: 22b9301945750213
+  zh: 021d76e705065380
+/keep-the-documentation-gates-in-the-gradle-host-and-take-the-remote-rules-that-host-can-carry/decision:
+  en: d4686229e8ce6078
+  zh: 3533a3599039dde6
+/keep-the-documentation-gates-in-the-gradle-host-and-take-the-remote-rules-that-host-can-carry/problem:
+  en: 42828645e0463dc4
+  zh: 48a31a7734568b4d
