@@ -23,7 +23,7 @@ Pre-1.0 scaffold: no released version, no players, no world data to preserve. Br
 
 ## Repository layout
 
-```
+```text
 src/main/java/com/magic/firework/       Common code; runs on server *and* client
   MagicFirework.java                    ModInitializer; MOD_ID, LOGGER, id()
   mixin/                                Common mixins (see magic-firework.mixins.json)
