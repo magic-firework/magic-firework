@@ -117,6 +117,8 @@ class AttributeBagCoverageTest {
 
 		Attr.StringAttr show = new Attr.StringAttr("show", "magic-firework:basic");
 		assertEquals("magic-firework:basic", show.get(AttributeBag.EMPTY));
-		assertEquals("inline", show.set(AttributeBag.EMPTY, "inline").raw().getString("show"));
+		AttributeBag inline = show.set(AttributeBag.EMPTY, "inline");
+		assertEquals("inline", show.get(inline));
+		assertFalse(show.set(AttributeBag.EMPTY, "inline").equals(null));
 	}
 }

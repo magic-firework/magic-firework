@@ -40,6 +40,10 @@ class BlueprintCoverageTest {
 		ListTag saved = Cost.saveAll(List.of(new Cost("minecraft:paper", 1), new Cost("minecraft:gunpowder", 0)));
 		assertEquals(1, saved.size());
 		assertEquals(0, Cost.saveAll(null).size());
+		java.util.List<Cost> withNull = new java.util.ArrayList<>();
+		withNull.add(null);
+		withNull.add(new Cost("minecraft:paper", 1));
+		assertEquals(1, Cost.saveAll(withNull).size());
 		assertEquals(1, Cost.loadAll(saved).size());
 
 		ListTag malformed = new ListTag();
@@ -99,5 +103,12 @@ class BlueprintCoverageTest {
 		assertEquals(net.minecraft.world.phys.Vec3.ZERO,
 				FlightStep.step(new net.minecraft.world.phys.Vec3(0.0, 0.05, 0.0)));
 		assertEquals(net.minecraft.world.phys.Vec3.ZERO, FlightStep.step(net.minecraft.world.phys.Vec3.ZERO));
+		double ceiling = com.magic.firework.config.FireworkLimits.maxSpeed();
+		com.magic.firework.config.FireworkLimits.maxSpeed(-1.0);
+		try {
+			assertEquals(net.minecraft.world.phys.Vec3.ZERO, FlightStep.step(net.minecraft.world.phys.Vec3.ZERO));
+		} finally {
+			com.magic.firework.config.FireworkLimits.maxSpeed(ceiling);
+		}
 	}
 }
