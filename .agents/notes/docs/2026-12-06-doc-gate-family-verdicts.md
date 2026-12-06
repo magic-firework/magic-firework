@@ -2,31 +2,31 @@
 
 English | [中文](2026-12-06-doc-gate-family-verdicts.zh.md)
 
-This record settles how documentation rules are enforced here: one host, one language, one naming scheme, whichever branch a rule first arrived on. It belongs to the documentation and toolchain area, it is written 2026-12-06, and it judges enforcement only — this change ports no gate.
+This record settles how documentation rules are enforced here: one host, one language, one naming scheme. It belongs to the documentation and toolchain area, is written 2026-12-06, and judges enforcement only; this change ports no gate.
 
 ## Problem
 
-Three toolchains answer the same question on three branches: Java tests inside `./gradlew test` here, Node and TypeScript scripts on `origin/docs/word-ceilings`, and Python scripts under `tools/` on `origin/main`. A family that exists on another branch and not here therefore has no home, and the cheapest way to close it — copy the script — buys a second runtime inside the build, a second place where a report shape is defined, and a check CI has to be taught to run.
+Three toolchains answer the same question on three branches: Java tests inside `./gradlew test` here, Node and TypeScript scripts on `origin/docs/word-ceilings`, and Python scripts under `tools/` on `origin/main`. A family that exists on another branch and not here has no home, and the cheapest way to close it — copy the script — buys a second runtime in the build and a check CI must be taught to run.
 
 ## Decision
 
 One host and one language: every documentation gate is a Java class in `src/test/java/com/magic/firework/docs`, run by `./gradlew test` and reachable through `./gradlew build`. There is no Node, no Python, no commit hook and no second command; the JDK the build already needs is the only toolchain.
 
-A rule family this branch lacks is written in Java in that same package, and a family both branches carry becomes one Java gate rather than two. Naming follows the subject the way the scripts name it, so `verify-doc-refs` is `VerifyDocRefs` and `verify-md-wrap` is `VerifyMdWrap`. The one parser is the `Markdown` reader: every gate reads through it, and a check that needs more of CommonMark extends it rather than adding a second parser.
+A rule family this branch lacks is written in Java in that same package, and a family both branches carry becomes one Java gate rather than two. Naming follows the subject the way the scripts name it, so `verify-doc-refs` is `VerifyDocRefs` and `verify-md-wrap` is `VerifyMdWrap`. The one parser is the `Markdown` reader, and a check needing more of CommonMark extends it.
 
 | # | Concern | Java gate | Remote reference | Disposition | Basis |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Directory links and anchors | `VerifyDocRefs` | `verify-doc-refs.ts` | MERGE | C3 |
 | 2 | Package contract README, six sections | `VerifyPackageReadmes` | none | KEEP | C1 |
-| 3 | Every page is checked or excluded | `VerifyDocCoverage` | `verify-doc-coverage.ts` | PORT | C1 |
-| 4 | Folder homes reachable by index | `VerifyDocHomes` | `verify-doc-homes.ts` | PORT | C1 |
+| 3 | Every page is read by a gate | `VerifyDocCoverage` | `verify-doc-coverage.ts` | PORT | C1 |
+| 4 | A folder is reachable through its map page | `VerifyDocHomes` | `verify-doc-homes.ts` | PORT | C1 |
 | 5 | Translation pair and its record | `VerifyTranslationPairing` | four `scripts/i18n` modules | MERGE | C3 |
 | 6 | Word budgets | `VerifyDocBudgets` | `verify-doc-budgets.ts` | KEEP | C3 |
 | 7 | One paragraph per line | `VerifyMdWrap` | `verify-md-wrap.ts` | ADOPT | C2 |
 | 8 | Chinese typography | `VerifyCjkTypography` | none | KEEP | C1 |
-| 9 | First heading names the file | `VerifyDocTitles` | `verify-doc-titles.ts` | PORT | C1 |
-| 10 | Fenced blocks are verifiable | `VerifyDocCodeBlocks` | `verify-doc-code-blocks.ts` | PORT | C1 |
-| 11 | Content-format meaning | `VerifyContentTokens` | `verify-content-tokens.ts` | PORT | C1 |
+| 9 | First heading names the file | — | `verify-doc-titles.ts` | DROP | C6 |
+| 10 | A fenced block carries a tag from the closed list | `VerifyDocCodeBlocks` | `verify-doc-code-blocks.ts` | PORT | C1 |
+| 11 | Content-format meaning | — | `verify-content-tokens.ts` | DROP | C6 |
 | 12 | Empty catch explains itself | `VerifyEmptyCatch` | `verify-empty-catch.ts` | MERGE | C2 |
 | 13 | Command table and registered tasks agree | `VerifyScriptNames` | `verify-script-names.ts` | PORT | C1 |
 | 14 | Java and editor style | Checkstyle plus Spotless | `config/eclipse-formatter.xml` | MERGE | C3 |
@@ -34,34 +34,41 @@ A rule family this branch lacks is written in Java in that same package, and a f
 
 A disposition says what happens to the family here:
 
-- KEEP — the Java gate is the rule; nothing comes from the other branch.
-- MERGE — the Java gate keeps its checks and takes the ones the other branch adds.
-- ADOPT — the family keeps its Java gate and takes the other branch's rule text in place of its own.
-- PORT — no gate exists yet, and the name in the table is the one it takes, so a missing gate never reads as a passing page.
+- KEEP — the gate is the rule; nothing comes from the other branch.
+- MERGE — the gate keeps its checks and takes what the other branch adds.
+- ADOPT — the gate keeps its name and takes the other branch's rule text.
+- PORT — no gate yet; the name is the one it takes.
+- DROP — not taken here; the row and the list below say why.
 
 The basis applies in order and the first hit decides:
 
-- C1 — one branch has the check, so that branch's rule is the rule.
+- C1 — only one branch checks it, so that branch's rule is the rule.
 - C2 — the other branch's rule covers this one, so its text is taken.
-- C3 — each branch checks something the other does not, so one gate carries both.
-- C4 — the Markdown base follows the branch keeping more rules; an even split means one parser plus the other branch's rules.
-- C5 — a toolchain needing a runtime the build does not already have loses to the one needing none.
+- C3 — each branch checks what the other does not, so one gate carries both.
+- C4 — the Markdown base follows the branch keeping more rules; an even split means one parser plus the other's rules.
+- C5 — a toolchain needing a new runtime loses to the one needing none.
+- C6 — the family has no subject here, or its rule contradicts a convention this repository fixes.
 
-What each merge and adopt carries:
+What each disposition carries:
 
+- Row 3 — `VerifyDocCoverage` judges the one `DocSet` walk against an exclusion table with a reason per entry.
+- Row 4 — `VerifyDocHomes` takes a folder's map page as its index, `docs/AGENTS.md` for `docs/` and `README.md` below it; `.agents/**` is excluded rather than growing index pages, because a skill folder's entry point is its `SKILL.md`.
 - `VerifyDocRefs` keeps three checks of its own — an `<a id>` anchor counts as a heading, a target resolving outside the repository fails, a target holding a space is reported rather than skipped — and extends the reader to what a full parse gives for free: setext headings, autolinks, a link inside a nested list.
+- `VerifyTranslationPairing` keeps the canonical record and the scope including decision records under `.agents/notes/`, and takes generated-region parity, per-side link locale and dead targets, the single legal cross-locale link, deltas naming the side that moved, and a re-record mode.
 - `VerifyMdWrap` takes the paragraph rule, so a setext heading and a two-line HTML block stop being false positives while a lazy blockquote continuation starts being one.
-- `VerifyTranslationPairing` keeps the canonical record and the scope that includes decision records under `.agents/notes/`, and takes generated-region parity, per-side link locale and dead targets, the single legal cross-locale link, deltas that name the side that moved, and a re-record mode.
-- `VerifyEmptyCatch` carries the empty-catch rule, so an empty catch names the parameter `ignored` and says why nothing is required; the Checkstyle module that accepts any comment does not stand in for it.
-- Row 14 splits by what each tool can see. Checkstyle keeps naming, imports and the banned-API families; the Eclipse profile becomes the canonical wrapping, run by Spotless so canonical means one rendered form instead of many that pass.
+- Row 9 — not taken: three templates already fix what an H1 says, and the file name is in every path.
+- Row 10 — `VerifyDocCodeBlocks` takes a closed list: `json` parses with Gson, `bash` and `sh` pass `bash -n`, and `java`, `text` and `markdown` label blocks that show rather than run.
+- Row 11 — not taken: `docs/content-format.md` is not this branch's, and the page and its gate arrive with the content system.
+- `VerifyEmptyCatch` carries the empty-catch rule, stated in `docs/linting.md`: an empty catch names the parameter `ignored` and says why nothing is required.
 - Row 13 keeps its subject on this build: the command table in `AGENTS.md` and the tasks `build.gradle` registers must name each other.
+- Row 14 splits by what each tool sees: Checkstyle keeps naming, imports and banned APIs, and the Eclipse profile becomes the canonical wrapping under Spotless.
 
-Neither the six PORT rows nor a check listed above that its gate does not yet enforce is in place in this tree. The table and that list state the rule set; the change that ports them is the change that makes the tree match.
+Neither the four PORT rows nor a listed check its gate does not enforce is in place yet; the port is the change that makes the tree match.
 
-This decision covers enforcement and names, not content. The page set stays this branch's — the four how-tos, the four i18n pages, one skill, the notes rules — and a page from another branch arrives only with the code it documents.
+This decision covers enforcement and names; which documents arrive from another branch is settled in [surplus documents](2026-12-06-surplus-documents.md).
 
 ## Alternatives considered
 
-- Keep the Node scripts and run them beside Gradle, rejected on C5: it buys a faithful CommonMark parse and five rules that are already in the table, at the price of two runtimes inside the build, an `npm ci` before a hook can run, and gates CI must be taught beside `./gradlew build`.
+- Keep the Node scripts and run them beside Gradle, rejected on C5: it buys a faithful CommonMark parse and five rules already in the table, at the price of two runtimes in the build, an `npm ci` before a hook can run, and gates CI must be taught beside `./gradlew build`.
 - Two rule sets, one per branch, rejected because two implementations of one rule diverge the first time either is edited, and the gate a contributor runs stops matching the gate CI runs.
 - Revisit rows 1 and 7 when a maintained CommonMark parser is on the JVM classpath: `VerifyDocRefs` and `VerifyMdWrap` then read a real tree instead of a line-oriented reader, and nothing else in the table changes.

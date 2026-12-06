@@ -3,14 +3,14 @@
 # After editing either side, keep both sides saying the same thing and paste
 # the canonical record the bilingual gate prints.
 /every-documentation-gate-is-a-java-test-in-the-gradle-build:
-  en: 5f6531dbf753f427
-  zh: 7c76764580c1e462
+  en: f3529f6cc2353468
+  zh: cadab630cdc5962b
 /every-documentation-gate-is-a-java-test-in-the-gradle-build/alternatives-considered:
-  en: c40160f15f087cdd
+  en: 28d773b93acf9736
   zh: 8746655f26fb8cfb
 /every-documentation-gate-is-a-java-test-in-the-gradle-build/decision:
-  en: bf6a6c73be6baecd
-  zh: cf9a63c604fe5505
+  en: 412d142b04758b22
+  zh: 6f08cef42042c6c9
 /every-documentation-gate-is-a-java-test-in-the-gradle-build/problem:
-  en: bf9d766a38a57de9
+  en: 96e01398b70bfcd8
   zh: 52ac61ca6d3f5a66
