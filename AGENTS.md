@@ -58,6 +58,8 @@ run/                                    Dev world and logs; never committed
 
 CI (`.github/workflows/build.yml`) runs `./gradlew build` on JDK 25, ubuntu-24.04. Source level stays 17 (`options.release = 17`), so a language or API feature newer than Java 17 fails there while working on a newer local JDK.
 
+`./gradlew` starts its daemon on JDK 25 or newer: `gradle/gradle-daemon-jvm.properties` makes the wrapper select that toolchain whatever `java` is on `PATH`, because fabric-loom resolves only there. A build that stops at "Dependency requires at least JVM runtime version 25" has bypassed that file - an IDE or shell pinning `JAVA_HOME` to 17, or `--no-daemon` on a 17 JVM. The source and release level stays 17; only the build and test JVM is 25.
+
 ### Host tooling failures
 
 If `./gradlew` fails because the sandbox blocks network access, the Gradle daemon's loopback port, or file watching, retry the same command with the narrowest host escalation and say which capability was blocked. Loom resolves Minecraft, mappings, and Fabric API from Maven on the first run, so a cold cache needs network once. Never report a build as passing without a build log line for it, and never work around a real compile or test failure.
