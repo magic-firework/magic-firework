@@ -32,6 +32,16 @@ fabricApi {
 		client = true
 		modId = modIdValue
 	}
+
+	// The GameTest server run: `./gradlew runGameTest`. The tests live in main and reach the
+	// loader through the fabric-gametest entrypoint, so no extra source set is created.
+	configureTests {
+		createSourceSet = false
+		modId = modIdValue
+		eula = true
+		enableClientGameTests = false
+		clearRunDirectory = true
+	}
 }
 
 dependencies {
@@ -73,11 +83,63 @@ jacoco {
 
 // Every class is covered by tests unless it cannot run without the game. The report, the
 // verification rule and verifyCoverageScope read this one list, so an exclusion is declared once.
+// Each group carries the reason every entry in it shares; an entry that stops matching a class
+// fails verifyCoverageScope, so the list cannot rot behind a refactor.
 def coverageExcludes = [
+	// Mixins are injected into Minecraft classes by the loader; no test can construct the target.
 	'com/magic/firework/mixin/**',
 	'com/magic/firework/client/mixin/**',
+
+	// The client entrypoint and its data generator run only inside a launched client.
 	'com/magic/firework/client/MagicFireworkClient.class',
 	'com/magic/firework/client/MagicFireworkDataGenerator.class',
+
+	// Client playback, rendering, particles and screens: a Minecraft instance, a window and a
+	// particle engine, none of which exists in a JUnit JVM.
+	'com/magic/firework/client/ClientProfiles*.class',
+	'com/magic/firework/client/CloudPlayer*.class',
+	'com/magic/firework/client/particle/**',
+	'com/magic/firework/client/render/**',
+	'com/magic/firework/client/screen/DirectionPreview.class',
+	'com/magic/firework/client/screen/EditorChrome.class',
+	'com/magic/firework/client/screen/EditorRenderer.class',
+	'com/magic/firework/client/screen/FireworkEditorScreen*.class',
+	// These two read the editor menu, which needs a player; the layout beside them is measured.
+	'com/magic/firework/client/screen/EditorSteps.class',
+	'com/magic/firework/client/screen/EditorText.class',
+
+	// A block, a block entity and the rocket entity need a loaded level; RocketBrain, the half
+	// that holds the program, is measured.
+	'com/magic/firework/block/**',
+	'com/magic/firework/blockentity/**',
+	'com/magic/firework/entity/MagicFireworkEntity.class',
+
+	// Commands, items, recipes, menus and the GameTest need a player, an item registry or a
+	// running server world.
+	'com/magic/firework/command/**',
+	'com/magic/firework/item/**',
+	'com/magic/firework/recipe/**',
+	'com/magic/firework/screen/**',
+	'com/magic/firework/gametest/**',
+
+	// Registration and reload glue: the static initialisers run inside the game's bootstrap.
+	'com/magic/firework/registry/ModRegistries.class',
+	'com/magic/firework/registry/ModParticles.class',
+	'com/magic/firework/registry/DefinitionReloadListener.class',
+	'com/magic/firework/platform/ContentReloadListener.class',
+	'com/magic/firework/content/ContentLoader.class',
+
+	// The server runtime and the seams that need a MinecraftServer: the registry that locates the
+	// running server, the runtime it finds, and the service that plays a plan into a level.
+	'com/magic/firework/platform/FireworkRuntime.class',
+	'com/magic/firework/platform/RuntimeRegistry.class',
+	'com/magic/firework/platform/ShowService.class',
+
+	// Effects that write into a level: sound lookup needs the sound registry, the trail and the
+	// light surface need a ServerLevel.
+	'com/magic/firework/effect/Sounds.class',
+	'com/magic/firework/effect/TrailEmitter.class',
+	'com/magic/firework/effect/LightSources$ServerLevelSurface.class',
 ]
 
 // splitEnvironmentSourceSets() compiles into two directories and Loom hands the test task only
@@ -177,14 +239,15 @@ tasks.register('verifyCoverageScope') {
 			}
 		}
 
-		// A nested class is covered together with its outer class, so it is reported as that class.
+		// Every compiled class file, under the name JaCoCo reports it: a nested class keeps its
+		// `Outer$Inner` name, because the report gives it its own counters and an exclusion has to be
+		// able to name it on its own.
 		def compiled = new TreeSet<String>()
 		classDirs.each { dir ->
 			if (dir.isDirectory()) {
 				dir.eachFileRecurse(groovy.io.FileType.FILES) { file ->
 					if (file.name.endsWith('.class')) {
-						def relative = dir.toPath().relativize(file.toPath()).toString().replace(File.separator, '/')
-						compiled << relative.replaceAll(/\$.*$/, '')
+						compiled << dir.toPath().relativize(file.toPath()).toString().replace(File.separator, '/')
 					}
 				}
 			}

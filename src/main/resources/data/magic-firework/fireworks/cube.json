@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../schemas/firework.schema.json",
+  "attributes": {
+    "flight.speed": 1.1,
+    "show": "magic-firework:cube",
+    "launch.sound": "minecraft:entity.firework_rocket.launch",
+    "afterglow": 20,
+    "flight.ticks": 30
+  },
+  "program": [
+    {
+      "op": "launch"
+    },
+    {
+      "op": "wait"
+    },
+    {
+      "op": "burst"
+    }
+  ]
+}

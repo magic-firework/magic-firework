@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../schemas/firework.schema.json",
+  "attributes": {
+    "flight.speed": 1.2,
+    "flight.ticks": 34,
+    "trail.enabled": true,
+    "trail.interval": 1,
+    "trail.scale": 0.5,
+    "trail.colors": [
+      16761418,
+      16747051
+    ],
+    "show": "magic-firework:golden_peony",
+    "launch.sound": "minecraft:entity.firework_rocket.launch",
+    "afterglow": 60
+  },
+  "program": [
+    {
+      "op": "launch"
+    },
+    {
+      "op": "wait"
+    },
+    {
+      "op": "burst"
+    }
+  ]
+}

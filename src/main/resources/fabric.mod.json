@@ -3,13 +3,14 @@
 	"id": "magic-firework",
 	"version": "${version}",
 	"name": "Magic Firework",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"description": "A firework mod for Minecraft. This is an amazing mod that adds a variety of magical fireworks to the game, allowing players to create stunning displays and effects.",
 	"authors": [
-		"Me!"
+		"jipen-l",
+		"hyx"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"homepage": "https://github.com/magic-firework/magic-firework",
+		"sources": "https://github.com/magic-firework/magic-firework"
 	},
 	"license": "MPL-2.0",
 	"icon": "assets/magic-firework/icon.png",
@@ -21,9 +22,18 @@
 		"client": [
 			"com.magic.firework.client.MagicFireworkClient"
 		],
+		"fabric-gametest": [
+			"com.magic.firework.gametest.MagicFireworkGameTest"
+		],
 		"fabric-datagen": [
 			"com.magic.firework.client.MagicFireworkDataGenerator"
 		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.20.1",
+		"java": ">=17",
+		"fabric-api": "*"
 	},
 	"mixins": [
 		"magic-firework.mixins.json",
@@ -31,11 +41,5 @@
 			"config": "magic-firework.client.mixins.json",
 			"environment": "client"
 		}
-	],
-	"depends": {
-		"fabricloader": ">=0.20.1",
-		"minecraft": "~1.20.1",
-		"java": ">=17",
-		"fabric-api": "*"
-	}
+	]
 }

@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../schemas/firework.schema.json",
+  "attributes": {
+    "flight.speed": 0.78,
+    "flight.ticks": 25,
+    "trail.colors": [
+      11141375
+    ],
+    "show": "magic-firework:ball_small",
+    "launch.sound": "minecraft:entity.firework_rocket.launch"
+  },
+  "program": [
+    {
+      "op": "launch"
+    },
+    {
+      "op": "wait"
+    },
+    {
+      "op": "burst"
+    },
+    {
+      "op": "spawn",
+      "children": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "delay": 2
+    }
+  ]
+}
