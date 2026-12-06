@@ -102,6 +102,9 @@ tasks.named('test') {
 	// the compile tasks already track.
 	systemProperty 'magicfirework.projectDir', projectDir.absolutePath
 	inputs.file(layout.projectDirectory.file('AGENTS.md'))
+	// The command-name gate reads the task declarations out of the build script itself, so a
+	// renamed or removed task has to re-run it.
+	inputs.file(layout.projectDirectory.file('build.gradle'))
 	inputs.dir(layout.projectDirectory.dir('docs'))
 	inputs.dir(layout.projectDirectory.dir('.agents'))
 	inputs.files(fileTree('.') { include 'README*.md' })

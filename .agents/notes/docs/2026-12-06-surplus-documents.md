@@ -34,7 +34,7 @@ Two verdicts are in use:
 - DEFER — the document states no fact about this branch yet, and it arrives with the code that gives it one.
 - NOT-TAKEN — the fact already has a home here, and a second copy would drift from that home.
 
-No document is taken today: two wait for the code that gives them a subject, and twelve already have a home. Nothing here changes which gates exist; the four PORT rows of the gate record stay rule text until their change lands.
+No document is taken today: two wait for the code that gives them a subject, and twelve already have a home. Nothing here changes which gates exist; [the gate record](2026-12-06-doc-gate-family-verdicts.md) settles those.
 
 ## Alternatives considered
 

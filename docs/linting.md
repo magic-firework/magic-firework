@@ -2,7 +2,7 @@
 
 English | [中文](linting.zh.md)
 
-`./gradlew build` runs Checkstyle over all three Java source sets and a project verification task, so a violation fails the build here and in CI. Nothing else is linted: `build.gradle`, JSON, and `src/main/generated` are outside the rules.
+`./gradlew build` runs Checkstyle over all three Java source sets, a project verification task, and one test gate for the rule Checkstyle cannot see, so a violation fails the build here and in CI. Nothing else is linted: `build.gradle`, JSON, and `src/main/generated` are outside the rules.
 
 ```sh
 ./gradlew check             # verifyProject + checkstyleMain/Client/Test + tests + coverage gate
@@ -15,8 +15,23 @@ The HTML report lands in `build/reports/checkstyle/main.html` and `client.html`.
 
 ## Where the rules live
 
-- `config/checkstyle/checkstyle.xml` holds every rule. Each one restates something `AGENTS.md` already requires, and a rule that no `AGENTS.md` sentence backs is a rule that belongs in neither.
+- `config/checkstyle/checkstyle.xml` holds every rule Checkstyle can judge from the syntax tree. Each one restates something `AGENTS.md` already requires, and a rule that no `AGENTS.md` sentence backs is a rule that belongs in neither.
+- One rule is not in that file: the empty catch, because the comment that explains it is not syntax. `VerifyEmptyCatch` in `src/test/java/com/magic/firework/docs` owns it, so one rule has one owner.
 - `build.gradle` holds the one difference between the source sets: the modules whose id starts with `mainOnly-` bind `src/main` only, because the client and the tests may use every API they forbid (`net.minecraft.client`, `Thread.sleep`, blocking IO imports, `Component.literal`). The `checkstyleClient` and `checkstyleTest` tasks get patterns that cannot match instead of a second copy of the rule file.
+
+## The empty catch
+
+A `catch` clause whose body holds no statement has to say why nothing is required, and the parameter name is the first half of that sentence. `VerifyEmptyCatch` runs inside `./gradlew test` over every `.java` file under `src` and fails a clause that breaks the shape:
+
+```java
+try {
+	stream.close();
+} catch (IOException ignored) {
+	// the caller reports the outcome, so a failed close changes nothing it reads
+}
+```
+
+The parameter is `ignored`, and the comment states why the failure needs no handling. A clause holding any statement is out of scope, even when it only logs, because [failure-handling.md](failure-handling.md) governs what a handler does. There is no baseline and no exemption marker: the tree carries no violation, and a new one fails the build like any other gate.
 
 ## Exempting a line
 

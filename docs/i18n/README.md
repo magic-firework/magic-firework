@@ -15,7 +15,7 @@ Every document in this repository except agent instructions is maintained in Eng
 
 ## What the check enforces
 
-`./gradlew test` runs the bilingual gate over every in-scope document. It reports a missing counterpart, a missing or stale record, a missing switcher, and any structure token that fails to mirror. A stale record is reported with the canonical file printed for pasting; the gate never writes a file.
+`./gradlew test` runs the bilingual gate over every in-scope document. It reports a missing counterpart, a missing or stale record, a missing switcher, and any structure token that fails to mirror. Each side is judged on its own as well: a relative link into the corpus must name that side's file, its target must exist, and a `<!-- BEGIN GENERATED slug -->` region must be balanced, slug-matched, and identical on both sides. A stale record is reported with the canonical file printed for pasting; the gate never writes a file.
 
 The limit, stated plainly: a green pair was confirmed consistent at these exact contents, not confirmed to be good. Hashes and structure cannot judge meaning, terminology, or tone, and review owns that half.
 

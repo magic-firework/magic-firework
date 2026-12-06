@@ -2,7 +2,7 @@
 
 [English](2026-12-06-doc-gate-family-verdicts.md) | 中文
 
-本记录定下文档规则在这里如何执行：一个宿主、一种语言、一套命名。它属于文档与工具链领域，写于 2026-12-06，只判定执行方式，本次变更不移植任何门禁。
+本记录定下文档规则在这里如何执行：一个宿主、一种语言、一套命名。它属于文档与工具链领域，写于 2026-12-06，只判定执行方式；让某道门禁落地的那次变更，就是让工作树与这张表一致的变更。
 
 ## 问题
 
@@ -18,17 +18,17 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | 目录内的链接与锚点 | `VerifyDocRefs` | `verify-doc-refs.ts` | MERGE | C3 |
 | 2 | 包契约 README 的六节 | `VerifyPackageReadmes` | 无 | KEEP | C1 |
-| 3 | 每一页都有门禁在读 | `VerifyDocCoverage` | `verify-doc-coverage.ts` | PORT | C1 |
-| 4 | 目录可经由它的地图页抵达 | `VerifyDocHomes` | `verify-doc-homes.ts` | PORT | C1 |
+| 3 | 每一页都有门禁在读 | `VerifyDocCoverage` | `verify-doc-coverage.ts` | KEEP | C1 |
+| 4 | 目录可经由它的地图页抵达 | `VerifyDocHomes` | `verify-doc-homes.ts` | KEEP | C1 |
 | 5 | 翻译对及其记录 | `VerifyTranslationPairing` | `scripts/i18n` 的四个模块 | MERGE | C3 |
 | 6 | 字数预算 | `VerifyDocBudgets` | `verify-doc-budgets.ts` | KEEP | C3 |
 | 7 | 一行一段 | `VerifyMdWrap` | `verify-md-wrap.ts` | ADOPT | C2 |
 | 8 | 中文排版 | `VerifyCjkTypography` | 无 | KEEP | C1 |
 | 9 | 首个标题等于文件名 | — | `verify-doc-titles.ts` | DROP | C6 |
-| 10 | 围栏块携带闭表内的标签 | `VerifyDocCodeBlocks` | `verify-doc-code-blocks.ts` | PORT | C1 |
+| 10 | 围栏块携带闭表内的标签 | `VerifyDocCodeBlocks` | `verify-doc-code-blocks.ts` | KEEP | C1 |
 | 11 | 内容格式的语义 | — | `verify-content-tokens.ts` | DROP | C6 |
 | 12 | 空 catch 要自证 | `VerifyEmptyCatch` | `verify-empty-catch.ts` | MERGE | C2 |
-| 13 | 命令表与已注册任务一致 | `VerifyScriptNames` | `verify-script-names.ts` | PORT | C1 |
+| 13 | 命令表与已注册任务一致 | `VerifyScriptNames` | `verify-script-names.ts` | KEEP | C1 |
 | 14 | Java 与编辑器风格 | Checkstyle 加 Spotless | `config/eclipse-formatter.xml` | MERGE | C3 |
 | 15 | 门禁宿主与工具链 | 只有 Gradle 的 `test` | `package.json`、`tsconfig.json`、`python3` | KEEP | C5 |
 
@@ -37,7 +37,6 @@
 - KEEP：门禁就是规则本身，不从另一条分支取任何东西。
 - MERGE：门禁保留自己的检查，并收下另一条分支新增的那些。
 - ADOPT：门禁保留自己的名字，但用另一条分支的规则文本。
-- PORT：还没有门禁，表里的名字就是它落地时采用的名字。
 - DROP：这里不收，理由在本行与下面的清单里。
 
 依据按顺序适用，先命中先定：
@@ -54,7 +53,7 @@
 - 第 3 行：`VerifyDocCoverage` 把 `DocSet` 那一次遍历拿去比一张逐条写理由的豁免表。
 - 第 4 行：`VerifyDocHomes` 把一个目录的地图页当作它的索引，`docs/` 用 `docs/AGENTS.md`，子目录用 `README.md`；`.agents/**` 进豁免表而不新增索引页，因为技能目录的入口是 `SKILL.md`。
 - `VerifyDocRefs` 保留自己的三条检查：`<a id>` 锚点算作标题、目标解析到仓库之外算失败、目标里带空格时报出而不是跳过；并把读取器扩展到完整解析白送的那些结构，即 setext 标题、autolink、嵌套列表里的链接。
-- `VerifyTranslationPairing` 保留规范记录，以及把 `.agents/notes/` 下决策记录纳入的范围，并收下生成区块对齐、每侧链接的 locale 与死链、唯一合法的跨语言链接、指出哪一侧变动的差异，以及重新记录模式。
+- `VerifyTranslationPairing` 保留规范记录，以及把 `.agents/notes/` 下决策记录纳入的范围，并收下生成区块对齐、每侧链接的 locale 与死链、唯一合法的跨语言链接、指出哪一侧变动的差异。它不收重新记录模式：门禁从不写文件，规范记录始终由门禁打印、由人粘贴，[双语契约](../../../docs/i18n/README.zh.md)那句话才继续为真。
 - `VerifyMdWrap` 采用段落规则，于是 setext 标题与两行 HTML 块不再是误报，而引用块里的惰性续行开始被算作违规。
 - 第 9 行：不收。三份模板已经规定 H1 写什么，而文件名在每条路径里都看得到。
 - 第 10 行：`VerifyDocCodeBlocks` 采用闭表：`json` 用 Gson 解析，`bash` 与 `sh` 过 `bash -n`，`java`、`text`、`markdown` 标注的是给人看而不执行的块。
@@ -63,7 +62,7 @@
 - 第 13 行在本构建里保留自己的对象：`AGENTS.md` 里的命令表与 `build.gradle` 注册的任务必须互相点名。
 - 第 14 行按各自看得见的东西分工：Checkstyle 保留命名、import 与禁用 API，Eclipse 配置成为 Spotless 下的规范换行形式。
 
-上列四行 PORT，以及上文某道门禁尚未实施的检查，都还没有落地；移植那一次变更才让工作树与之一致。
+每一行都已落地：表里点名的门禁都是 `src/test/java/com/magic/firework/docs` 下的一个类，列出的每条检查都是该门禁正在实施的。唯一的例外是第 14 行，加上 Spotless 的那次变更让它落地。
 
 本决策只管执行与命名；另一条分支的哪些文档会到来，定在 [多出来的文档](2026-12-06-surplus-documents.zh.md)。
 

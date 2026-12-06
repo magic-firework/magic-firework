@@ -3,14 +3,17 @@
 # After editing either side, keep both sides saying the same thing and paste
 # the canonical record the bilingual gate prints.
 /linting:
-  en: 3360153d7d5aedb4
-  zh: eaf3717018f3d568
+  en: f79d2ec4f85622e8
+  zh: 6c655e2f0593e804
 /linting/exempting-a-line:
   en: 66949a8b0948ed29
   zh: 44a6a23b92d946f9
 /linting/keeping-this-honest:
   en: b5b0b21e1f4f9733
   zh: 5c03d00f378b074d
+/linting/the-empty-catch:
+  en: 03d57ad4ed29c6e3
+  zh: 82a1d83136f0d153
 /linting/what-the-coverage-gate-checks:
   en: 0cee3eae70cd29a4
   zh: 6c678bd70fc1b4d2
@@ -18,5 +21,5 @@
   en: ca1aaedee6f6a9f4
   zh: 6d02969c21c48f09
 /linting/where-the-rules-live:
-  en: f9dde927f80439e7
-  zh: b5df5ab546a26636
+  en: f71467a3984ce58b
+  zh: 7d88d1c8bed9b367

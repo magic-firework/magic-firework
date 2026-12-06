@@ -2,7 +2,7 @@
 
 English | [中文](2026-12-06-doc-gate-family-verdicts.zh.md)
 
-This record settles how documentation rules are enforced here: one host, one language, one naming scheme. It belongs to the documentation and toolchain area, is written 2026-12-06, and judges enforcement only; this change ports no gate.
+This record settles how documentation rules are enforced here: one host, one language, one naming scheme. It belongs to the documentation and toolchain area, is written 2026-12-06, and judges enforcement only; the change that lands a gate is the change that makes the tree match this table.
 
 ## Problem
 
@@ -18,17 +18,17 @@ A rule family this branch lacks is written in Java in that same package, and a f
 | --- | --- | --- | --- | --- | --- |
 | 1 | Directory links and anchors | `VerifyDocRefs` | `verify-doc-refs.ts` | MERGE | C3 |
 | 2 | Package contract README, six sections | `VerifyPackageReadmes` | none | KEEP | C1 |
-| 3 | Every page is read by a gate | `VerifyDocCoverage` | `verify-doc-coverage.ts` | PORT | C1 |
-| 4 | A folder is reachable through its map page | `VerifyDocHomes` | `verify-doc-homes.ts` | PORT | C1 |
+| 3 | Every page is read by a gate | `VerifyDocCoverage` | `verify-doc-coverage.ts` | KEEP | C1 |
+| 4 | A folder is reachable through its map page | `VerifyDocHomes` | `verify-doc-homes.ts` | KEEP | C1 |
 | 5 | Translation pair and its record | `VerifyTranslationPairing` | four `scripts/i18n` modules | MERGE | C3 |
 | 6 | Word budgets | `VerifyDocBudgets` | `verify-doc-budgets.ts` | KEEP | C3 |
 | 7 | One paragraph per line | `VerifyMdWrap` | `verify-md-wrap.ts` | ADOPT | C2 |
 | 8 | Chinese typography | `VerifyCjkTypography` | none | KEEP | C1 |
 | 9 | First heading names the file | — | `verify-doc-titles.ts` | DROP | C6 |
-| 10 | A fenced block carries a tag from the closed list | `VerifyDocCodeBlocks` | `verify-doc-code-blocks.ts` | PORT | C1 |
+| 10 | A fenced block carries a tag from the closed list | `VerifyDocCodeBlocks` | `verify-doc-code-blocks.ts` | KEEP | C1 |
 | 11 | Content-format meaning | — | `verify-content-tokens.ts` | DROP | C6 |
 | 12 | Empty catch explains itself | `VerifyEmptyCatch` | `verify-empty-catch.ts` | MERGE | C2 |
-| 13 | Command table and registered tasks agree | `VerifyScriptNames` | `verify-script-names.ts` | PORT | C1 |
+| 13 | Command table and registered tasks agree | `VerifyScriptNames` | `verify-script-names.ts` | KEEP | C1 |
 | 14 | Java and editor style | Checkstyle plus Spotless | `config/eclipse-formatter.xml` | MERGE | C3 |
 | 15 | Gate host and toolchain | Gradle `test` alone | `package.json`, `tsconfig.json`, `python3` | KEEP | C5 |
 
@@ -37,7 +37,6 @@ A disposition says what happens to the family here:
 - KEEP — the gate is the rule; nothing comes from the other branch.
 - MERGE — the gate keeps its checks and takes what the other branch adds.
 - ADOPT — the gate keeps its name and takes the other branch's rule text.
-- PORT — no gate yet; the name is the one it takes.
 - DROP — not taken here; the row and the list below say why.
 
 The basis applies in order and the first hit decides:
@@ -54,7 +53,7 @@ What each disposition carries:
 - Row 3 — `VerifyDocCoverage` judges the one `DocSet` walk against an exclusion table with a reason per entry.
 - Row 4 — `VerifyDocHomes` takes a folder's map page as its index, `docs/AGENTS.md` for `docs/` and `README.md` below it; `.agents/**` is excluded rather than growing index pages, because a skill folder's entry point is its `SKILL.md`.
 - `VerifyDocRefs` keeps three checks of its own — an `<a id>` anchor counts as a heading, a target resolving outside the repository fails, a target holding a space is reported rather than skipped — and extends the reader to what a full parse gives for free: setext headings, autolinks, a link inside a nested list.
-- `VerifyTranslationPairing` keeps the canonical record and the scope including decision records under `.agents/notes/`, and takes generated-region parity, per-side link locale and dead targets, the single legal cross-locale link, deltas naming the side that moved, and a re-record mode.
+- `VerifyTranslationPairing` keeps the canonical record and the scope including decision records under `.agents/notes/`, and takes generated-region parity, per-side link locale and dead targets, the single legal cross-locale link, and deltas naming the side that moved. It takes no re-record mode: a gate never writes a file, so the canonical record stays something it prints and a person pastes, which is what keeps [the bilingual contract](../../../docs/i18n/README.md) true.
 - `VerifyMdWrap` takes the paragraph rule, so a setext heading and a two-line HTML block stop being false positives while a lazy blockquote continuation starts being one.
 - Row 9 — not taken: three templates already fix what an H1 says, and the file name is in every path.
 - Row 10 — `VerifyDocCodeBlocks` takes a closed list: `json` parses with Gson, `bash` and `sh` pass `bash -n`, and `java`, `text` and `markdown` label blocks that show rather than run.
@@ -63,7 +62,7 @@ What each disposition carries:
 - Row 13 keeps its subject on this build: the command table in `AGENTS.md` and the tasks `build.gradle` registers must name each other.
 - Row 14 splits by what each tool sees: Checkstyle keeps naming, imports and banned APIs, and the Eclipse profile becomes the canonical wrapping under Spotless.
 
-Neither the four PORT rows nor a listed check its gate does not enforce is in place yet; the port is the change that makes the tree match.
+Every row is in place: each named gate is a class in `src/test/java/com/magic/firework/docs`, and each listed check is one that gate enforces. Row 14 is the single exception, and the change that adds Spotless lands it.
 
 This decision covers enforcement and names; which documents arrive from another branch is settled in [surplus documents](2026-12-06-surplus-documents.md).
 

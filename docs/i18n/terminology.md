@@ -40,7 +40,7 @@
 | client side | 客户端侧 | | 客户端、客户机 | |
 | coverage gate | 覆盖率门禁 | | 覆盖率检查 | 指 `jacocoTestCoverageVerification` 与 `verifyCoverageScope` |
 | decision record | 决策记录 | | 决策笔记、ADR | `.agents/notes/` 下的文档 |
-| doc gate | 文档门禁 | 文档门禁（doc gate） | 文档校验 | 本仓库的六项检查 |
+| doc gate | 文档门禁 | 文档门禁（doc gate） | 文档校验 | 本仓库的十项检查 |
 | extension point | 扩展点 | | 扩展接口 | 新增内容时应当修改的位置 |
 | package contract README | 包契约 README | | 包说明文档 | 每个 Java 包目录下的一份 |
 | server side | 服务端侧 | | 服务端、服务器端 | |

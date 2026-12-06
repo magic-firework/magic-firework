@@ -21,9 +21,7 @@ public final class PairScope {
 			if (document.endsWith(".zh.md")) {
 				continue;
 			}
-			if (document.startsWith("docs/")
-					|| document.startsWith(".agents/skills/")
-					|| (document.startsWith(".agents/notes/") && !document.endsWith("/AGENTS.md"))) {
+			if (includes(document)) {
 				documents.add(document);
 			}
 		}
@@ -35,5 +33,18 @@ public final class PairScope {
 		}
 		documents.sort(String::compareTo);
 		return documents;
+	}
+
+	/**
+	 * Whether a path is in pairing scope, so a link into it owes its own locale on each side.
+	 *
+	 * @param repoPath repo-relative path joined with {@code /}, with any {@code .zh.md} end removed
+	 * @return true when the document owes a Chinese counterpart
+	 */
+	public static boolean includes(String repoPath) {
+		return repoPath.startsWith("docs/")
+				|| repoPath.startsWith(".agents/skills/")
+				|| (repoPath.startsWith(".agents/notes/") && !repoPath.endsWith("/AGENTS.md"))
+				|| (repoPath.startsWith("src/") && repoPath.endsWith("/README.md"));
 	}
 }

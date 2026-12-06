@@ -7,7 +7,7 @@ This file decides where a fact lives, what a package README owes its reader, and
 | Tier | Job | Does not belong there |
 | --- | --- | --- |
 | Root `AGENTS.md` | Entry point: the project summary, the build commands, the document map, and the standing orders an agent needs in every session, one to three lines each, linking its home | Stories, worked examples, restatement of a linked home |
-| `docs/` | How-tos and standards: testing, linting, failure handling, these documentation rules, the doc gates, the bilingual contract | Standing orders the root file already carries |
+| `docs/` | How-tos and standards: [testing.md](testing.md), [linting.md](linting.md), [failure-handling.md](failure-handling.md), these documentation rules, [doc-gates.md](doc-gates.md), the [bilingual contract](i18n/README.md) | Standing orders the root file already carries |
 | Package `README.md` | The package's contract: configuration, semantics, limitations, extension points, Model Experience | Comment or JSDoc restatement, generated-catalog restatement, another package's business |
 | `.agents/notes/` | Decision records: the problem, the decision, the alternatives that lost | Migration plans and acceptance checklists once the decision shipped |
 | `.agents/skills/` | Reusable workflows with their templates | Product or runtime contracts, which belong beside the code |
@@ -33,6 +33,7 @@ Three things never appear in a package README: a restatement of the comments or 
 - Document current state. History belongs in commits, decisions records, and the pull request body.
 - One paragraph per physical line; the line-wrap gate enforces it.
 - Link to the owner of a fact instead of restating it.
+- A folder is reached through its map page: `docs/AGENTS.md` indexes `docs/`, and a subfolder carries a `README.md` listing every page it holds.
 - A link's text is prose, not inline code: a file name inside the brackets is written without backticks, so a link never renders in the code color.
 - Never edit `src/main/generated`; change the generator and run `./gradlew runDatagen`.
 - Add a language pair in the same change as the English text; see [i18n/README.md](i18n/README.md).

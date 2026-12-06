@@ -3,20 +3,20 @@
 # After editing either side, keep both sides saying the same thing and paste
 # the canonical record the bilingual gate prints.
 /documentation-gates:
-  en: 3713c2539d5833fa
-  zh: 4883635ee08ff427
+  en: 87e6b878eb052f82
+  zh: 4c36f556097385f1
 /documentation-gates/reading-a-failure:
-  en: 74bad7b45740b905
-  zh: 96a46d225054e1c3
+  en: 41c1c063fd9e04c1
+  zh: d52d593f089203c9
 /documentation-gates/repairing-a-pair:
   en: 5f6fcb250cb384c4
   zh: d8aa9b9296a5a62e
 /documentation-gates/running-one-gate:
   en: 5b7e89cdaab91f37
   zh: add1a848187003e5
-/documentation-gates/the-six-gates:
-  en: e3f7557abefe8233
-  zh: 35706344ce13ed16
+/documentation-gates/the-ten-gates:
+  en: 9d4c6097ada05746
+  zh: 404aabf6b80d4aa1
 /documentation-gates/what-the-gates-cannot-judge:
-  en: 933ec0f59b0a60d4
-  zh: 1a33a40a3e8450d9
+  en: dc9f7fd365563071
+  zh: 59853d909c460eae

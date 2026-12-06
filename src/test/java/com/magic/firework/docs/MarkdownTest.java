@@ -107,4 +107,65 @@ class MarkdownTest {
 		Fixtures.write(root, "docs/a.md", "# T", "", "## Usage", "", "    ls");
 		assertTrue(Markdown.read(root, "docs/a.md").sections().isEmpty());
 	}
+
+	@Test
+	void setextUnderlineMakesABothLineHeading(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "Title", "=====", "", "Section", "---", "", "Body.");
+		Markdown markdown = Markdown.read(root, "docs/a.md");
+		assertEquals(Markdown.LineKind.HEADING, markdown.kindAt(0));
+		assertEquals(Markdown.LineKind.HEADING, markdown.kindAt(1));
+		assertEquals(1, markdown.headings().get(0).depth());
+		assertEquals("Title", markdown.headings().get(0).text());
+		assertEquals(2, markdown.headings().get(1).depth());
+		assertEquals(4, markdown.headings().get(1).line());
+		assertEquals(List.of("/title/section"),
+				markdown.sections().stream().map(Markdown.Section::key).toList());
+	}
+
+	@Test
+	void aRuleLineThatStandsAloneIsStillARule(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "# T", "", "---", "", "Body.");
+		Markdown markdown = Markdown.read(root, "docs/a.md");
+		assertEquals(Markdown.LineKind.RULE, markdown.kindAt(2));
+		assertEquals(1, markdown.headings().size());
+	}
+
+	@Test
+	void htmlBlockRunsToTheNextBlankLine(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "# T", "", "<div>", "  a line inside the block", "</div>", "",
+				"Prose.");
+		Markdown markdown = Markdown.read(root, "docs/a.md");
+		assertEquals(Markdown.LineKind.HTML, markdown.kindAt(2));
+		assertEquals(Markdown.LineKind.HTML, markdown.kindAt(3));
+		assertEquals(Markdown.LineKind.HTML, markdown.kindAt(4));
+		assertEquals(Markdown.LineKind.BLANK, markdown.kindAt(5));
+		assertEquals(Markdown.LineKind.PROSE, markdown.kindAt(6));
+	}
+
+	@Test
+	void autolinksAreLinks(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "# T", "", "See <https://example.invalid/x> or <mailto:a@b.invalid>.");
+		Markdown markdown = Markdown.read(root, "docs/a.md");
+		assertEquals(List.of("https://example.invalid/x", "mailto:a@b.invalid"),
+				markdown.links().stream().map(Markdown.Link::target).toList());
+		assertEquals(3, markdown.links().get(0).line());
+	}
+
+	@Test
+	void aFenceCarriesItsInfoAndBody(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "# T", "", "```sh", "ls -1", "cat a", "```", "", "Prose.");
+		List<Markdown.Fence> fences = Markdown.read(root, "docs/a.md").fences();
+		assertEquals(1, fences.size());
+		assertEquals("sh", fences.get(0).info());
+		assertEquals(3, fences.get(0).openLine());
+		assertEquals(List.of("ls -1", "cat a"), fences.get(0).body());
+	}
+
+	@Test
+	void aLazyQuoteContinuationIsWrapped(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "# T", "", "> a quote", "carried on without the marker");
+		Markdown markdown = Markdown.read(root, "docs/a.md");
+		assertTrue(markdown.wrapContinues(2, 3));
+		assertEquals(4, markdown.lines().size());
+	}
 }

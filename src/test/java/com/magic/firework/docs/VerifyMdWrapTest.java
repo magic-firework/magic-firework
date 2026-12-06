@@ -61,6 +61,25 @@ class VerifyMdWrapTest {
 	}
 
 	@Test
+	void setextHeadingIsNotAParagraph(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "Title", "=====", "", "Prose.");
+		assertClean(VerifyMdWrap.check(root));
+	}
+
+	@Test
+	void twoLineHtmlBlockIsNotAParagraph(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "# Title", "", "<div class=\"note\">",
+				"  a note that occupies two lines", "</div>", "", "Prose.");
+		assertClean(VerifyMdWrap.check(root));
+	}
+
+	@Test
+	void lazyQuoteContinuationFails(@TempDir Path root) {
+		Fixtures.write(root, "docs/a.md", "# Title", "", "> a quoted paragraph", "carried on without the marker");
+		assertViolation(VerifyMdWrap.check(root), "docs/a.md:3  hard-wrapped paragraph continues on line 4");
+	}
+
+	@Test
 	void indentedCodeBlockPasses(@TempDir Path root) {
 		Fixtures.write(root, "docs/a.md", "# Title", "", "Sample:", "", "    first();", "    second();", "", "Done.");
 		assertClean(VerifyMdWrap.check(root));

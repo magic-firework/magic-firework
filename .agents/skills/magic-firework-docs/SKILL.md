@@ -7,7 +7,7 @@ description: Write, revise, translate, or review any document in the Magic Firew
 
 ## Summary
 
-Every document here has one owner, one shape, and a Chinese counterpart, and six gates check the mechanical half of that. Read the owning standard before writing, then follow this workflow: place the fact, write to the template, translate in one pass, paste the record the gate prints, and run the gates.
+Every document here has one owner, one shape, and a Chinese counterpart, and ten gates check the mechanical half of that. Read the owning standard before writing, then follow this workflow: place the fact, write to the template, translate in one pass, paste the record the gate prints, and run the gates.
 
 ## Before writing
 
@@ -42,7 +42,7 @@ Open the template for the document kind before writing; it carries the skeleton 
 Run the gates before claiming a document is done:
 
 ```sh
-./gradlew test --tests "com.magic.firework.docs.*"   # the six documentation gates
+./gradlew test --tests "com.magic.firework.docs.*"   # the ten documentation gates
 ```
 
 A gate failure carries the file, the line, and what to change; [gate failures](references/gate-failures.md) reads each message. A green run means the pair was confirmed consistent at these contents, not that the prose is good — meaning, terminology, and tone stay with review.

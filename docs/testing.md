@@ -11,7 +11,7 @@ English | [中文](testing.zh.md)
 ./gradlew verifyCoverageScope     # only the exclusion-list hygiene check
 ```
 
-Documentation has its own six checks, listed in [doc-gates.md](doc-gates.md); they run inside the same `test` task, so a broken document fails this command too.
+Documentation has its own ten checks, listed in [doc-gates.md](doc-gates.md); they run inside the same `test` task, so a broken document fails this command too.
 
 ## What the gate enforces
 

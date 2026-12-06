@@ -265,6 +265,138 @@ class VerifyTranslationPairingTest {
 		assertViolation(report, "must carry no .zh.md");
 	}
 
+	@Test
+	void theChineseSideMustLinkTheChinesePage(@TempDir Path root) {
+		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)", "",
+				"See [b](b.zh.md)."), List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
+				"\u89c1 [b](b.md)\u3002"));
+		Fixtures.writePair(root, "docs/b.md", List.of("# B", "", "English | [\u4e2d\u6587](b.zh.md)", "", "Body."),
+				List.of("# B", "", "[English](b.md) | \u4e2d\u6587", "", "\u6b63\u6587\u3002"));
+		assertViolation(recordReport(root), "docs/a.zh.md:5  link target \"b.md\" uses the wrong locale; "
+				+ "expected \"b.zh.md\"");
+	}
+
+	@Test
+	void theEnglishSideMustLinkTheEnglishPage(@TempDir Path root) {
+		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)", "",
+				"See [b](b.zh.md)."), List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
+				"\u89c1 [b](b.zh.md)\u3002"));
+		Fixtures.writePair(root, "docs/b.md", List.of("# B", "", "English | [\u4e2d\u6587](b.zh.md)", "", "Body."),
+				List.of("# B", "", "[English](b.md) | \u4e2d\u6587", "", "\u6b63\u6587\u3002"));
+		assertViolation(recordReport(root), "docs/a.md:5  link target \"b.zh.md\" uses the wrong locale; "
+				+ "expected \"b.md\"");
+	}
+
+	@Test
+	void eachSideKeepsItsOwnLocaleLink(@TempDir Path root) {
+		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)", "",
+				"See [b](b.md)."), List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
+				"\u89c1 [b](b.zh.md)\u3002"));
+		Fixtures.writePair(root, "docs/b.md", List.of("# B", "", "English | [\u4e2d\u6587](b.zh.md)", "", "Body."),
+				List.of("# B", "", "[English](b.md) | \u4e2d\u6587", "", "\u6b63\u6587\u3002"));
+		assertClean(recordReport(root));
+	}
+
+	@Test
+	void aDeadTargetIsReportedOnTheSideThatAuthoredIt(@TempDir Path root) {
+		Fixtures.write(root, "docs/b.md", "# B", "", "English | [\u4e2d\u6587](b.zh.md)", "", "Body.");
+		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)", "",
+				"See [b](b.md)."), List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
+				"\u89c1 [b](b.zh.md)\u3002"));
+		assertViolation(recordReport(root), "docs/a.zh.md:5  link target \"b.zh.md\" does not exist; "
+				+ "point it at a file on disk or delete the link");
+	}
+
+	@Test
+	void anExemptTargetCarriesNoLocale(@TempDir Path root) {
+		Fixtures.exemptDocuments(root);
+		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)", "",
+				"See [terms](i18n/terminology.md)."), List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
+				"\u89c1 [\u672f\u8bed](i18n/terminology.md)\u3002"));
+		assertClean(recordReport(root));
+	}
+
+	@Test
+	void generatedRegionsMustMatch(@TempDir Path root) {
+		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)", "",
+				"<!-- BEGIN GENERATED table -->", "| a |", "<!-- END GENERATED table -->"),
+				List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
+						"<!-- BEGIN GENERATED table -->", "| b |", "<!-- END GENERATED table -->"));
+		assertViolation(recordReport(root), "docs/a.md:5  generated region \"table\" differs from "
+				+ "docs/a.zh.md:5; regenerate it on both sides");
+	}
+
+	@Test
+	void identicalGeneratedRegionsPass(@TempDir Path root) {
+		List<String> english = List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)", "",
+				"<!-- BEGIN GENERATED table -->", "| a |", "<!-- END GENERATED table -->");
+		List<String> chinese = List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
+				"<!-- BEGIN GENERATED table -->", "| a |", "<!-- END GENERATED table -->");
+		Fixtures.writePair(root, "docs/a.md", english, chinese);
+		assertClean(recordReport(root));
+	}
+
+	@Test
+	void aRegionMissingOnTheChineseSideFails(@TempDir Path root) {
+		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)", "",
+				"<!-- BEGIN GENERATED table -->", "| a |", "<!-- END GENERATED table -->"),
+				List.of("# A", "", "[English](a.md) | \u4e2d\u6587", ""));
+		assertViolation(recordReport(root), "docs/a.zh.md  generated region \"table\" from docs/a.md is "
+				+ "missing; write the same region on both sides");
+	}
+
+	@Test
+	void aRegionOnlyOnTheChineseSideFails(@TempDir Path root) {
+		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)"),
+				List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
+						"<!-- BEGIN GENERATED table -->", "| b |", "<!-- END GENERATED table -->"));
+		assertViolation(recordReport(root), "docs/a.zh.md:5  generated region \"table\" has no counterpart "
+				+ "in docs/a.md");
+	}
+
+	@Test
+	void aLookalikeMarkerIsMalformed(@TempDir Path root) {
+		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)"),
+				List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "", "<!-- begin generated table -->"));
+		assertViolation(recordReport(root), "docs/a.zh.md:5  malformed generated-region marker; expected "
+				+ "\"<!-- BEGIN GENERATED <slug> -->\" or \"<!-- END GENERATED <slug> -->\"");
+	}
+
+	@Test
+	void aRegionThatEndsWithoutBeginningIsMalformed(@TempDir Path root) {
+		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)"),
+				List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "", "<!-- END GENERATED table -->"));
+		assertViolation(recordReport(root), "docs/a.zh.md:5  generated region \"table\" ends without a "
+				+ "BEGIN marker; add it or delete this line");
+	}
+
+	@Test
+	void aRegionWhoseSlugsDifferIsMalformed(@TempDir Path root) {
+		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)"),
+				List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
+						"<!-- BEGIN GENERATED table -->", "<!-- END GENERATED other -->"));
+		assertViolation(recordReport(root), "docs/a.zh.md:6  generated region ends as \"other\" but began as "
+				+ "\"table\"; make the slugs match");
+	}
+
+	@Test
+	void aRegionWithoutAnEndIsMalformed(@TempDir Path root) {
+		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)"),
+				List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "", "<!-- BEGIN GENERATED table -->"));
+		assertViolation(recordReport(root), "docs/a.zh.md:5  generated region \"table\" has no END marker; "
+				+ "close it or delete the BEGIN marker");
+	}
+
+	@Test
+	void aNestedRegionIsMalformed(@TempDir Path root) {
+		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)"),
+				List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
+						"<!-- BEGIN GENERATED table -->", "<!-- BEGIN GENERATED inner -->",
+						"<!-- END GENERATED inner -->", "<!-- END GENERATED table -->"));
+		assertViolation(recordReport(root), "docs/a.zh.md:6  generated region \"inner\" opens inside \"table\", "
+				+ "opened at line 5; close it first");
+	}
+
 	private static GateReport recordReport(Path root) {
 		GateReport report = new GateReport();
 		VerifyTranslationPairing.checkDocument(root, "docs/a.md", report);

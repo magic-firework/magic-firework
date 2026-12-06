@@ -17,9 +17,9 @@ import java.util.regex.Pattern;
 
 /**
  * Line-oriented Markdown reader for the documentation gates. It understands the subset this
- * repository writes — ATX headings, fenced code, pipe tables, lists, block quotes, HTML lines,
- * reference definitions, inline links and images — and keeps 1-based line numbers so a violation
- * names a place a reader can open.
+ * repository writes — ATX and setext headings, fenced code, pipe tables, lists, block quotes, HTML
+ * blocks, reference definitions, inline links, images and autolinks — and keeps 1-based line numbers
+ * so a violation names a place a reader can open.
  */
 public final class Markdown {
 
@@ -41,6 +41,13 @@ public final class Markdown {
 	}
 
 	/**
+	 * One fenced block: the info string as written, the 1-based line of the opening fence, and the
+	 * body lines it holds.
+	 */
+	public record Fence(String info, int openLine, List<String> body) {
+	}
+
+	/**
 	 * One heading section: its slug path ({@code /} for text before the first heading), the hash of
 	 * its non-code blocks, and whether it carries any prose at all.
 	 */
@@ -49,6 +56,8 @@ public final class Markdown {
 
 	private static final Pattern FENCE_OPEN = Pattern.compile("^ {0,3}(`{3,}|~{3,})(.*)$");
 	private static final Pattern HEADING = Pattern.compile("^ {0,3}(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*$");
+	private static final Pattern SETEXT = Pattern.compile("^ {0,3}(=+|-+)[ \t]*$");
+	private static final Pattern AUTOLINK = Pattern.compile("<(https?://[^<>\\s]+|mailto:[^<>\\s]+)>");
 	private static final Pattern LIST_ITEM = Pattern.compile("^(\\s*)([-*+]|(\\d+)[.)])\\s+.*$");
 	private static final Pattern TABLE_ROW = Pattern.compile("^ {0,3}\\|.*$");
 	private static final Pattern RULE = Pattern.compile("^ {0,3}([-*_])(\\s*\\1){2,}[ \t]*$");
@@ -67,6 +76,7 @@ public final class Markdown {
 	private final List<Link> links = new ArrayList<>();
 	private final List<Link> spacedLinks = new ArrayList<>();
 	private final List<Token> signature = new ArrayList<>();
+	private final List<Fence> fences = new ArrayList<>();
 	private List<Section> sections = List.of();
 	private Map<String, Integer> anchors = Map.of();
 
@@ -132,6 +142,10 @@ public final class Markdown {
 		return List.copyOf(links);
 	}
 
+	public List<Fence> fences() {
+		return List.copyOf(fences);
+	}
+
 	/** Link targets that carry a raw space, which no Markdown reader treats as a link. */
 	public List<Link> spacedLinks() {
 		return List.copyOf(spacedLinks);
@@ -193,7 +207,10 @@ public final class Markdown {
 			LineKind kind = kinds.get(index);
 			if (kind == LineKind.HEADING) {
 				Heading next = headingAtLine(index + 1);
-				if (next != null && next.depth() <= heading.depth()) {
+				if (next == null) {
+					continue;
+				}
+				if (next.depth() <= heading.depth()) {
 					break;
 				}
 				body.add(lines.get(index));
@@ -268,9 +285,7 @@ public final class Markdown {
 				continue;
 			}
 			if (trimmed.startsWith("<")) {
-				readFlowLine(index);
-				kinds.add(LineKind.HTML);
-				index++;
+				index = readHtml(index);
 				continue;
 			}
 			Matcher reference = REFERENCE.matcher(raw);
@@ -283,6 +298,10 @@ public final class Markdown {
 			if (RULE.matcher(raw).matches()) {
 				kinds.add(LineKind.RULE);
 				index++;
+				continue;
+			}
+			if (startsSetext(index)) {
+				index = readSetext(index);
 				continue;
 			}
 			readFlowLine(index);
@@ -334,7 +353,41 @@ public final class Markdown {
 			body.add(lines.get(index - 1));
 		}
 		signature.add(new Token("fence " + info + " " + hash(String.join("\n", body)), start + 1));
+		fences.add(new Fence(info, start + 1, List.copyOf(body)));
 		return index;
+	}
+
+	/**
+	 * One HTML block: the line that opens it and every line up to the next blank line. CommonMark
+	 * gives the whole block raw treatment, so no line inside is read as prose.
+	 */
+	private int readHtml(int start) {
+		int index = start;
+		while (index < lines.size() && !lines.get(index).strip().isEmpty()) {
+			readFlowLine(index);
+			kinds.add(LineKind.HTML);
+			index++;
+		}
+		return index;
+	}
+
+	/** Whether a prose line at {@code index} is underlined by a setext heading marker. */
+	private boolean startsSetext(int index) {
+		return index + 1 < lines.size() && SETEXT.matcher(lines.get(index + 1)).matches();
+	}
+
+	/**
+	 * A setext heading: the prose line plus its {@code ===} or {@code ---} underline, which is a
+	 * level-one or level-two heading. Both physical lines belong to the heading, so neither is prose.
+	 */
+	private int readSetext(int index) {
+		String text = renderInline(lines.get(index).strip());
+		int depth = lines.get(index + 1).strip().startsWith("=") ? 1 : 2;
+		headings.add(new Heading(depth, text, index + 1, GithubSlug.of(text)));
+		signature.add(new Token("h" + depth, index + 1));
+		kinds.add(LineKind.HEADING);
+		kinds.add(LineKind.HEADING);
+		return index + 2;
 	}
 
 	private int readHeading(int index, Matcher heading) {
@@ -421,6 +474,10 @@ public final class Markdown {
 				spacedLinks.add(new Link(spaced.group(1).strip(), index + 1));
 			}
 		}
+		Matcher autolink = AUTOLINK.matcher(withoutCode);
+		while (autolink.find()) {
+			links.add(new Link(autolink.group(1), index + 1));
+		}
 	}
 
 	private static boolean inside(List<int[]> ranges, int position) {
@@ -490,8 +547,12 @@ public final class Markdown {
 		for (int index = 0; index < lines.size(); index++) {
 			LineKind kind = kinds.get(index);
 			if (kind == LineKind.HEADING) {
-				closeSection(sections, key, blocks, flow, line);
 				Heading heading = headingByLine.get(index + 1);
+				if (heading == null) {
+					// the underline of a setext heading; its text line already opened the section
+					continue;
+				}
+				closeSection(sections, key, blocks, flow, line);
 				while (!depths.isEmpty() && depths.get(depths.size() - 1) >= heading.depth()) {
 					depths.remove(depths.size() - 1);
 					slugs.remove(slugs.size() - 1);
@@ -560,6 +621,33 @@ public final class Markdown {
 		int first = cells.length > 0 && cells[0].isBlank() ? 1 : 0;
 		int last = cells.length > first && cells[cells.length - 1].isBlank() ? cells.length - 1 : cells.length;
 		return Math.max(0, last - first);
+	}
+
+	/**
+	 * Whether the line at {@code current} continues the paragraph that the line at {@code previous}
+	 * opens: prose after prose, a quote after a quote, prose directly after a quote line (a lazy
+	 * blockquote continuation), or a list continuation that is neither a new item nor a nested block.
+	 */
+	public boolean wrapContinues(int previous, int current) {
+		LineKind left = kindAt(previous);
+		LineKind right = kindAt(current);
+		if (left == LineKind.QUOTE && right == LineKind.PROSE) {
+			return true;
+		}
+		if (left != right) {
+			return false;
+		}
+		if (left == LineKind.PROSE || left == LineKind.QUOTE) {
+			return true;
+		}
+		if (left != LineKind.LIST) {
+			return false;
+		}
+		String line = lines.get(current);
+		if (startsListItem(line)) {
+			return false;
+		}
+		return leadingSpaces(line) - leadingSpaces(lines.get(previous)) < 4;
 	}
 
 	/** Whether a line begins a list item, for the wrap gate's nested-item check. */

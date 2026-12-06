@@ -75,3 +75,48 @@ docs/x.zh.md:41  the file must end with exactly one newline
 ```
 
 The column and the quoted text are the exact character, which is what makes a violation findable in a paragraph that occupies one long line. Inline code spans, link targets, and HTML tags are exempt, so a command or a path never trips this gate, and so is an indented code block. The rules behind each message are the typography section of [translation-rules.md](../../../../docs/i18n/translation-rules.md).
+
+## G7 page coverage
+
+```text
+CHANGELOG.md  no documentation gate reads this page; move it under a gate root, or record it in DocCoverage with the reason it stays unjudged
+CHANGELOG.md  the DocCoverage entry has no reason; a page stays unjudged only with the reason it does
+CHANGELOG.md  DocCoverage records a page no walk finds; delete the entry, or restore the page it describes
+docs/x.md  DocBudgets records a ceiling for a page no gate reads; judge the page, or record the exclusion
+CHANGELOG.md  excluded from pairing and read by no other gate; judge it, or record the reason in DocCoverage
+```
+
+Every page the one walk finds needs an owner: a gate root in `DocCoverage` (`AGENTS.md`, `.agents/`, `docs/`, the two production source sets) or an exclusion there with a reason. The gate decides membership only, so a recorded reason is a claim review reads, not a fact the gate checks. A ceiling or a pairing exemption may only name a page a gate reads, which is what keeps `DocBudgets` and `PairManifest` from outliving the pages they name.
+
+## G8 folder index
+
+```text
+docs/AGENTS.md  no map page: every folder holding documents has one, docs/AGENTS.md for docs/ and README.md below it
+docs/i18n/README.md  no map page: every folder holding documents has one, docs/AGENTS.md for docs/ and README.md below it
+docs/AGENTS.md  docs/testing.md is not listed in this index; add a row, or move the page out of the folder
+docs/i18n/README.zh.md  docs/i18n/terminology.zh.md is not listed in this index; add a row, or move the page out of the folder
+```
+
+A folder is reachable only through its map page, and the index has to name every page the folder holds. Each locale side has its own index: the Chinese index links the Chinese page where one exists and the English page where it does not. `.agents/` is exempt because a skill folder is entered through its `SKILL.md`, and a page that is the index never has to list itself.
+
+## G9 code blocks
+
+```text
+docs/x.md:12  fenced block has no language; allowed: json, bash, sh, java, text, markdown
+docs/x.md:12  fenced block language "yaml" is not verifiable; allowed: json, bash, sh, java, text, markdown
+docs/x.md:12  json does not parse: <the parser's first line>
+docs/x.md:12  bash -n rejected the block: <the shell's first line>
+docs/x.md:12  bash -n could not run: <the environment's message>
+```
+
+The language list is closed. `json` is parsed and `bash` and `sh` are checked with `bash -n`, which reads the block and runs none of it; `java`, `text`, and `markdown` say the block only shows something. An environment that cannot start the shell is a violation, not a skip, because a gate that silently stops checking is worse than one that fails.
+
+## G10 command names
+
+```text
+AGENTS.md  the ## Commands section is missing; the command table is where every documented command lives
+docs/x.md:12  ./gradlew <task> names no task; build.gradle declares [...] and the build provides [...]
+build.gradle  task "verifyCoverageScope" is declared but no document names it; document it, or delete the task
+```
+
+The `## Commands` section of `AGENTS.md` is the command table. A `./gradlew <task>` anywhere in the corpus must name a task `build.gradle` declares with `tasks.register` or `tasks.named`, or one Gradle, a plugin, or Loom provides and `ScriptTasks` records with its reason. A flag such as `--stop` is not a task. The reverse direction is checked too: a declared task nobody documents is dead weight or a missing instruction.

@@ -11,7 +11,7 @@
 ./gradlew verifyCoverageScope     # only the exclusion-list hygiene check
 ```
 
-文档也有自己的六项检查，列在 [doc-gates.md](doc-gates.zh.md) 里；它们在同一条 `test` 任务中运行，所以文档坏掉同样会让这条命令失败。
+文档也有自己的十项检查，列在 [doc-gates.md](doc-gates.zh.md) 里；它们在同一条 `test` 任务中运行，所以文档坏掉同样会让这条命令失败。
 
 ## 门禁强制什么
 

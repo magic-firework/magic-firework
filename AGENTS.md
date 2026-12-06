@@ -11,7 +11,7 @@ Every rule here is short on purpose. The reasoning lives in the rule's last sent
 ## Where to read next
 
 - [docs/AGENTS.md](docs/AGENTS.md) — where each kind of fact lives, and what a package README owes its reader.
-- [docs/doc-gates.md](docs/doc-gates.md) — the six documentation checks that run inside `./gradlew test`.
+- [docs/doc-gates.md](docs/doc-gates.md) — the ten documentation checks that run inside `./gradlew test`.
 - [docs/testing.md](docs/testing.md), [docs/linting.md](docs/linting.md), [docs/failure-handling.md](docs/failure-handling.md) — the coverage gate, the Checkstyle rules, and how a failure is reported.
 - [docs/i18n/README.md](docs/i18n/README.md) — the bilingual pair, its consistency record, and how to repair one.
 
@@ -130,7 +130,7 @@ The four packages and their contracts:
 
 ## Documentation gates
 
-`./gradlew build` runs six documentation gates inside `test`: links and anchors, package contracts, bilingual pairs with their consistency records, word budgets, one paragraph per physical line, and Chinese typography. A green build is not a green review — meaning, terminology, and tone are the reviewer's half. [docs/doc-gates.md](docs/doc-gates.md) lists each gate and how to read its failure, and [docs/i18n/README.md](docs/i18n/README.md) states the bilingual contract.
+`./gradlew build` runs ten documentation gates inside `test`: links and anchors, package contracts, bilingual pairs with their consistency records, word budgets, one paragraph per physical line, Chinese typography, page coverage against the gate roots, folder index pages, verifiable code blocks, and command names that match the build. A green build is not a green review — meaning, terminology, and tone are the reviewer's half. [docs/doc-gates.md](docs/doc-gates.md) lists each gate and how to read its failure, and [docs/i18n/README.md](docs/i18n/README.md) states the bilingual contract.
 
 ## Testing and evidence
 
