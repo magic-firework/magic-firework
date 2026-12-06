@@ -2,6 +2,7 @@ plugins {
 	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 	id 'maven-publish'
 	id 'checkstyle'
+	id 'com.diffplug.spotless' version "${spotless_version}"
 	id 'jacoco'
 }
 
@@ -248,6 +249,17 @@ publishing {
 		// Notice: This block does NOT have the same function as the block in the top level.
 		// The repositories here will be used for publishing your artifact, not for
 		// retrieving dependencies.
+	}
+}
+
+spotless {
+	// Wrapping and indentation are a formatter's job, and the Eclipse profile is the form the
+	// tree already follows. No ratchet: the tree is small, so it is normalized once and stays so.
+	java {
+		target 'src/**/*.java'
+		eclipse().configFile('config/eclipse-formatter.xml')
+		trimTrailingWhitespace()
+		endWithNewline()
 	}
 }
 

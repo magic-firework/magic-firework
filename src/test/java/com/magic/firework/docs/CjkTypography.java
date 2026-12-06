@@ -54,7 +54,7 @@ public final class CjkTypography {
 
 	private static void checkLine(String line, String path, int number, GateReport report) {
 		int column = 1;
-		for (int index = 0; index < line.length(); ) {
+		for (int index = 0; index < line.length();) {
 			int codePoint = line.codePointAt(index);
 			int nextIndex = index + Character.charCount(codePoint);
 			int next = nextIndex < line.length() ? line.codePointAt(nextIndex) : -1;

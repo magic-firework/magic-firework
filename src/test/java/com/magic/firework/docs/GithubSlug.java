@@ -21,7 +21,7 @@ public final class GithubSlug {
 	 */
 	public static String of(String headingText) {
 		StringBuilder builder = new StringBuilder();
-		for (int index = 0; index < headingText.length(); ) {
+		for (int index = 0; index < headingText.length();) {
 			int codePoint = headingText.codePointAt(index);
 			index += Character.charCount(codePoint);
 			if (codePoint == ' ') {

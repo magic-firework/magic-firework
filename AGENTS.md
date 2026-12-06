@@ -35,6 +35,7 @@ src/client/java/com/magic/firework/     Client-only code; must not leak into mai
   client/mixin/                         Client mixins (see the client mixin config)
 src/client/resources/                   Client mixin config
 config/checkstyle/                      Checkstyle rules; see docs/linting.md
+config/eclipse-formatter.xml            Canonical Java wrapping and indentation, applied by Spotless
 docs/                                   Contributor-facing how-tos
 run/                                    Dev world and logs; never committed
 ```
@@ -63,7 +64,7 @@ If `./gradlew` fails because the sandbox blocks network access, the Gradle daemo
 
 ### Run relevant checks locally
 
-- Before pushing: `./gradlew build`. It runs Checkstyle, `verifyProject`, the tests and the coverage gate; a violation fails the build rather than waiting for review. See [docs/linting.md](docs/linting.md) and [docs/testing.md](docs/testing.md).
+- Before pushing: `./gradlew build`. It runs Checkstyle, Spotless, `verifyProject`, the tests and the coverage gate; a violation fails the build rather than waiting for review. A formatting failure is fixed with `./gradlew spotlessApply`. See [docs/linting.md](docs/linting.md) and [docs/testing.md](docs/testing.md).
 - Anything touching rendering, particles, HUD, keys, or tooltips: also `./gradlew runClient` and look at it. A compiling client is not a working client.
 - Anything touching registration or common code: also `./gradlew runServer` once. Client-only leakage shows up as a crash on world load, not at build time.
 - Anything touching datagen: run `./gradlew runDatagen` and review the diff. Generated files are part of the change.

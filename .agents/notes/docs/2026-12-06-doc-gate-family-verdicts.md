@@ -2,7 +2,7 @@
 
 English | [中文](2026-12-06-doc-gate-family-verdicts.zh.md)
 
-This record settles how documentation rules are enforced here: one host, one language, one naming scheme. It belongs to the documentation and toolchain area, is written 2026-12-06, and judges enforcement only; the change that lands a gate is the change that makes the tree match this table.
+This record settles how documentation rules are enforced here: one host, one language, one naming scheme. It belongs to the documentation and toolchain area, is written 2026-12-06, and judges enforcement only; every gate it names is in place, and each change that landed one made the tree match its row.
 
 ## Problem
 
@@ -60,9 +60,9 @@ What each disposition carries:
 - Row 11 — not taken: `docs/content-format.md` is not this branch's, and the page and its gate arrive with the content system.
 - `VerifyEmptyCatch` carries the empty-catch rule, stated in `docs/linting.md`: an empty catch names the parameter `ignored` and says why nothing is required.
 - Row 13 keeps its subject on this build: the command table in `AGENTS.md` and the tasks `build.gradle` registers must name each other.
-- Row 14 splits by what each tool sees: Checkstyle keeps naming, imports and banned APIs, and the Eclipse profile becomes the canonical wrapping under Spotless.
+- Row 14 splits by what each tool sees, and both tools are in the build: Checkstyle keeps naming, imports, banned APIs, and the `Throwable` rule, while `config/eclipse-formatter.xml` is the canonical wrapping and `spotlessCheck` inside `check` enforces it, so `LineLength` and `Indentation` left the Checkstyle file.
 
-Every row is in place: each named gate is a class in `src/test/java/com/magic/firework/docs`, and each listed check is one that gate enforces. Row 14 is the single exception, and the change that adds Spotless lands it.
+Every row is in place: each named gate is a class in `src/test/java/com/magic/firework/docs`, and each listed check is one that gate enforces. The tree matches the table, so a row changes only with the gate or the tool it names.
 
 This decision covers enforcement and names; which documents arrive from another branch is settled in [surplus documents](2026-12-06-surplus-documents.md).
 

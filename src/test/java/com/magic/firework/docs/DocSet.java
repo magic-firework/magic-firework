@@ -34,8 +34,8 @@ public final class DocSet {
 		List<String> documents = new ArrayList<>();
 		try (Stream<Path> files = Files.walk(root)) {
 			files.filter(Files::isRegularFile)
-				.filter(file -> file.getFileName().toString().endsWith(".md"))
-				.filter(file -> !isSkipped(root.relativize(file)))
+					.filter(file -> file.getFileName().toString().endsWith(".md"))
+					.filter(file -> !isSkipped(root.relativize(file)))
 					.forEach(file -> documents.add(toRepoPath(root.relativize(file))));
 		} catch (IOException exception) {
 			throw new UncheckedIOException("cannot list Markdown under " + root, exception);

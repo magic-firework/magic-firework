@@ -466,7 +466,7 @@ public final class Markdown {
 			String target = link.group(1) != null ? link.group(1) : link.group(2);
 			links.add(new Link(target, index + 1));
 			signature.add(new Token("link " + PairSignature.normalizeTarget(target), index + 1));
-			ranges.add(new int[] {link.start(), link.end()});
+			ranges.add(new int[]{link.start(), link.end()});
 		}
 		Matcher spaced = SPACED_LINK.matcher(withoutCode);
 		while (spaced.find()) {

@@ -26,8 +26,8 @@ public final class VerifyTranslationPairing {
 	private static final Pattern SCHEME = Pattern.compile("^[a-zA-Z][a-zA-Z0-9+.-]*:");
 	private static final Pattern BEGIN_REGION = Pattern.compile("^<!-- BEGIN GENERATED ([A-Za-z0-9._-]+) -->$");
 	private static final Pattern END_REGION = Pattern.compile("^<!-- END GENERATED ([A-Za-z0-9._-]+) -->$");
-	private static final Pattern REGION_LOOKALIKE =
-			Pattern.compile("^<!--\\s*(?:begin|end)\\s+generated\\b", Pattern.CASE_INSENSITIVE);
+	private static final Pattern REGION_LOOKALIKE = Pattern.compile("^<!--\\s*(?:begin|end)\\s+generated\\b",
+			Pattern.CASE_INSENSITIVE);
 
 	/** One generated region: its slug, the line of its BEGIN marker, and the lines between the markers. */
 	private record Region(String slug, int beginLine, List<String> body) {
@@ -161,7 +161,8 @@ public final class VerifyTranslationPairing {
 	private static String changedSide(PairRecord.Entry recorded, PairRecord.Entry expected) {
 		boolean englishChanged = !recorded.english().equals(expected.english());
 		boolean chineseChanged = !recorded.chinese().equals(expected.chinese());
-		return englishChanged && chineseChanged ? "both sides changed"
+		return englishChanged && chineseChanged
+				? "both sides changed"
 				: englishChanged ? "the English side changed" : "the Chinese side changed";
 	}
 

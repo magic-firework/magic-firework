@@ -268,8 +268,9 @@ class VerifyTranslationPairingTest {
 	@Test
 	void theChineseSideMustLinkTheChinesePage(@TempDir Path root) {
 		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)", "",
-				"See [b](b.zh.md)."), List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
-				"\u89c1 [b](b.md)\u3002"));
+				"See [b](b.zh.md)."),
+				List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
+						"\u89c1 [b](b.md)\u3002"));
 		Fixtures.writePair(root, "docs/b.md", List.of("# B", "", "English | [\u4e2d\u6587](b.zh.md)", "", "Body."),
 				List.of("# B", "", "[English](b.md) | \u4e2d\u6587", "", "\u6b63\u6587\u3002"));
 		assertViolation(recordReport(root), "docs/a.zh.md:5  link target \"b.md\" uses the wrong locale; "
@@ -279,8 +280,9 @@ class VerifyTranslationPairingTest {
 	@Test
 	void theEnglishSideMustLinkTheEnglishPage(@TempDir Path root) {
 		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)", "",
-				"See [b](b.zh.md)."), List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
-				"\u89c1 [b](b.zh.md)\u3002"));
+				"See [b](b.zh.md)."),
+				List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
+						"\u89c1 [b](b.zh.md)\u3002"));
 		Fixtures.writePair(root, "docs/b.md", List.of("# B", "", "English | [\u4e2d\u6587](b.zh.md)", "", "Body."),
 				List.of("# B", "", "[English](b.md) | \u4e2d\u6587", "", "\u6b63\u6587\u3002"));
 		assertViolation(recordReport(root), "docs/a.md:5  link target \"b.zh.md\" uses the wrong locale; "
@@ -290,8 +292,9 @@ class VerifyTranslationPairingTest {
 	@Test
 	void eachSideKeepsItsOwnLocaleLink(@TempDir Path root) {
 		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)", "",
-				"See [b](b.md)."), List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
-				"\u89c1 [b](b.zh.md)\u3002"));
+				"See [b](b.md)."),
+				List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
+						"\u89c1 [b](b.zh.md)\u3002"));
 		Fixtures.writePair(root, "docs/b.md", List.of("# B", "", "English | [\u4e2d\u6587](b.zh.md)", "", "Body."),
 				List.of("# B", "", "[English](b.md) | \u4e2d\u6587", "", "\u6b63\u6587\u3002"));
 		assertClean(recordReport(root));
@@ -301,8 +304,9 @@ class VerifyTranslationPairingTest {
 	void aDeadTargetIsReportedOnTheSideThatAuthoredIt(@TempDir Path root) {
 		Fixtures.write(root, "docs/b.md", "# B", "", "English | [\u4e2d\u6587](b.zh.md)", "", "Body.");
 		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)", "",
-				"See [b](b.md)."), List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
-				"\u89c1 [b](b.zh.md)\u3002"));
+				"See [b](b.md)."),
+				List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
+						"\u89c1 [b](b.zh.md)\u3002"));
 		assertViolation(recordReport(root), "docs/a.zh.md:5  link target \"b.zh.md\" does not exist; "
 				+ "point it at a file on disk or delete the link");
 	}
@@ -311,8 +315,9 @@ class VerifyTranslationPairingTest {
 	void anExemptTargetCarriesNoLocale(@TempDir Path root) {
 		Fixtures.exemptDocuments(root);
 		Fixtures.writePair(root, "docs/a.md", List.of("# A", "", "English | [\u4e2d\u6587](a.zh.md)", "",
-				"See [terms](i18n/terminology.md)."), List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
-				"\u89c1 [\u672f\u8bed](i18n/terminology.md)\u3002"));
+				"See [terms](i18n/terminology.md)."),
+				List.of("# A", "", "[English](a.md) | \u4e2d\u6587", "",
+						"\u89c1 [\u672f\u8bed](i18n/terminology.md)\u3002"));
 		assertClean(recordReport(root));
 	}
 

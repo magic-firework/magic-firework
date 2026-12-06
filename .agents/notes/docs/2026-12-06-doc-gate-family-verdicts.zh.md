@@ -2,7 +2,7 @@
 
 [English](2026-12-06-doc-gate-family-verdicts.md) | 中文
 
-本记录定下文档规则在这里如何执行：一个宿主、一种语言、一套命名。它属于文档与工具链领域，写于 2026-12-06，只判定执行方式；让某道门禁落地的那次变更，就是让工作树与这张表一致的变更。
+本记录定下文档规则在这里如何执行：一个宿主、一种语言、一套命名。它属于文档与工具链领域，写于 2026-12-06，只判定执行方式；它点名的每一道门禁都已落地，每一次让门禁落地的变更，都让工作树与它那一行一致。
 
 ## 问题
 
@@ -60,9 +60,9 @@
 - 第 11 行：不收。`docs/content-format.md` 不是本分支的，页面与它的门禁随内容系统一起到来。
 - `VerifyEmptyCatch` 承载空 catch 规则，规则文本写在 `docs/linting.md`：空 catch 必须把参数命名为 `ignored` 并说明为什么不需要处理。
 - 第 13 行在本构建里保留自己的对象：`AGENTS.md` 里的命令表与 `build.gradle` 注册的任务必须互相点名。
-- 第 14 行按各自看得见的东西分工：Checkstyle 保留命名、import 与禁用 API，Eclipse 配置成为 Spotless 下的规范换行形式。
+- 第 14 行按各自看得见的东西分工，两件工具都在构建里：Checkstyle 保留命名、import、禁用 API 与 `Throwable` 规则，`config/eclipse-formatter.xml` 是规范的换行形式，由 `check` 里的 `spotlessCheck` 执行，因此 `LineLength` 与 `Indentation` 离开了 Checkstyle 配置文件。
 
-每一行都已落地：表里点名的门禁都是 `src/test/java/com/magic/firework/docs` 下的一个类，列出的每条检查都是该门禁正在实施的。唯一的例外是第 14 行，加上 Spotless 的那次变更让它落地。
+每一行都已落地：表里点名的门禁都是 `src/test/java/com/magic/firework/docs` 下的一个类，列出的每条检查都是该门禁正在实施的。工作树与这张表一致，因此某一行的改动只随它点名的门禁或工具一起发生。
 
 本决策只管执行与命名；另一条分支的哪些文档会到来，定在 [多出来的文档](2026-12-06-surplus-documents.zh.md)。
 

@@ -7,6 +7,10 @@
 Rules for this repository. Every rule traces back to AGENTS.md; docs/linting.md says
 how to read a violation and how to exempt one.
 
+Wrapping and indentation are not here: config/eclipse-formatter.xml is the canonical
+form and Spotless rewrites both, so this file keeps naming, imports, braces, the banned
+APIs, and the end-of-file rules.
+
 The modules whose id starts with "mainOnly-" bind src/main only: build.gradle hands
 src/main the real patterns and the client source set patterns that cannot match.
 -->
@@ -20,12 +24,6 @@ src/main the real patterns and the client source set patterns that cannot match.
 		<property name="onCommentFormat" value="CHECKSTYLE:ON"/>
 	</module>
 
-	<module name="LineLength">
-		<property name="max" value="120"/>
-		<property name="tabWidth" value="4"/>
-		<property name="ignorePattern" value="^(package|import) .*"/>
-	</module>
-
 	<module name="NewlineAtEndOfFile"/>
 
 	<module name="RegexpMultiline">
@@ -35,22 +33,6 @@ src/main the real patterns and the client source set patterns that cannot match.
 	</module>
 
 	<module name="TreeWalker">
-		<module name="RegexpSinglelineJava">
-			<property name="id" value="tabsForIndentation"/>
-			<property name="format" value="^ +(?!\*)"/>
-			<property name="message" value="Indent with tabs; a line may not begin with spaces."/>
-		</module>
-
-		<module name="Indentation">
-			<property name="tabWidth" value="4"/>
-			<property name="basicOffset" value="4"/>
-			<property name="lineWrappingIndentation" value="8"/>
-			<property name="caseIndent" value="4"/>
-			<property name="throwsIndent" value="4"/>
-			<property name="arrayInitIndent" value="4"/>
-			<property name="forceStrictCondition" value="false"/>
-		</module>
-
 		<module name="AvoidStarImport"/>
 		<module name="UnusedImports">
 			<property name="processJavadoc" value="true"/>

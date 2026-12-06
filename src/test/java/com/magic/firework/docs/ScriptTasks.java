@@ -22,6 +22,9 @@ public final class ScriptTasks {
 		PROVIDED.put("runClient", "Loom's dev client, the only proof a client-only path works.");
 		PROVIDED.put("runServer", "Loom's dedicated server, the only proof common code is side-clean.");
 		PROVIDED.put("runDatagen", "Loom's datagen run, configured by fabricApi and proven by its diff.");
+		PROVIDED.put("spotlessApply", "The Spotless plugin's format task; it rewrites the tree, so it is never "
+				+ "part of a check.");
+		PROVIDED.put("spotlessCheck", "The Spotless plugin's check task, which `check` depends on.");
 	}
 
 	private ScriptTasks() {
