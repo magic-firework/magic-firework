@@ -26,12 +26,15 @@ public final class DocBudgets {
 		CEILINGS.put("docs/failure-handling.md", 400);
 		CEILINGS.put("docs/linting.md", 900);
 		CEILINGS.put("docs/testing.md", 1000);
+		CEILINGS.put("docs/architecture.md", 700);
+		CEILINGS.put("docs/content-format.md", 700);
 		CEILINGS.put("docs/i18n/README.md", 900);
 		CEILINGS.put("docs/i18n/translation-rules.md", 1200);
 		CEILINGS.put("docs/i18n/terminology.md", 1500);
 		CEILINGS.put("docs/i18n/style-samples.md", 900);
 		CEILINGS.put(".agents/notes/docs/2026-12-06-doc-gate-family-verdicts.md", 1600);
 		CEILINGS.put(".agents/notes/docs/2026-12-06-surplus-documents.md", 1200);
+		CEILINGS.put(".agents/notes/2026-12-06-merge-the-pr-branch.md", 1200);
 		CEILINGS.put(".agents/skills/magic-firework-docs/references/gate-failures.md", 1400);
 	}
 

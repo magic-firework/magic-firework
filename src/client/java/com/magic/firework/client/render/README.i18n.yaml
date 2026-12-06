@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record.
+# Source: src/client/java/com/magic/firework/client/render/README.md
+# After editing either side, keep both sides saying the same thing and paste
+# the canonical record the bilingual gate prints.
+/commagicfireworkclientrender:
+  en: 035b8c7417bfa2ee
+  zh: 02defbf8367590e7
+/commagicfireworkclientrender/configuration:
+  en: 058e680f70c382f6
+  zh: f3e3e27a9ef81c4f
+/commagicfireworkclientrender/extension-points:
+  en: a75722cc2143395c
+  zh: aec6de5664fa9f56
+/commagicfireworkclientrender/limitations:
+  en: 000dd731b4d60581
+  zh: 42472a48c1e14957
+/commagicfireworkclientrender/model-experience:
+  en: eae0afbd09b648b7
+  zh: 86b933b59e2339e6
+/commagicfireworkclientrender/semantics:
+  en: 17eb2e4dedc4e99c
+  zh: 0c5e0ad10ece1608
+/commagicfireworkclientrender/summary:
+  en: aec49ed4498a2bd6
+  zh: 1c9dacb110480901

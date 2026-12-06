@@ -47,7 +47,7 @@ class VerifyScriptNamesTest {
 				"```");
 		assertViolation(VerifyScriptNames.check(root), "AGENTS.md:7  ./gradlew foo names no task; "
 				+ "build.gradle declares [verifyThings] and the build provides [build, check, test, runClient, "
-				+ "runServer, runDatagen, spotlessApply, spotlessCheck]");
+				+ "runServer, runDatagen, runGameTest, spotlessApply, spotlessCheck]");
 	}
 
 	@Test

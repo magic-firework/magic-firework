@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record.
+# Source: src/main/java/com/magic/firework/physics/README.md
+# After editing either side, keep both sides saying the same thing and paste
+# the canonical record the bilingual gate prints.
+/commagicfireworkphysics:
+  en: 035b8c7417bfa2ee
+  zh: 02defbf8367590e7
+/commagicfireworkphysics/configuration:
+  en: ac68d34cd1a26aeb
+  zh: 54d46038128c3a79
+/commagicfireworkphysics/extension-points:
+  en: a045c7d7ae7ddb26
+  zh: bb6ad5aacf809ec6
+/commagicfireworkphysics/limitations:
+  en: 58bb9b3104526747
+  zh: 77ba5fa21c3317cc
+/commagicfireworkphysics/model-experience/what-an-agent-must-be-told:
+  en: 4ed32f7d2a4224e0
+  zh: 85a2f5f284d86af5
+/commagicfireworkphysics/model-experience/what-an-agent-reads:
+  en: 6f2091060edc12e1
+  zh: 78e0d8021618e385
+/commagicfireworkphysics/model-experience/what-the-code-already-states:
+  en: 57da1a71529611be
+  zh: c9d703b8908d2d61
+/commagicfireworkphysics/semantics:
+  en: 038028c0f40efb4f
+  zh: e43cfd42d72303a2
+/commagicfireworkphysics/summary:
+  en: 38feab5168f162d0
+  zh: ae8a584cd1937381

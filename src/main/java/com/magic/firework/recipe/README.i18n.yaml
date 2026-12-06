@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record.
+# Source: src/main/java/com/magic/firework/recipe/README.md
+# After editing either side, keep both sides saying the same thing and paste
+# the canonical record the bilingual gate prints.
+/commagicfireworkrecipe:
+  en: 035b8c7417bfa2ee
+  zh: 02defbf8367590e7
+/commagicfireworkrecipe/configuration:
+  en: 5d915815aa0170d8
+  zh: 5bdb4e8605cdc41d
+/commagicfireworkrecipe/extension-points:
+  en: b64fb5d32811438b
+  zh: c63856d9f888dd27
+/commagicfireworkrecipe/limitations:
+  en: 0a0b8346a985d0d3
+  zh: 0d3672b82a055d0d
+/commagicfireworkrecipe/model-experience:
+  en: a1ecc3c77cb3c8dc
+  zh: 3c0a93bc7f713dec
+/commagicfireworkrecipe/semantics:
+  en: 051378fd7730ef88
+  zh: e4e4a26194838345
+/commagicfireworkrecipe/summary:
+  en: e1e84a0effa5a897
+  zh: 95e7572f88c63bef

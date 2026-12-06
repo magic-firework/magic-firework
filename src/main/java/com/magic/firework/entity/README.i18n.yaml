@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record.
+# Source: src/main/java/com/magic/firework/entity/README.md
+# After editing either side, keep both sides saying the same thing and paste
+# the canonical record the bilingual gate prints.
+/commagicfireworkentity:
+  en: 035b8c7417bfa2ee
+  zh: 02defbf8367590e7
+/commagicfireworkentity/configuration:
+  en: a26bfae88eb55ac5
+  zh: 571db555545a711a
+/commagicfireworkentity/extension-points:
+  en: dc82e05fc1bf628a
+  zh: efb512bd4d4f8816
+/commagicfireworkentity/limitations:
+  en: a5aeacebd818bcd5
+  zh: 1d6a13e17cacd3db
+/commagicfireworkentity/model-experience:
+  en: bec7bee3822c4bd9
+  zh: 23b8ed005e447758
+/commagicfireworkentity/semantics:
+  en: 202d45cb8b1fa15a
+  zh: 4d81c6d9e37992d0
+/commagicfireworkentity/summary:
+  en: b4a357e8f5c2caae
+  zh: 8c570c31ceb7c9c8

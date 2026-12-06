@@ -8,8 +8,9 @@ This file decides where a fact lives, what a package README owes its reader, and
 | --- | --- | --- |
 | Root `AGENTS.md` | Entry point: the project summary, the build commands, the document map, and the standing orders an agent needs in every session, one to three lines each, linking its home | Stories, worked examples, restatement of a linked home |
 | `docs/` | How-tos and standards: [testing.md](testing.md), [linting.md](linting.md), [failure-handling.md](failure-handling.md), these documentation rules, [doc-gates.md](doc-gates.md), the [bilingual contract](i18n/README.md) | Standing orders the root file already carries |
+| [architecture.md](architecture.md), [content-format.md](content-format.md) | Module layering and its seams; the content format a data pack author reads | Code a class list already states, a restated package contract |
 | Package `README.md` | The package's contract: configuration, semantics, limitations, extension points, Model Experience | Comment or JSDoc restatement, generated-catalog restatement, another package's business |
-| `.agents/notes/` | Decision records: the problem, the decision, the alternatives that lost | Migration plans and acceptance checklists once the decision shipped |
+| `.agents/notes/` | Decision records: the problem, the decision, the alternatives that lost | Migration plans and checklists once the decision shipped |
 | `.agents/skills/` | Reusable workflows with their templates | Product or runtime contracts, which belong beside the code |
 | `src/main/generated/` | Datagen output | Hand edits of any kind |
 
@@ -25,6 +26,8 @@ Every package under `src/main/java` and `src/client/java` has a `README.md` besi
 - `## Model Experience` — what an agent sees before editing here.
 
 Three things never appear in a package README: a restatement of the comments or JSDoc in the package, a restatement of a generated catalog such as an event or tool table, and another package's business. Each has its own owner, and a second copy drifts from the first.
+
+One package name may own two directories: `splitEnvironmentSourceSets()` lets `com.magic.firework.client` and its `screen` subpackage hold server-safe classes in `src/main/java` and client-only ones in `src/client/java`. Both directories carry a six-section README, and `PackageContracts.TERSE` names the package once, with a reason covering both.
 
 `## Model Experience` answers what the agent needs, not what the game does. A package with agent-visible context writes the three blocks `#### What an agent reads`, `#### What an agent must be told`, and `#### What the code already states`. A package without that context writes one sentence, and the reason lives in `PackageContracts.TERSE` so a missing section cannot pose as an exemption.
 

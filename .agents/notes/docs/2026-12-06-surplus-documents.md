@@ -15,8 +15,8 @@ A document arrives only when two conditions hold together: the code or the rule 
 | Document | Verdict | Where the fact lives, or when it arrives |
 | --- | --- | --- |
 | `README.md` with its pair and record | NOT-TAKEN | Build and requirements are the Commands and CI paragraphs of `AGENTS.md`; the licence is `LICENSE`, named by its vendoring rule; the pre-commit hook belongs to a host this repository does not carry |
-| `docs/architecture.md` | DEFER | Arrives with the code whose dependency direction it states |
-| `docs/content-format.md` | DEFER | Arrives with the content system, and the content-token gate with it |
+| `docs/architecture.md` | TAKEN | Arrived with the content system whose dependency direction it states |
+| `docs/content-format.md` | TAKEN | Arrived with the content system; the schemas under `src/main/resources/schemas` are its structural half |
 | `docs/defensive-patterns/README.md`, `general.md` | NOT-TAKEN | The one rule the folder owns, the empty catch, is stated in `docs/linting.md`; a second defect class is what creates the folder |
 | `docs/terminology.md` | NOT-TAKEN | `docs/i18n/terminology.md` is the one table |
 | `docs/i18n/translation-prompt.md` | NOT-TAKEN | A prompt for another branch's model call; the procedure here is the skill's `references/translation-quality.md` |
@@ -31,13 +31,13 @@ A document arrives only when two conditions hold together: the code or the rule 
 
 Two verdicts are in use:
 
-- DEFER — the document states no fact about this branch yet, and it arrives with the code that gives it one.
+- TAKEN — the document travels with the code that gives it a subject, as a whole triplet.
 - NOT-TAKEN — the fact already has a home here, and a second copy would drift from that home.
 
-No document is taken today: two wait for the code that gives them a subject, and twelve already have a home. Nothing here changes which gates exist; [the gate record](2026-12-06-doc-gate-family-verdicts.md) settles those.
+The merge that brought the content system brought every other row in as well, since a merge cannot refuse a file the other side added; this change deleted them again, so each NOT-TAKEN row is a deletion the reviewer can see rather than a verdict nobody carried out. Nothing here changes which gates exist; [the gate record](2026-12-06-doc-gate-family-verdicts.md) settles those.
 
 ## Alternatives considered
 
 - Take every page and settle each one afterwards: it costs two files and a record per page to host facts about code this branch does not have, and `docs/terminology.md` would fork from `docs/i18n/terminology.md` on its first edit.
 - Take `defensive-patterns` alone, because an empty-catch gate cites it: the rule needs one home, and `docs/linting.md` already is that home for Java rules, so the second home is exactly what this record forbids.
-- Revisit when `docs/content-format.md` arrives with the content system: that page and its content-token gate then enter together, and its row moves to taken.
+- Revisit when a NOT-TAKEN home goes silent: the content JSON schemas have no Java validator now that the Python one left, so the row that names `docs/linting.md` for script parameters is the first to re-read.
