@@ -8,11 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonParser;
 import com.magic.firework.core.ContentLimits;
 import com.magic.firework.core.Id;
-import com.magic.firework.core.show.EventSpec;
 import com.magic.firework.core.shape.Form;
 import com.magic.firework.core.shape.Ink;
+import com.magic.firework.core.show.EventSpec;
 import com.magic.firework.core.show.Show;
-
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.nbt.Tag;

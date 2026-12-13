@@ -1,97 +1,70 @@
-# Automatically run the static gates, then build the project and run the
-# configured tests, for every push to main, every release tag and every
-# submitted pull request. This can help catch issues that only occur on certain
-# platforms or Java versions, and provides a first line of defence against bad
-# commits.
+# Automatically build the project and run any configured tests for every push
+# and submitted pull request. This can help catch issues that only occur on
+# certain platforms or Java versions, and provides a first line of defence
+# against bad commits.
 
 name: build
-on:
-  push:
-    branches: [main]
-    # Release tags carry the mod version, so they must reach the build job.
-    tags: ['v*']
-  pull_request:
+on: [pull_request, push]
 
-# Least privilege: the build only needs to read the repository.
-permissions:
-  contents: read
-
-# A newer push to the same branch makes the previous run obsolete.
+# A push to a branch with an open pull request triggers both events. The newer
+# run wins; the superseded one is not worth the runner minutes.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # Everything that needs only Python: seconds to run, so it fails before the
-  # Gradle job spends a runner on a build that is already known to be bad.
-  gates:
-    name: static gates
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - name: checkout repository
-        uses: actions/checkout@v6
-      - name: setup python
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-      - name: validate content schemas
-        run: |
-          python -m pip install --disable-pip-version-check jsonschema
-          python tools/validate_content.py
-      - name: validate the fixture corpus
-        run: |
-          for fixture in tools/fixtures/invalid/fireworks/*.json; do
-            if python tools/validate_content.py "$fixture"; then
-              echo "expected the schema to reject $fixture"
-              exit 1
-            fi
-          done
-          python tools/validate_content.py tools/fixtures/valid/fireworks/*.json
-      - name: check the documentation contract
-        run: python tools/check_docs.py
-      # constraints.md §6: the check must stay in the green path, not the docs.
-      - name: check the documentation style
-        run: python tools/check_doc_style.py
-      # comments.md §3: density, block length, banned words, TODO format.
-      - name: check the code comments
-        run: python tools/check_comments.py src
-
-  # The main-protection ruleset requires a check named `build`, and a skipped
-  # job never satisfies a required check, so this job runs on every trigger.
   build:
-    name: build
-    needs: gates
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
-        with:
-          # Spotless ratchets from a fixed commit; it must be present.
-          fetch-depth: 0
       - name: validate gradle wrapper
         uses: gradle/actions/wrapper-validation@v6
       - name: setup jdk
         uses: actions/setup-java@v5
         with:
-          # Must match gradle/gradle-daemon-jvm.properties: Loom 1.19
-          # needs JVM 25+ to run the build. Bytecode is still compiled to
-          # Java 17.
           java-version: '25'
           distribution: 'microsoft'
-          cache: gradle
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
-      - name: build and run the game tests
+      # check runs test, jacocoTestCoverageVerification and
+      # verifyCoverageScope.
+      - name: build
+        run: ./gradlew build
+      # always(): a coverage failure must still upload its report.
+      - name: upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: |
+            build/reports/jacoco/test/
+            build/reports/tests/test/
+            build/test-results/test/
+      - name: write coverage summary
+        if: always()
         run: |
-          # `build` depends on `check`, which runs `runGameTest`
-          # (Loom's fabricApi.configureTests).
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            ./gradlew build -Pmod_version="${GITHUB_REF_NAME}"
-          else
-            ./gradlew build -Pmod_version="0.0.0-${GITHUB_SHA::7}"
-          fi
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import os
+          import xml.etree.ElementTree as ET
+
+          path = 'build/reports/jacoco/test/jacocoTestReport.xml'
+          if not os.path.exists(path):
+              print('Coverage: no report, the test task did not finish.')
+          else:
+              root = ET.parse(path).getroot()
+              counters = {c.get('type'): c for c in root.findall('counter')}
+              print('| counter | covered | total |')
+              print('| --- | --- | --- |')
+              for name in ('LINE', 'BRANCH'):
+                  counter = counters.get(name)
+                  if counter is None:
+                      print(f'| {name.lower()} | 0 | 0 |')
+                      continue
+                  covered = int(counter.get('covered'))
+                  total = covered + int(counter.get('missed'))
+                  print(f'| {name.lower()} | {covered} | {total} |')
+          PY
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:

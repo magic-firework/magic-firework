@@ -61,10 +61,9 @@ public sealed interface ContentRef {
 
 		@Override
 		public boolean equals(Object other) {
-			return other instanceof Inline inline
-					&& inline.fingerprintHigh == fingerprintHigh
-					&& inline.fingerprintLow == fingerprintLow
-					&& inline.document.equals(document);
+			// The digest is a function of the document, so comparing the documents decides equality and
+			// the digest below only shortens the hash bucket walk.
+			return other instanceof Inline inline && inline.document.equals(document);
 		}
 
 		@Override

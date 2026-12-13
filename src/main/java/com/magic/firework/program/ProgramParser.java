@@ -102,9 +102,9 @@ public final class ProgramParser {
 		if (ticks < 1) {
 			throw new ProgramException("op #" + index + " waits for " + ticks + " ticks; a wait is at least 1");
 		}
-		if (ticks > FireworkLimits.maxWaitTicks) {
+		if (ticks > FireworkLimits.MAX_WAIT_TICKS) {
 			throw new ProgramException("op #" + index + " waits for " + ticks + " ticks; at most "
-					+ FireworkLimits.maxWaitTicks + " are allowed");
+					+ FireworkLimits.MAX_WAIT_TICKS + " are allowed");
 		}
 		return new Op.Wait.Ticks(ticks);
 	}
@@ -127,7 +127,7 @@ public final class ProgramParser {
 		}
 		if (named) {
 			ResourceLocation profile = profile(tag, index);
-			int count = Math.max(1, Math.min(tag.getInt("count"), FireworkLimits.maxChildrenCeiling));
+			int count = Math.max(1, Math.min(tag.getInt("count"), FireworkLimits.MAX_CHILDREN_CEILING));
 			List<SpawnTarget> targets = new ArrayList<>(count);
 			for (int i = 0; i < count; i++) {
 				targets.add(SpawnTarget.of(profile));
@@ -150,9 +150,9 @@ public final class ProgramParser {
 		if (list.isEmpty()) {
 			throw new ProgramException("op #" + index + " has an empty \"children\" list");
 		}
-		if (list.size() > FireworkLimits.maxNestingNodes) {
+		if (list.size() > FireworkLimits.MAX_NESTING_NODES) {
 			throw new ProgramException("op #" + index + " names " + list.size() + " children, at most "
-					+ FireworkLimits.maxNestingNodes + " are allowed");
+					+ FireworkLimits.MAX_NESTING_NODES + " are allowed");
 		}
 		List<SpawnTarget> targets = new ArrayList<>(list.size());
 		for (int i = 0; i < list.size(); i++) {
@@ -160,9 +160,9 @@ public final class ProgramParser {
 				throw new ProgramException("op #" + index + " children[" + i + "] is not an integer slot");
 			}
 			int slot = list.getInt(i);
-			if (slot < 0 || slot >= FireworkLimits.maxNestingNodes) {
+			if (slot < 0 || slot >= FireworkLimits.MAX_NESTING_NODES) {
 				throw new ProgramException("op #" + index + " children[" + i + "] = " + slot
-						+ ", slots run 0.." + (FireworkLimits.maxNestingNodes - 1));
+						+ ", slots run 0.." + (FireworkLimits.MAX_NESTING_NODES - 1));
 			}
 			targets.add(SpawnTarget.slot(slot));
 		}

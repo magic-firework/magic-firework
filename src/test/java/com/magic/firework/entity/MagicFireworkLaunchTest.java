@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.Map;
 
+import com.magic.firework.MagicFirework;
+import com.magic.firework.TestIds;
 import com.magic.firework.attribute.AttributeBag;
 import com.magic.firework.attribute.Attributes;
 import com.magic.firework.config.FireworkLimits;
@@ -14,7 +16,6 @@ import com.magic.firework.content.FireworkProfile;
 import com.magic.firework.platform.FireworkRuntime;
 import com.magic.firework.registry.Definitions;
 import com.magic.firework.rocket.RocketSpec;
-
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.SharedConstants;
@@ -29,7 +30,7 @@ class MagicFireworkLaunchTest {
 		Bootstrap.bootStrap();
 	}
 
-	private static final ResourceLocation ID = new ResourceLocation("magic-firework", "ring12");
+	private static final ResourceLocation ID = MagicFirework.id("ring12");
 
 	private static FireworkRuntime runtime(AttributeBag defaults) {
 		FireworkProfile profile = new FireworkProfile(ID, null, defaults);
@@ -64,15 +65,15 @@ class MagicFireworkLaunchTest {
 		FireworkRuntime runtime = runtime(AttributeBag.EMPTY);
 
 		assertNull(MagicFireworkEntity.resolveLaunch(runtime,
-				RocketSpec.of(new ResourceLocation("test", "missing")), 0));
+				RocketSpec.of(TestIds.of("test", "missing")), 0));
 	}
 
 	@Test
 	void theDepthBoundIsInclusiveAtTheLimitAndRefusesOneDeeper() {
 		FireworkRuntime runtime = runtime(AttributeBag.EMPTY);
 
-		assertNotNull(MagicFireworkEntity.resolveLaunch(runtime, RocketSpec.of(ID), FireworkLimits.maxDepth));
-		assertNull(MagicFireworkEntity.resolveLaunch(runtime, RocketSpec.of(ID), FireworkLimits.maxDepth + 1));
+		assertNotNull(MagicFireworkEntity.resolveLaunch(runtime, RocketSpec.of(ID), FireworkLimits.maxDepth()));
+		assertNull(MagicFireworkEntity.resolveLaunch(runtime, RocketSpec.of(ID), FireworkLimits.maxDepth() + 1));
 		assertNull(MagicFireworkEntity.resolveLaunch(runtime, RocketSpec.of(ID), -1));
 	}
 

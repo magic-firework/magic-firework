@@ -9,7 +9,6 @@ import com.magic.firework.config.FireworkLimits;
 import com.magic.firework.core.PointBudget;
 import com.magic.firework.core.eval.FrameStream;
 import com.magic.firework.registry.ModParticles;
-
 import org.joml.Vector3f;
 
 import net.minecraft.client.Minecraft;
@@ -31,7 +30,7 @@ public final class CloudPlayer {
 	private static final int MAX_PLAYING = 64;
 
 	/** One budget for every cloud playing this tick, not one per cloud. */
-	private static final PointBudget BUDGET = new PointBudget(FireworkLimits.maxClientPointsPerTick);
+	private static final PointBudget BUDGET = new PointBudget(FireworkLimits.MAX_CLIENT_POINTS_PER_TICK);
 
 	private static final List<Playing> PLAYING = new ArrayList<>();
 

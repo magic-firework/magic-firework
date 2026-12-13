@@ -13,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -80,11 +81,14 @@ public class MagicFireworkItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
 		RocketSpec spec = FireworkDataHelper.spec(stack);
-		tooltip.add(Component.literal(spec.profileId().toString()).withStyle(ChatFormatting.GRAY));
+		tooltip.add(Component.translatable("screen.magic-firework.editor.profile", spec.profileId().toString())
+				.withStyle(ChatFormatting.GRAY));
 		for (String key : spec.overlay().keys()) {
 			Tag value = spec.overlay().raw().get(key);
-			String text = value instanceof CompoundTag ? "<inline show>" : value.getAsString();
-			tooltip.add(Component.literal(" " + key + " = " + text)
+			Object text = value instanceof CompoundTag
+					? Component.translatable("tooltip.magic-firework.firework.inline_show")
+					: value.getAsString();
+			tooltip.add(Component.translatable("tooltip.magic-firework.firework.overlay", key, text)
 					.withStyle(ChatFormatting.DARK_GRAY));
 		}
 		childLines(spec.children(), 0, tooltip);
@@ -101,19 +105,17 @@ public class MagicFireworkItem extends Item {
 		}
 		String indent = " ".repeat(depth + 1);
 		ChatFormatting style = depth == 0 ? ChatFormatting.DARK_AQUA : ChatFormatting.DARK_GRAY;
-		tooltip.add(Component.literal(indent)
-				.append(Component.translatable("tooltip.magic-firework.firework.children", children.size()))
+		tooltip.add(Component.translatable("tooltip.magic-firework.firework.children", indent, children.size())
 				.withStyle(style));
 		for (int i = 0; i < children.size(); i++) {
 			RocketSpec child = children.get(i);
-			Component line = Component.literal(indent)
-					.append(Component.translatable("tooltip.magic-firework.firework.child", i,
-							child.profileId().toString()));
+			MutableComponent line = Component.translatable("tooltip.magic-firework.firework.child", indent, i,
+					child.profileId().toString());
 			if (!child.children().isEmpty()) {
-				line = line.copy().append(Component.translatable(
+				line.append(Component.translatable(
 						"tooltip.magic-firework.firework.child_nested", child.children().size()));
 			}
-			tooltip.add(line.copy().withStyle(ChatFormatting.DARK_GRAY));
+			tooltip.add(line.withStyle(ChatFormatting.DARK_GRAY));
 			if (depth + 1 < TOOLTIP_DEPTH) {
 				childLines(child.children(), depth + 1, tooltip);
 			}

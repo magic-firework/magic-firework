@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.magic.firework.core.eval.FrameStream;
-
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.world.phys.Vec3;

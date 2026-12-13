@@ -2,15 +2,16 @@ package com.magic.firework.registry;
 
 import com.magic.firework.MagicFirework;
 import com.magic.firework.attribute.AttributeBag;
+import com.magic.firework.block.FireworkCraftingTableBlock;
+import com.magic.firework.blockentity.FireworkCraftingTableBlockEntity;
 import com.magic.firework.content.DefinitionIds;
 import com.magic.firework.entity.MagicFireworkEntity;
 import com.magic.firework.item.FireworkBlueprintItem;
 import com.magic.firework.item.FireworkDataHelper;
 import com.magic.firework.item.MagicFireworkItem;
-import com.magic.firework.block.FireworkCraftingTableBlock;
-import com.magic.firework.blockentity.FireworkCraftingTableBlockEntity;
 import com.magic.firework.screen.FireworkEditorMenu;
 
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
@@ -22,12 +23,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.core.Registry;
 
 /** Static game registries (block, block entity, entity type and items). */
 public final class ModRegistries {
-	public static final ResourceLocation MAGIC_FIREWORK_ID = new ResourceLocation(MagicFirework.MOD_ID, "magic_firework");
-	public static final ResourceLocation FIREWORK_BLUEPRINT_ID = new ResourceLocation(MagicFirework.MOD_ID, "firework_blueprint");
+	public static final ResourceLocation MAGIC_FIREWORK_ID = MagicFirework.id("magic_firework");
+	public static final ResourceLocation FIREWORK_BLUEPRINT_ID = MagicFirework.id("firework_blueprint");
 
 	public static final EntityType<MagicFireworkEntity> MAGIC_FIREWORK_ENTITY = Registry.register(
 			BuiltInRegistries.ENTITY_TYPE,
@@ -49,16 +49,17 @@ public final class ModRegistries {
 
 	public static final MenuType<FireworkEditorMenu> FIREWORK_EDITOR_MENU = Registry.register(
 			BuiltInRegistries.MENU,
-			new ResourceLocation(MagicFirework.MOD_ID, "firework_editor"),
-			new MenuType<>((containerId, inventory) -> new FireworkEditorMenu(containerId, inventory), FeatureFlags.VANILLA_SET));
+			MagicFirework.id("firework_editor"),
+			new MenuType<>((containerId, inventory) -> new FireworkEditorMenu(containerId, inventory),
+					FeatureFlags.VANILLA_SET));
 
 	public static final Block FIREWORK_CRAFTING_TABLE_BLOCK = Registry.register(
 			BuiltInRegistries.BLOCK,
 			MagicFirework.id("firework_crafting_table"),
 			new FireworkCraftingTableBlock());
 
-	public static final BlockEntityType<FireworkCraftingTableBlockEntity> FIREWORK_CRAFTING_TABLE_BLOCK_ENTITY =
-			Registry.register(
+	public static final BlockEntityType<FireworkCraftingTableBlockEntity> FIREWORK_CRAFTING_TABLE_BLOCK_ENTITY = Registry
+			.register(
 					BuiltInRegistries.BLOCK_ENTITY_TYPE,
 					MagicFirework.id("firework_crafting_table"),
 					BlockEntityType.Builder

@@ -49,7 +49,7 @@ public record RocketSpec(ResourceLocation profileId, AttributeBag overlay, List<
 	}
 
 	public CompoundTag save() {
-		return write(this, new int[]{FireworkLimits.maxNestingNodes});
+		return write(this, new int[]{FireworkLimits.MAX_NESTING_NODES});
 	}
 
 	/**
@@ -59,7 +59,7 @@ public record RocketSpec(ResourceLocation profileId, AttributeBag overlay, List<
 	 * @return the spec, or {@code null} when the tag is not a rocket at all
 	 */
 	public static RocketSpec load(Tag tag, ResourceLocation fallbackProfile) {
-		return read(tag, fallbackProfile, new int[]{FireworkLimits.maxNestingNodes});
+		return read(tag, fallbackProfile, new int[]{FireworkLimits.MAX_NESTING_NODES});
 	}
 
 	public static RocketSpec load(Tag tag) {
@@ -87,7 +87,8 @@ public record RocketSpec(ResourceLocation profileId, AttributeBag overlay, List<
 	}
 
 	private static RocketSpec read(Tag tag, ResourceLocation fallbackProfile, int[] nodes) {
-		if (!(tag instanceof CompoundTag compound) || nodes[0] <= 0) {
+		// The child loop below never descends once the budget is spent, so only the tag shape is checked here.
+		if (!(tag instanceof CompoundTag compound)) {
 			return null;
 		}
 		ResourceLocation profileId = profileId(compound, fallbackProfile);

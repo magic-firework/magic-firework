@@ -13,7 +13,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class FireworkConfigTest {
 	@TempDir
-	Path directory;
+	private Path directory;
 
 	@AfterEach
 	void resetLimits() {
@@ -36,12 +36,12 @@ class FireworkConfigTest {
 		assertEquals(1, config.maxChildren());
 		assertFalse(config.allowLightBlocks());
 		config.apply();
-		assertEquals(1, FireworkLimits.maxChildren);
-		assertEquals(1, FireworkLimits.maxDepth);
-		assertEquals(2.5, FireworkLimits.maxSpeed);
-		assertFalse(FireworkLimits.allowLightBlocks);
-		assertEquals(10, FireworkLimits.maxPointsPerShow);
-		assertEquals(20, FireworkLimits.maxPointsPerTick);
+		assertEquals(1, FireworkLimits.maxChildren());
+		assertEquals(1, FireworkLimits.maxDepth());
+		assertEquals(2.5, FireworkLimits.maxSpeed());
+		assertFalse(FireworkLimits.allowLightBlocks());
+		assertEquals(10, FireworkLimits.maxPointsPerShow());
+		assertEquals(20, FireworkLimits.maxPointsPerTick());
 	}
 
 	@Test
@@ -53,10 +53,24 @@ class FireworkConfigTest {
 		FireworkConfig config = FireworkConfig.load(file);
 
 		assertEquals(0, config.maxChildren());
-		assertEquals(FireworkLimits.maxNestingNodes, config.maxDepth());
+		assertEquals(FireworkLimits.MAX_NESTING_NODES, config.maxDepth());
 		assertEquals(1, config.maxPointsPerShow());
 		assertEquals(1, config.maxPointsPerTick());
 		assertTrue(config.allowLightBlocks(), "a missing key keeps the default");
+	}
+
+	@Test
+	void valuesOfTheWrongShapeKeepTheDefaults() throws Exception {
+		Path file = directory.resolve("magic-firework.json");
+		Files.writeString(file, "{\"maxChildren\":{},\"maxDepth\":[1],\"maxSpeed\":[1.5],"
+				+ "\"allowLightBlocks\":{}}");
+
+		FireworkConfig config = FireworkConfig.load(file);
+
+		assertEquals(FireworkConfig.DEFAULTS.maxChildren(), config.maxChildren());
+		assertEquals(FireworkConfig.DEFAULTS.maxDepth(), config.maxDepth());
+		assertEquals(FireworkConfig.DEFAULTS.maxSpeed(), config.maxSpeed());
+		assertEquals(FireworkConfig.DEFAULTS.allowLightBlocks(), config.allowLightBlocks());
 	}
 
 	@Test

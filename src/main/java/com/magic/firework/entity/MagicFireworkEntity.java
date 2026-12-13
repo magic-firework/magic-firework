@@ -99,7 +99,7 @@ public class MagicFireworkEntity extends Entity {
 	 * @return the plan, or {@code null} when the profile is missing or the depth is over the limit
 	 */
 	public static Launch resolveLaunch(FireworkRuntime runtime, RocketSpec spec, int depth) {
-		if (runtime == null || spec == null || depth < 0 || depth > FireworkLimits.maxDepth) {
+		if (runtime == null || spec == null || depth < 0 || depth > FireworkLimits.maxDepth()) {
 			return null;
 		}
 		FireworkProfile profile = runtime.definitions().get(spec.profileId());

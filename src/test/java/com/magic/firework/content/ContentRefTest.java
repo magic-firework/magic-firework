@@ -2,10 +2,10 @@ package com.magic.firework.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.magic.firework.core.Id;
-
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.nbt.CompoundTag;
@@ -52,5 +52,16 @@ class ContentRefTest {
 		document.putInt("a", 1);
 
 		assertEquals(new ContentRef.Inline(document), new ContentRef.Inline(document.copy()));
+	}
+
+	@Test
+	void inlineRefsWithDifferentContentAreNotEqual() {
+		CompoundTag document = new CompoundTag();
+		document.putInt("a", 1);
+		CompoundTag other = document.copy();
+		other.putInt("a", 2);
+
+		assertNotEquals(new ContentRef.Inline(document), new ContentRef.Inline(other));
+		assertNotEquals(new ContentRef.Inline(document), new ContentRef.ById(new Id("magic-firework", "ring")));
 	}
 }

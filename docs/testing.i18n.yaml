@@ -1,0 +1,22 @@
+# Bilingual-pair consistency record.
+# Source: docs/testing.md
+# After editing either side, keep both sides saying the same thing and paste
+# the canonical record the bilingual gate prints.
+/testing-and-coverage:
+  en: 3e3cbcf31fb7a960
+  zh: 39be567d538106ef
+/testing-and-coverage/evidence-that-a-change-is-done:
+  en: f29e6f537459d7c2
+  zh: 7496d8caa13c1885
+/testing-and-coverage/reading-a-failure:
+  en: 4bc698e88cd84d19
+  zh: fbf03c137320ec5e
+/testing-and-coverage/the-exclusion-list:
+  en: fc21972048309eea
+  zh: 04dabadabdd1aab6
+/testing-and-coverage/what-the-gate-enforces:
+  en: 4ca50302d710af44
+  zh: 63074bcb66e38802
+/testing-and-coverage/writing-a-test:
+  en: b5869998096bc49d
+  zh: f2a9cbee58eef097

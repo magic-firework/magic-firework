@@ -35,7 +35,8 @@ public class FireworkBlueprintItem extends Item {
 			return;
 		}
 		ResourceLocation profile = FireworkDataHelper.profileId(BlueprintDataHelper.source(stack));
-		tooltip.add(Component.literal(profile.toString()).withStyle(ChatFormatting.GRAY));
+		tooltip.add(Component.translatable("screen.magic-firework.editor.profile", profile.toString())
+				.withStyle(ChatFormatting.GRAY));
 		int nested = FireworkDataHelper.spec(BlueprintDataHelper.source(stack)).children().size();
 		if (nested > 0) {
 			tooltip.add(Component.translatable("tooltip.magic-firework.blueprint.nested", nested)
@@ -52,7 +53,7 @@ public class FireworkBlueprintItem extends Item {
 		boolean first = true;
 		for (Cost cost : BlueprintDataHelper.cost(stack)) {
 			if (!first) {
-				line.append(Component.literal(", "));
+				line.append(Component.translatable("tooltip.magic-firework.blueprint.separator"));
 			}
 			first = false;
 			line.append(Component.translatable("tooltip.magic-firework.blueprint.entry",
@@ -66,7 +67,7 @@ public class FireworkBlueprintItem extends Item {
 		Item item = key == null ? null : BuiltInRegistries.ITEM.get(key);
 		if (item == null) {
 			MagicFirework.LOGGER.debug("blueprint names an unknown item {}; showing its id", id);
-			return Component.literal(id);
+			return Component.translatable("tooltip.magic-firework.blueprint.unknown_item", id);
 		}
 		return item.getDescription();
 	}

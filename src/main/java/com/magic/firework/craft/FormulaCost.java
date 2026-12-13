@@ -49,7 +49,7 @@ public final class FormulaCost {
 		FireworkProfile profile = profiles.apply(spec.profileId());
 		AttributeBag bag = profile == null ? spec.overlay() : profile.defaults().overlay(spec.overlay());
 		int gunpowder = Math.max(1, Math.min(MAX_GUNPOWDER,
-				1 + FireworkLimits.maxDepth / 4 + FireworkLimits.maxChildren / 16));
+				1 + FireworkLimits.maxDepth() / 4 + FireworkLimits.maxChildren() / 16));
 		add(bill, PAPER, 1);
 		add(bill, GUNPOWDER, gunpowder);
 		if (Attributes.TRAIL.get(bag)) {

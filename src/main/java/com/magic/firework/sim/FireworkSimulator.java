@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.magic.firework.attribute.AttributeBag;
-import com.magic.firework.program.Effect;
 import com.magic.firework.physics.FlightStep;
+import com.magic.firework.program.Effect;
 import com.magic.firework.program.Interpreter;
 import com.magic.firework.program.InterpreterContext;
 import com.magic.firework.program.Program;

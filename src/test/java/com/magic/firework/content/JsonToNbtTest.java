@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
-
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.nbt.CompoundTag;
@@ -39,6 +38,27 @@ class JsonToNbtTest {
 		assertEquals(3, values.size(), "no element may be silently dropped");
 		assertTrue(values.stream().allMatch(element -> element.getId() == Tag.TAG_DOUBLE));
 		assertEquals(2.5, values.getDouble(1), 0.0);
+	}
+
+	@Test
+	void integersWiderThanAnIntBecomeLongs() {
+		CompoundTag tag = convert("""
+				{ "big": 5000000000, "small": -5000000000 }
+				""");
+
+		assertEquals(Tag.TAG_LONG, tag.get("big").getId());
+		assertEquals(5000000000L, tag.getLong("big"));
+		assertEquals(-5000000000L, tag.getLong("small"));
+	}
+
+	@Test
+	void anIntegerTooWideForALongFallsBackToADouble() {
+		CompoundTag tag = convert("""
+				{ "huge": 99999999999999999999 }
+				""");
+
+		assertEquals(Tag.TAG_DOUBLE, tag.get("huge").getId());
+		assertEquals(1.0E20, tag.getDouble("huge"), 1.0E6);
 	}
 
 	@Test

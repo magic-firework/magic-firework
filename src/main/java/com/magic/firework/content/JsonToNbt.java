@@ -1,16 +1,15 @@
 package com.magic.firework.content;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
-import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongTag;
@@ -60,7 +59,9 @@ public final class JsonToNbt {
 			Tag tag = convert(element);
 			elements.add(tag);
 			numeric &= tag instanceof NumericTag;
-			floating |= tag instanceof FloatTag || tag instanceof DoubleTag;
+			// convert() widens a JSON number to int, long or double only, so double is the only
+			// floating type an array can hold here.
+			floating |= tag instanceof DoubleTag;
 		}
 		ListTag list = new ListTag();
 		for (Tag tag : elements) {

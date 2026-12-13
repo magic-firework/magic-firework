@@ -2,8 +2,8 @@ package com.magic.firework.registry;
 
 import com.magic.firework.MagicFirework;
 import com.magic.firework.platform.RuntimeRegistry;
-
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 

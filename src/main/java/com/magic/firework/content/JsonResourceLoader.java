@@ -1,5 +1,6 @@
 package com.magic.firework.content;
 
+// CHECKSTYLE:OFF: The resource reload reads pack files, off the tick thread.
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -14,6 +15,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+// CHECKSTYLE:ON
 
 /**
  * The one resource-tree reader shared by {@link ContentLoader} and

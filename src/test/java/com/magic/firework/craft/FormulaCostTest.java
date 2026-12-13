@@ -4,19 +4,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 
+import com.magic.firework.MagicFirework;
 import com.magic.firework.attribute.AttributeBag;
 import com.magic.firework.attribute.Attributes;
 import com.magic.firework.content.FireworkProfile;
 import com.magic.firework.rocket.RocketSpec;
-
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.resources.ResourceLocation;
 
 /** The bill is a pure function of the resolved, clamped attributes of the whole rocket tree. */
 class FormulaCostTest {
-	private static final ResourceLocation RING = new ResourceLocation("magic-firework", "ring12");
-	private static final ResourceLocation CHILD = new ResourceLocation("magic-firework", "ring");
+	private static final ResourceLocation RING = MagicFirework.id("ring12");
+	private static final ResourceLocation CHILD = MagicFirework.id("ring");
 
 	private static List<Cost> bill(AttributeBag overlay) {
 		return FormulaCost.of(id -> null, RocketSpec.of(RING, overlay));
@@ -28,7 +28,7 @@ class FormulaCostTest {
 
 	@Test
 	void defaultsFollowTheBuiltInLimits() {
-		// FireworkLimits.maxDepth 3 and maxChildren 32 -> 1 + 0 + 2 gunpowder
+		// FireworkLimits.maxDepth() 3 and maxChildren 32 -> 1 + 0 + 2 gunpowder
 		List<Cost> cost = bill(AttributeBag.EMPTY);
 		assertEquals(1, count(cost, FormulaCost.PAPER));
 		assertEquals(3, count(cost, FormulaCost.GUNPOWDER));

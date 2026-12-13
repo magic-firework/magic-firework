@@ -1,5 +1,9 @@
 package com.magic.firework.platform;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+
 import com.magic.firework.MagicFirework;
 import com.magic.firework.attribute.AttributeBag;
 import com.magic.firework.attribute.Attributes;
@@ -13,15 +17,11 @@ import com.magic.firework.core.eval.FrameStream;
 import com.magic.firework.core.eval.Plan;
 import com.magic.firework.core.show.Show;
 import com.magic.firework.network.FireworkNetworking;
-
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.BiConsumer;
 
 /**
  * The bridge from a firework's attribute bag to the show pipeline. One instance per runtime: it owns
@@ -56,7 +56,7 @@ public final class ShowService {
 		if (show == null) {
 			return;
 		}
-		int points = ledger.claimPoints(FireworkLimits.maxPointsPerShow);
+		int points = ledger.claimPoints(FireworkLimits.maxPointsPerShow());
 		if (points <= 0) {
 			return;
 		}
@@ -68,7 +68,7 @@ public final class ShowService {
 		// here, so one primitive can serve every node of a figure.
 		Transform adjust = adjust(bag);
 		FrameStream stream = plan.stream().transformed(adjust, color(bag));
-		double radius = FireworkLimits.maxShowDistance;
+		double radius = FireworkLimits.MAX_SHOW_DISTANCE;
 		boolean cull = radius > 0.0;
 		double limit = radius * radius;
 		List<ServerPlayer> recipients = new ArrayList<>();

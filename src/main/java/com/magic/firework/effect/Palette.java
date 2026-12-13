@@ -1,6 +1,5 @@
 package com.magic.firework.effect;
 
-
 import org.joml.Vector3f;
 
 import net.minecraft.core.particles.DustParticleOptions;

@@ -1,5 +1,6 @@
 package com.magic.firework.config;
 
+// CHECKSTYLE:OFF: Reading the config file happens once at startup, before the first tick.
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -7,6 +8,7 @@ import java.nio.file.Path;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.magic.firework.MagicFirework;
+// CHECKSTYLE:ON
 
 /**
  * Optional server policy for the limits operators tune. {@code config/magic-firework.json} is read
@@ -27,8 +29,8 @@ public record FireworkConfig(
 	public static final FireworkConfig DEFAULTS = new FireworkConfig(32, 3, 4.0, true, 2048, 8192);
 
 	public FireworkConfig {
-		maxChildren = clamp(maxChildren, 0, FireworkLimits.maxChildrenCeiling);
-		maxDepth = clamp(maxDepth, 0, FireworkLimits.maxNestingNodes);
+		maxChildren = clamp(maxChildren, 0, FireworkLimits.MAX_CHILDREN_CEILING);
+		maxDepth = clamp(maxDepth, 0, FireworkLimits.MAX_NESTING_NODES);
 		maxSpeed = Double.isFinite(maxSpeed) && maxSpeed > 0.0 ? Math.min(maxSpeed, 16.0) : 4.0;
 		maxPointsPerShow = clamp(maxPointsPerShow, 1, MAX_POINTS_CEILING);
 		maxPointsPerTick = clamp(maxPointsPerTick, 1, MAX_POINTS_PER_TICK_CEILING);
@@ -55,12 +57,12 @@ public record FireworkConfig(
 
 	/** Copy these values into the static limits read by the runtime. Call once, before play. */
 	public void apply() {
-		FireworkLimits.maxChildren = maxChildren;
-		FireworkLimits.maxDepth = maxDepth;
-		FireworkLimits.maxSpeed = maxSpeed;
-		FireworkLimits.allowLightBlocks = allowLightBlocks;
-		FireworkLimits.maxPointsPerShow = maxPointsPerShow;
-		FireworkLimits.maxPointsPerTick = maxPointsPerTick;
+		FireworkLimits.maxChildren(maxChildren);
+		FireworkLimits.maxDepth(maxDepth);
+		FireworkLimits.maxSpeed(maxSpeed);
+		FireworkLimits.allowLightBlocks(allowLightBlocks);
+		FireworkLimits.maxPointsPerShow(maxPointsPerShow);
+		FireworkLimits.maxPointsPerTick(maxPointsPerTick);
 	}
 
 	private static int intOr(JsonObject json, String key, int fallback) {

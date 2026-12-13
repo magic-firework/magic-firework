@@ -8,15 +8,13 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
-import io.netty.buffer.Unpooled;
-import io.netty.handler.codec.DecoderException;
-
-import org.junit.jupiter.api.Test;
-
 import com.magic.firework.config.FireworkLimits;
 import com.magic.firework.core.ContentLimits;
 import com.magic.firework.core.Vec3;
 import com.magic.firework.core.eval.FrameStream;
+import io.netty.buffer.Unpooled;
+import io.netty.handler.codec.DecoderException;
+import org.junit.jupiter.api.Test;
 
 import net.minecraft.network.FriendlyByteBuf;
 
@@ -74,17 +72,17 @@ class CloudProtocolReadLimitTest {
 
 	@Test
 	void thePointCapStillRoundTrips() {
-		FrameStream stream = points(FireworkLimits.maxPointsPerShow);
+		FrameStream stream = points(FireworkLimits.maxPointsPerShow());
 		FriendlyByteBuf buf = buffer();
 		CloudProtocol.write(buf, stream);
 
-		assertEquals(FireworkLimits.maxPointsPerShow, CloudProtocol.read(buf).size());
+		assertEquals(FireworkLimits.maxPointsPerShow(), CloudProtocol.read(buf).size());
 	}
 
 	@Test
 	void onePointOverTheCapIsRejected() {
 		FriendlyByteBuf buf = buffer();
-		CloudProtocol.write(buf, points(FireworkLimits.maxPointsPerShow + 1));
+		CloudProtocol.write(buf, points(FireworkLimits.maxPointsPerShow() + 1));
 
 		assertThrows(DecoderException.class, () -> CloudProtocol.read(buf));
 	}

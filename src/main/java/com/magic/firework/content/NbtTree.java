@@ -1,5 +1,6 @@
 package com.magic.firework.content;
 
+// CHECKSTYLE:OFF: NBT tree reading and writing is IO for the loader and the library, never the tick.
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -23,6 +24,7 @@ import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+// CHECKSTYLE:ON
 
 /**
  * The one canonical view of an NBT value. Compounds are a {@link java.util.HashMap}, so two tags that
@@ -52,12 +54,17 @@ public final class NbtTree {
 	 * {@link com.magic.firework.content.ContentRef.Inline#equals(Object)} compares the document too.
 	 */
 	public static long[] fingerprint128(Tag tag) {
+		return fingerprint128(tag, "SHA-256");
+	}
+
+	/** Package-private seam: the algorithm name is a parameter so a test can prove the failure is loud. */
+	static long[] fingerprint128(Tag tag, String algorithm) {
 		try {
-			byte[] digest = MessageDigest.getInstance("SHA-256").digest(canonicalBytes(tag));
+			byte[] digest = MessageDigest.getInstance(algorithm).digest(canonicalBytes(tag));
 			ByteBuffer buffer = ByteBuffer.wrap(digest);
 			return new long[]{buffer.getLong(), buffer.getLong()};
 		} catch (NoSuchAlgorithmException exception) {
-			throw new IllegalStateException("SHA-256 is required by the JDK", exception);
+			throw new IllegalStateException(algorithm + " is required by the JDK", exception);
 		}
 	}
 

@@ -7,18 +7,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.magic.firework.TestIds;
 import com.magic.firework.config.FireworkLimits;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.Level;
-
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Test;
 
 /** Placement, expiry and unload rules of the {@code light} op, without a live level. */
 class LightSourcesTest {
@@ -29,16 +28,16 @@ class LightSourcesTest {
 	}
 
 	private static final ResourceKey<Level> OVERWORLD = ResourceKey.create(Registries.DIMENSION,
-			new ResourceLocation("test", "overworld"));
+			TestIds.of("test", "overworld"));
 	private static final ResourceKey<Level> NETHER = ResourceKey.create(Registries.DIMENSION,
-			new ResourceLocation("test", "nether"));
+			TestIds.of("test", "nether"));
 	private static final BlockPos A = new BlockPos(1, 64, 2);
 	private static final BlockPos B = new BlockPos(-3, 70, 8);
 	private static final BlockPos SOLID = new BlockPos(0, 60, 0);
 
 	@AfterEach
 	void restoreTheDefault() {
-		FireworkLimits.allowLightBlocks = true;
+		FireworkLimits.allowLightBlocks(true);
 	}
 
 	@Test
@@ -73,7 +72,7 @@ class LightSourcesTest {
 		Surface surface = new Surface(OVERWORLD);
 		LightSources lights = new LightSources();
 
-		FireworkLimits.allowLightBlocks = false;
+		FireworkLimits.allowLightBlocks(false);
 		lights.light(surface, A, 20);
 
 		assertEquals(0, lights.placedCount(OVERWORLD));

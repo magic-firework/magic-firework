@@ -7,16 +7,18 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.List;
 
 import com.google.gson.JsonParser;
+import com.magic.firework.TestIds;
 import com.magic.firework.content.JsonToNbt;
-
 import org.junit.jupiter.api.Test;
 
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 
 class ProgramParserTest {
-	private static final ResourceLocation ID = new ResourceLocation("test", "program");
-	private static final ResourceLocation CHILD = new ResourceLocation("test", "child");
+	private static final ResourceLocation ID = TestIds.of("test", "program");
+	private static final ResourceLocation CHILD = TestIds.of("test", "child");
 
 	@Test
 	void parsesEveryOp() throws Exception {
@@ -148,6 +150,46 @@ class ProgramParserTest {
 	void spawnSlotOutOfRangeIsRejected() {
 		assertThrows(ProgramParser.ProgramException.class, () -> ProgramParser.parse(ID, nbt("""
 				[{ "op": "spawn", "children": [-1] }]
+				""")));
+	}
+
+	@Test
+	void aChildListLongerThanTheNodeBudgetIsRejected() {
+		StringBuilder json = new StringBuilder("[{ \"op\": \"spawn\", \"children\": [");
+		for (int slot = 0; slot <= 128; slot++) {
+			json.append(slot == 0 ? "0" : ", 0");
+		}
+		json.append("] }]");
+
+		assertThrows(ProgramParser.ProgramException.class,
+				() -> ProgramParser.parse(ID, nbt(json.toString())));
+	}
+
+	@Test
+	void aSlotAtTheNodeBudgetIsRejected() {
+		assertThrows(ProgramParser.ProgramException.class, () -> ProgramParser.parse(ID, nbt("""
+				[{ "op": "spawn", "children": [128] }]
+				""")));
+	}
+
+	@Test
+	void aNonFiniteNumberIsRejected() {
+		CompoundTag op = new CompoundTag();
+		op.putString("op", "launch");
+		op.putDouble("speed", Double.NaN);
+		ListTag program = new ListTag();
+		program.add(op);
+
+		assertThrows(ProgramParser.ProgramException.class, () -> ProgramParser.parse(ID, program));
+
+		op.putDouble("speed", Double.POSITIVE_INFINITY);
+		assertThrows(ProgramParser.ProgramException.class, () -> ProgramParser.parse(ID, program));
+	}
+
+	@Test
+	void anInvalidProfileIdIsRejected() {
+		assertThrows(ProgramParser.ProgramException.class, () -> ProgramParser.parse(ID, nbt("""
+				[{ "op": "call", "profile": "not an id" }]
 				""")));
 	}
 

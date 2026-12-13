@@ -43,7 +43,7 @@ public final class ScheduledEffects {
 			return;
 		}
 		for (Plan.ScheduledEvent event : events) {
-			if (pending.size() >= FireworkLimits.maxPendingEffects) {
+			if (pending.size() >= FireworkLimits.MAX_PENDING_EFFECTS) {
 				dropped++;
 				continue;
 			}

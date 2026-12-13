@@ -1,7 +1,6 @@
 package com.magic.firework.registry;
 
 import com.magic.firework.MagicFirework;
-
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 
 import net.minecraft.core.Registry;

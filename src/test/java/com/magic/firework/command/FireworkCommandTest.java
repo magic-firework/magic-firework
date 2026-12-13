@@ -5,19 +5,18 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.magic.firework.MagicFirework;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
@@ -56,13 +55,13 @@ class FireworkCommandTest {
 		String withCount = "magicfirework give magic-firework:ring12 3";
 		assertAccepted(withCount);
 		ParseResults<CommandSourceStack> parsed = parse(withCount);
-		assertEquals(new ResourceLocation("magic-firework", "ring12"),
+		assertEquals(MagicFirework.id("ring12"),
 				ResourceLocationArgument.getId(context(parsed, withCount), "profile"));
 		assertEquals(3, IntegerArgumentType.getInteger(context(parsed, withCount), "count"));
 
 		String defaultCount = "magicfirework give magic-firework:ring12";
 		assertAccepted(defaultCount);
-		assertEquals(new ResourceLocation("magic-firework", "ring12"),
+		assertEquals(MagicFirework.id("ring12"),
 				ResourceLocationArgument.getId(context(parse(defaultCount), defaultCount), "profile"));
 	}
 

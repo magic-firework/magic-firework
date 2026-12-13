@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
 import com.magic.firework.content.JsonToNbt;
-
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.nbt.CompoundTag;

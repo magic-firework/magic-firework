@@ -7,8 +7,8 @@ import com.magic.firework.core.show.EventSpec;
 import com.magic.firework.effect.LightLedger;
 import com.magic.firework.effect.LightSources;
 import com.magic.firework.platform.ScheduledEffects;
-
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -74,7 +74,7 @@ public final class MagicFireworkGameTest implements FabricGameTest {
 		helper.assertBlockPresent(Blocks.LIGHT, CENTER);
 
 		// What survives a crash: the serialized ledger, not the in-memory placement map.
-		CompoundTag persisted = LightLedger.get(level.getServer()).save(new CompoundTag());
+		CompoundTag persisted = LightSources.ledger(level.getServer()).save(new CompoundTag());
 		LightLedger reloaded = LightLedger.fromTag(persisted);
 		helper.assertTrue(!reloaded.positions(level.dimension()).isEmpty(), "the ledger did not persist the light");
 
@@ -84,7 +84,7 @@ public final class MagicFireworkGameTest implements FabricGameTest {
 		helper.assertTrue(removed == 1, "the restart should remove exactly one leftover light");
 		helper.assertBlockNotPresent(Blocks.LIGHT, CENTER);
 		helper.assertTrue(reloaded.isEmpty(), "recovery must consume the ledger");
-		LightLedger.get(level.getServer()).clear();
+		LightSources.ledger(level.getServer()).clear();
 		helper.succeed();
 	}
 }

@@ -1,0 +1,22 @@
+# Bilingual-pair consistency record.
+# Source: docs/architecture.md
+# After editing either side, keep both sides saying the same thing and paste
+# the canonical record the bilingual gate prints.
+/architecture:
+  en: f487a1bc908436f5
+  zh: 02c9922389c8a7aa
+/architecture/dependency-direction:
+  en: 31f984722c9b9e2b
+  zh: badda4a4181248a4
+/architecture/extension-points:
+  en: b571f1f2fff1076b
+  zh: 7c46bb43bc141315
+/architecture/layers:
+  en: c6a0e1b23ee4228a
+  zh: a99413481e7bce5e
+/architecture/runtime-lifecycle:
+  en: 582a9a7e607af1bb
+  zh: 910fc4e8d39760fe
+/architecture/seams:
+  en: 5e271659f2804c22
+  zh: 92158710a59e123e

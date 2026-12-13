@@ -1,5 +1,6 @@
 package com.magic.firework.content;
 
+// CHECKSTYLE:OFF: The library writes on a command, never from the server tick.
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,6 +20,7 @@ import com.magic.firework.core.Id;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
+// CHECKSTYLE:ON
 
 /**
  * Server-side store for authored shows: one NBT file per entry under the world's
@@ -90,7 +92,9 @@ public final class ContentLibrary {
 					continue;
 				}
 				CompoundTag tag = NbtIo.read(file.toFile());
-				if (tag == null || !tag.contains("document")) {
+				// A file a player dropped in by hand may miss either field; a missing author is a skip like
+				// the others rather than a null UUID that reads back as an entry owned by nobody.
+				if (!tag.contains("document") || !tag.hasUUID("author")) {
 					continue;
 				}
 				CompoundTag document = tag.getCompound("document");

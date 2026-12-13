@@ -1,0 +1,22 @@
+# Bilingual-pair consistency record.
+# Source: docs/content-format.md
+# After editing either side, keep both sides saying the same thing and paste
+# the canonical record the bilingual gate prints.
+/content-format:
+  en: 2492f18f37dcb09d
+  zh: 75f2a24a78d8186a
+/content-format/flight-and-time:
+  en: fd4934d1ac149cf7
+  zh: 7b828e879e6fd8b9
+/content-format/limits:
+  en: c0352fca0a61c001
+  zh: eea83a6fac977b88
+/content-format/ops:
+  en: 19fe9786146577d1
+  zh: f3383e565e3b8164
+/content-format/profile:
+  en: 8f6ba9344b1e3a01
+  zh: a13796b97c7dc8c2
+/content-format/show-and-flicker:
+  en: 27bbbad87ab2c862
+  zh: e003cb027b0d7cdc

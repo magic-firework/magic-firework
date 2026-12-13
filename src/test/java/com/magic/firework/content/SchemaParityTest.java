@@ -10,24 +10,23 @@ import java.util.List;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.magic.firework.TestIds;
 import com.magic.firework.config.FireworkLimits;
 import com.magic.firework.program.Program;
 import com.magic.firework.program.ProgramParser;
-
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
 
 /**
  * The schema and the Java parser are two ends of one contract. This test reads the numbers
- * out of the schema instead of copying them, so changing one side without the other fails CI;
- * the fixture corpus is then parsed by the real parser, and the Python validator is pointed
- * at the same files by the CI step.
+ * out of the schema instead of copying them, so changing one side without the other fails the
+ * build, and the fixture corpus under {@code src/test/resources/schema-fixtures} is parsed by the
+ * real parser so the two ends reject the same documents.
  */
 class SchemaParityTest {
 	private static final Path SCHEMA = Path.of("src/main/resources/schemas/firework.schema.json");
-	private static final Path FIXTURES = Path.of("tools/fixtures");
+	private static final Path FIXTURES = Path.of("src/test/resources/schema-fixtures");
 
 	private static JsonObject schema() throws Exception {
 		return JsonParser.parseString(Files.readString(SCHEMA)).getAsJsonObject();
@@ -38,7 +37,7 @@ class SchemaParityTest {
 		if (!(root instanceof net.minecraft.nbt.CompoundTag profile)) {
 			throw new IllegalArgumentException(fixture + " is not a profile object");
 		}
-		return ProgramParser.parse(new ResourceLocation("test", "fixture"), profile.get("program"));
+		return ProgramParser.parse(TestIds.of("test", "fixture"), profile.get("program"));
 	}
 
 	@Test
@@ -46,11 +45,11 @@ class SchemaParityTest {
 		JsonObject op = schema().getAsJsonObject("$defs").getAsJsonObject("op")
 				.getAsJsonObject("properties");
 
-		assertEquals(FireworkLimits.maxNestingNodes,
+		assertEquals(FireworkLimits.MAX_NESTING_NODES,
 				op.getAsJsonObject("children").get("maxItems").getAsInt());
-		assertEquals(FireworkLimits.maxNestingNodes - 1,
+		assertEquals(FireworkLimits.MAX_NESTING_NODES - 1,
 				op.getAsJsonObject("children").getAsJsonObject("items").get("maximum").getAsInt());
-		assertEquals(FireworkLimits.maxChildrenCeiling,
+		assertEquals(FireworkLimits.MAX_CHILDREN_CEILING,
 				op.getAsJsonObject("count").get("maximum").getAsInt());
 	}
 
@@ -58,12 +57,12 @@ class SchemaParityTest {
 	void theSharedBadFixturesAreRejectedByTheParser() {
 		for (String name : List.of("unknown-op-key", "spawn-both", "wait-zero")) {
 			assertThrows(ProgramParser.ProgramException.class,
-					() -> parse("invalid/fireworks/" + name + ".json"), name);
+					() -> parse("invalid/" + name + ".json"), name);
 		}
 	}
 
 	@Test
 	void theBoundaryFixtureIsAcceptedByTheParser() {
-		assertDoesNotThrow(() -> parse("valid/fireworks/spawn-128-children.json"));
+		assertDoesNotThrow(() -> parse("valid/spawn-128-children.json"));
 	}
 }

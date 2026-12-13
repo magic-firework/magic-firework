@@ -2,7 +2,6 @@ package com.magic.firework.client.screen;
 
 import com.magic.firework.network.FireworkNetworking;
 import com.magic.firework.screen.FireworkEditorMenu;
-
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 

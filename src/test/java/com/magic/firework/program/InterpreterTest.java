@@ -8,18 +8,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import com.magic.firework.TestIds;
 import com.magic.firework.attribute.AttributeBag;
 import com.magic.firework.attribute.Attributes;
 import com.magic.firework.config.FireworkLimits;
-
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
 class InterpreterTest {
-	private static final ResourceLocation ROOT = new ResourceLocation("test", "root");
-	private static final ResourceLocation CHILD = new ResourceLocation("test", "child");
+	private static final ResourceLocation ROOT = TestIds.of("test", "root");
+	private static final ResourceLocation CHILD = TestIds.of("test", "child");
 
 	private static Program program(ResourceLocation id, Op... ops) {
 		return new Program(id, List.of(ops));
@@ -132,14 +132,14 @@ class InterpreterTest {
 	@Test
 	void spawnRespectsTheConfigChildLimit() {
 		Program child = program(CHILD, new Op.End());
-		Program root = program(ROOT, new Op.Spawn(copies(CHILD, FireworkLimits.maxChildren + 8), 0), new Op.End());
+		Program root = program(ROOT, new Op.Spawn(copies(CHILD, FireworkLimits.maxChildren() + 8), 0), new Op.End());
 		ProgramState state = ProgramState.start(root, AttributeBag.EMPTY, 1L, 0);
 
 		List<Effect> effects = tick(state, lookup(root, child));
 
-		assertEquals(FireworkLimits.maxChildren,
+		assertEquals(FireworkLimits.maxChildren(),
 				effects.stream().filter(effect -> effect instanceof Effect.SpawnChild).count());
-		assertEquals(FireworkLimits.maxChildren, state.childCount());
+		assertEquals(FireworkLimits.maxChildren(), state.childCount());
 	}
 
 	@Test
@@ -153,6 +153,24 @@ class InterpreterTest {
 
 		assertEquals(List.of(new Effect.SpawnChild(SpawnTarget.slot(2), 5),
 				new Effect.SpawnChild(SpawnTarget.slot(0), 5)), effects);
+	}
+
+	@Test
+	void thePerTickOpBudgetStopsALongProgram() {
+		List<Op> ops = new ArrayList<>();
+		for (int i = 0; i < FireworkLimits.MAX_OPS_PER_TICK + 44; i++) {
+			ops.add(new Op.Burst());
+		}
+		ops.add(new Op.End());
+		Program root = new Program(ROOT, List.copyOf(ops));
+		ProgramState state = ProgramState.start(root, AttributeBag.EMPTY, 1L, 0);
+
+		Effect.TickResult result = Interpreter.tick(state,
+				new InterpreterContext(lookup(root), new Vec3(0.0, 1.0, 0.0)));
+
+		assertEquals(FireworkLimits.MAX_OPS_PER_TICK, result.effects().size(),
+				"one tick runs at most the op budget and the rest waits for the next tick");
+		assertFalse(result.finished());
 	}
 
 	@Test
@@ -265,7 +283,7 @@ class InterpreterTest {
 	@Test
 	void soundUsesAttributeOverrides() {
 		Program root = program(ROOT,
-				new Op.Sound(new ResourceLocation("minecraft", "entity.firework_rocket.blast"), 1.0F, 1.0F),
+				new Op.Sound(ResourceLocation.tryParse("minecraft:entity.firework_rocket.blast"), 1.0F, 1.0F),
 				new Op.End());
 		AttributeBag base = AttributeBag.EMPTY
 				.withString(Attributes.SOUND_ID, "minecraft:block.note_block.bell")

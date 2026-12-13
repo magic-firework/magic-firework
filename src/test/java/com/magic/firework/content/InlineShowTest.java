@@ -6,8 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
 import com.magic.firework.attribute.Attributes;
-import com.magic.firework.item.FireworkDataHelper;
-import com.magic.firework.rocket.RocketSpec;
 import com.magic.firework.core.Budget;
 import com.magic.firework.core.Id;
 import com.magic.firework.core.Seed;
@@ -16,7 +14,8 @@ import com.magic.firework.core.eval.Evaluate;
 import com.magic.firework.core.eval.Plan;
 import com.magic.firework.core.shape.Ink;
 import com.magic.firework.core.show.Show;
-
+import com.magic.firework.item.FireworkDataHelper;
+import com.magic.firework.rocket.RocketSpec;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.nbt.CompoundTag;
@@ -41,18 +40,17 @@ class InlineShowTest {
 		return Ink.of(new Id("test", "star"), points, new int[0], sizes);
 	}
 
-private static final String COMMAND_DOCUMENT =
-        "{palette:[16776960,16755200,16733525,16777215],stamps:["
-        + "{shape:{type:\"ink\",ink:\"magic-firework:ball\",place:{scale:0.55},size:1.4,colorOffset:3},at:0,thickness:0.2,events:[{kind:\"sound\",id:\"minecraft:entity.firework_rocket.large_blast\",volume:2.0,pitch:1.0}]},"
-        + "{shape:{type:\"ink\",ink:\"magic-firework:ring16\",place:{scale:2.6},size:0.9,colorOffset:1},at:0,thickness:0.12,jitter:0.04},"
-        + "{shape:{type:\"ink\",ink:\"magic-firework:ring16\",place:{rot:[90.0,0.0,0.0],scale:2.6},size:0.9,colorOffset:0},at:0,thickness:0.12},"
-        + "{shape:{type:\"ink\",ink:\"magic-firework:ring8\",place:{rot:[45.0,30.0,0.0],scale:2.2},size:1.0,colorOffset:2},at:0,thickness:0.18},"
-        + "{shape:{type:\"ring\",shape:\"magic-firework:petal\",count:12,radius:0.05,sweep:360.0,colorOffset:2,size:1.1,place:{rot:[72.0,0.0,0.0],scale:2.0}},at:1,thickness:0.1},"
-        + "{shape:{type:\"ring\",shape:\"magic-firework:dot\",count:16,radius:0.05,colorOffset:1,size:0.8},at:2,duration:20,path:{type:\"line\",length:3.2},place:{rot:[90.0,0.0,0.0]}},"
-        + "{shape:{type:\"ring\",shape:\"magic-firework:dot\",count:16,radius:0.05,colorOffset:0,size:0.7},at:4,duration:20,path:{type:\"line\",length:2.6},place:{rot:[0.0,0.0,90.0]}},"
-        + "{shape:{type:\"ink\",ink:\"magic-firework:ring16\",place:{scale:0.9},size:1.2,colorOffset:3},at:24,thickness:0.15,events:[{kind:\"sound\",id:\"minecraft:entity.firework_rocket.blast\",volume:1.2,pitch:1.4}]},"
-        + "{shape:{type:\"ring\",shape:\"magic-firework:dot\",count:10,radius:0.5,colorOffset:3,size:0.7},at:24,thickness:0.15,jitter:0.3}"
-        + "]}";
+	private static final String COMMAND_DOCUMENT = "{palette:[16776960,16755200,16733525,16777215],stamps:["
+			+ "{shape:{type:\"ink\",ink:\"magic-firework:ball\",place:{scale:0.55},size:1.4,colorOffset:3},at:0,thickness:0.2,events:[{kind:\"sound\",id:\"minecraft:entity.firework_rocket.large_blast\",volume:2.0,pitch:1.0}]},"
+			+ "{shape:{type:\"ink\",ink:\"magic-firework:ring16\",place:{scale:2.6},size:0.9,colorOffset:1},at:0,thickness:0.12,jitter:0.04},"
+			+ "{shape:{type:\"ink\",ink:\"magic-firework:ring16\",place:{rot:[90.0,0.0,0.0],scale:2.6},size:0.9,colorOffset:0},at:0,thickness:0.12},"
+			+ "{shape:{type:\"ink\",ink:\"magic-firework:ring8\",place:{rot:[45.0,30.0,0.0],scale:2.2},size:1.0,colorOffset:2},at:0,thickness:0.18},"
+			+ "{shape:{type:\"ring\",shape:\"magic-firework:petal\",count:12,radius:0.05,sweep:360.0,colorOffset:2,size:1.1,place:{rot:[72.0,0.0,0.0],scale:2.0}},at:1,thickness:0.1},"
+			+ "{shape:{type:\"ring\",shape:\"magic-firework:dot\",count:16,radius:0.05,colorOffset:1,size:0.8},at:2,duration:20,path:{type:\"line\",length:3.2},place:{rot:[90.0,0.0,0.0]}},"
+			+ "{shape:{type:\"ring\",shape:\"magic-firework:dot\",count:16,radius:0.05,colorOffset:0,size:0.7},at:4,duration:20,path:{type:\"line\",length:2.6},place:{rot:[0.0,0.0,90.0]}},"
+			+ "{shape:{type:\"ink\",ink:\"magic-firework:ring16\",place:{scale:0.9},size:1.2,colorOffset:3},at:24,thickness:0.15,events:[{kind:\"sound\",id:\"minecraft:entity.firework_rocket.blast\",volume:1.2,pitch:1.4}]},"
+			+ "{shape:{type:\"ring\",shape:\"magic-firework:dot\",count:10,radius:0.5,colorOffset:3,size:0.7},at:24,thickness:0.15,jitter:0.3}"
+			+ "]}";
 
 	private static CompoundTag document() {
 		return (CompoundTag) JsonToNbt.convert(JsonParser.parseString("""
@@ -144,7 +142,7 @@ private static final String COMMAND_DOCUMENT =
 		overlay.putBoolean("trail.enabled", true);
 		overlay.putInt("trail.interval", 1);
 		overlay.putFloat("trail.scale", 0.7F);
-		overlay.putIntArray("trail.colors", new int[] { 16776960, 16755200 });
+		overlay.putIntArray("trail.colors", new int[]{16776960, 16755200});
 		overlay.putBoolean("flicker", true);
 		overlay.putString("launch.sound", "minecraft:entity.firework_rocket.launch");
 		overlay.putString("sound.id", "minecraft:entity.firework_rocket.blast");

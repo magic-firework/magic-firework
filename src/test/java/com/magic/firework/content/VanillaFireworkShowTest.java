@@ -20,7 +20,6 @@ import com.magic.firework.core.eval.Plan;
 import com.magic.firework.core.shape.Ink;
 import com.magic.firework.core.show.Show;
 import com.magic.firework.core.show.Spark;
-
 import org.junit.jupiter.api.Test;
 
 /**

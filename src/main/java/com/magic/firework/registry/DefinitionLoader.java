@@ -41,13 +41,10 @@ public final class DefinitionLoader {
 			if (id == null) {
 				continue;
 			}
-			try {
-				FireworkProfile profile = parse(id, entry.getValue());
-				if (profile != null) {
-					loaded.put(id, profile);
-				}
-			} catch (Exception exception) {
-				MagicFirework.LOGGER.warn("failed to load firework profile {} ({})", file, id, exception);
+			// parse() already logs why a profile is refused; anything it cannot describe would be a bug.
+			FireworkProfile profile = parse(id, entry.getValue());
+			if (profile != null) {
+				loaded.put(id, profile);
 			}
 		}
 		MagicFirework.LOGGER.info("loaded {} firework profiles", loaded.size());

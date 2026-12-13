@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magic.firework.config.FireworkLimits;
-
 import org.junit.jupiter.api.Test;
 
 /** The per-tick allowance both the entity and the show service draw from. */
@@ -14,12 +13,12 @@ class TickLedgerTest {
 	void spawnsStopAtThePerTickCap() {
 		TickLedger ledger = new TickLedger();
 
-		for (int i = 0; i < FireworkLimits.maxSpawnsPerTick; i++) {
+		for (int i = 0; i < FireworkLimits.MAX_SPAWNS_PER_TICK; i++) {
 			assertTrue(ledger.trySpawn());
 		}
 
 		assertFalse(ledger.trySpawn());
-		assertEquals(FireworkLimits.maxSpawnsPerTick, ledger.spawnsThisTick());
+		assertEquals(FireworkLimits.MAX_SPAWNS_PER_TICK, ledger.spawnsThisTick());
 	}
 
 	@Test
@@ -27,10 +26,10 @@ class TickLedgerTest {
 		TickLedger ledger = new TickLedger();
 
 		assertEquals(1000, ledger.claimPoints(1000));
-		assertEquals(FireworkLimits.maxPointsPerTick - 1000,
-				ledger.claimPoints(FireworkLimits.maxPointsPerTick * 2));
+		assertEquals(FireworkLimits.maxPointsPerTick() - 1000,
+				ledger.claimPoints(FireworkLimits.maxPointsPerTick() * 2));
 		assertEquals(0, ledger.claimPoints(1), "an exhausted ledger grants nothing");
-		assertEquals(FireworkLimits.maxPointsPerTick, ledger.pointsThisTick());
+		assertEquals(FireworkLimits.maxPointsPerTick(), ledger.pointsThisTick());
 	}
 
 	@Test

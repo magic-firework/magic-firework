@@ -6,11 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
-import io.netty.buffer.Unpooled;
-
-import org.junit.jupiter.api.Test;
-
 import com.magic.firework.core.eval.FrameStream;
+import io.netty.buffer.Unpooled;
+import org.junit.jupiter.api.Test;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;

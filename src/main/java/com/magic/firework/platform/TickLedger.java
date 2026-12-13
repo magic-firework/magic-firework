@@ -12,7 +12,7 @@ public final class TickLedger {
 	private int points;
 
 	public boolean trySpawn() {
-		if (spawns >= FireworkLimits.maxSpawnsPerTick) {
+		if (spawns >= FireworkLimits.MAX_SPAWNS_PER_TICK) {
 			return false;
 		}
 		spawns++;
@@ -21,7 +21,7 @@ public final class TickLedger {
 
 	/** @return how many points were granted (0 when exhausted) */
 	public int claimPoints(int requested) {
-		int remaining = Math.max(0, FireworkLimits.maxPointsPerTick - points);
+		int remaining = Math.max(0, FireworkLimits.maxPointsPerTick() - points);
 		int granted = Math.min(Math.max(0, requested), remaining);
 		points += granted;
 		return granted;

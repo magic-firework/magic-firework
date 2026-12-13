@@ -81,7 +81,7 @@ public final class ProgramState {
 
 	/** Deepest generation this rocket's descendants may reach; fixed by {@link FireworkLimits}. */
 	public int depthLimit() {
-		return FireworkLimits.maxDepth;
+		return FireworkLimits.maxDepth();
 	}
 
 	public int childCount() {
@@ -116,7 +116,7 @@ public final class ProgramState {
 		if (program == null) {
 			return;
 		}
-		if (stack.size() >= FireworkLimits.maxStackDepth) {
+		if (stack.size() >= FireworkLimits.MAX_STACK_DEPTH) {
 			return;
 		}
 		for (Frame frame : stack) {
@@ -135,7 +135,7 @@ public final class ProgramState {
 	}
 
 	public boolean tryConsumeChild() {
-		if (childCount >= FireworkLimits.maxChildren) {
+		if (childCount >= FireworkLimits.maxChildren()) {
 			return false;
 		}
 		childCount++;

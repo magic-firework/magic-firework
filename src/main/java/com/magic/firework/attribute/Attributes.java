@@ -12,7 +12,7 @@ public final class Attributes {
 	/**
 	 * Launch speed in blocks/tick; overrides the launch op's speed. Its range top is
 	 * {@link com.magic.firework.config.FireworkLimits#maxSpeed}. The default 0.8 peaks about four
-	 * blocks up at {@code FireworkLimits.deceleration}; the old 0.1 became a dud when the brake
+	 * blocks up at {@code FireworkLimits.DECELERATION}; the old 0.1 became a dud when the brake
 	 * replaced no-gravity flight.
 	 */
 	public static final Attr.FloatAttr SPEED = new Attr.FloatAttr("flight.speed", 0.8F, 0.0F, 4.0F);

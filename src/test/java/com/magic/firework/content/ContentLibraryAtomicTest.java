@@ -13,7 +13,6 @@ import java.time.ZoneOffset;
 import java.util.UUID;
 
 import com.magic.firework.core.Id;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -28,7 +27,7 @@ class ContentLibraryAtomicTest {
 	private static final Id FLOWER = new Id(ContentLibrary.NAMESPACE, "flower");
 
 	@TempDir
-	Path directory;
+	private Path directory;
 
 	private static CompoundTag document(int marker) {
 		CompoundTag tag = new CompoundTag();

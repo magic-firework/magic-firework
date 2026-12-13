@@ -6,10 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.HashSet;
 import java.util.Set;
 
+import org.junit.jupiter.api.Test;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
-
-import org.junit.jupiter.api.Test;
 
 /** The category grid is fixed geometry; these are the numbers the hit tests rely on. */
 class EditorLayoutTest {

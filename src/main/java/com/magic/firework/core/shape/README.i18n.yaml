@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record.
+# Source: src/main/java/com/magic/firework/core/shape/README.md
+# After editing either side, keep both sides saying the same thing and paste
+# the canonical record the bilingual gate prints.
+/commagicfireworkcoreshape:
+  en: 035b8c7417bfa2ee
+  zh: 02defbf8367590e7
+/commagicfireworkcoreshape/configuration:
+  en: 5df1566cc6bebc87
+  zh: bf01ab8b75d0d405
+/commagicfireworkcoreshape/extension-points:
+  en: e42742c6636b5579
+  zh: 4c56f4fabf701350
+/commagicfireworkcoreshape/limitations:
+  en: 4fac84f4ede560d7
+  zh: 2b2798a20ec68ab8
+/commagicfireworkcoreshape/model-experience/what-an-agent-must-be-told:
+  en: d763dce9cd8eedad
+  zh: 7eafb8c8769e7726
+/commagicfireworkcoreshape/model-experience/what-an-agent-reads:
+  en: ccc7fa8169935f8c
+  zh: 104893004451e063
+/commagicfireworkcoreshape/model-experience/what-the-code-already-states:
+  en: 3e9cd8cd081ea950
+  zh: 0c97a04ed8e4be37
+/commagicfireworkcoreshape/semantics:
+  en: 859c2f3d0da857f6
+  zh: 6aed868cecc824e3
+/commagicfireworkcoreshape/summary:
+  en: 6f06bb7ca1161691
+  zh: 1425ce6585b99486

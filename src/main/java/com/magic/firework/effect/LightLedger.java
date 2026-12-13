@@ -8,7 +8,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 
@@ -23,11 +22,6 @@ public final class LightLedger extends SavedData {
 	private static final String DIMENSIONS = "dimensions";
 
 	private final Map<ResourceKey<Level>, Map<BlockPos, Long>> placed = new LinkedHashMap<>();
-
-	public static LightLedger get(MinecraftServer server) {
-		return server.overworld().getDataStorage()
-				.computeIfAbsent(LightLedger::fromTag, LightLedger::new, DATA_NAME);
-	}
 
 	/** Read the on-disk form; unknown dimensions are skipped, never guessed. */
 	public static LightLedger fromTag(CompoundTag tag) {

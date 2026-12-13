@@ -45,7 +45,7 @@ public final class Transform {
 		double sx = x ? -1.0 : 1.0;
 		double sy = y ? -1.0 : 1.0;
 		double sz = z ? -1.0 : 1.0;
-		return new Transform(Vec3.ZERO, new double[] { sx, 0, 0, 0, sy, 0, 0, 0, sz }, 1.0);
+		return new Transform(Vec3.ZERO, new double[]{sx, 0, 0, 0, sy, 0, 0, 0, sz}, 1.0);
 	}
 
 	/** This transform's local space applied to {@code child}: child first, then this. */
@@ -82,7 +82,7 @@ public final class Transform {
 	}
 
 	private static double[] identity() {
-		return new double[] { 1, 0, 0, 0, 1, 0, 0, 0, 1 };
+		return new double[]{1, 0, 0, 0, 1, 0, 0, 0, 1};
 	}
 
 	/** {@code Ry * Rx * Rz} (radians). */
@@ -94,9 +94,9 @@ public final class Transform {
 		double cz = Math.cos(rotZ);
 		double sz = Math.sin(rotZ);
 
-		double[] rz = { cz, -sz, 0, sz, cz, 0, 0, 0, 1 };
-		double[] rx = { 1, 0, 0, 0, cx, -sx, 0, sx, cx };
-		double[] ry = { cy, 0, sy, 0, 1, 0, -sy, 0, cy };
+		double[] rz = {cz, -sz, 0, sz, cz, 0, 0, 0, 1};
+		double[] rx = {1, 0, 0, 0, cx, -sx, 0, sx, cx};
+		double[] ry = {cy, 0, sy, 0, 1, 0, -sy, 0, cy};
 		return multiply(ry, multiply(rx, rz));
 	}
 

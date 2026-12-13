@@ -5,11 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.magic.firework.screen.FireworkEditorMenu;
+import org.junit.jupiter.api.Test;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
-
-import org.junit.jupiter.api.Test;
 
 /** The stepper table: one row per (channel, which) pair, and the bounds the buttons use. */
 class EditorStepsTest {

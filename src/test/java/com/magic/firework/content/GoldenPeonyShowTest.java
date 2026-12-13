@@ -23,7 +23,6 @@ import com.magic.firework.core.show.Show;
 import com.magic.firework.program.Op;
 import com.magic.firework.program.Program;
 import com.magic.firework.program.ProgramParser;
-
 import org.junit.jupiter.api.Test;
 
 /**

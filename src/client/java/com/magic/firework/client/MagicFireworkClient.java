@@ -6,7 +6,6 @@ import com.magic.firework.client.screen.FireworkEditorScreen;
 import com.magic.firework.network.FireworkNetworking;
 import com.magic.firework.registry.ModParticles;
 import com.magic.firework.registry.ModRegistries;
-
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -37,7 +36,7 @@ public class MagicFireworkClient implements ClientModInitializer {
 					FireworkNetworking.CloudPacket packet = FireworkNetworking.readCloud(buf);
 					if (packet != null) {
 						client.execute(() -> CloudPlayer.accept(client, packet.origin(), packet.stream(),
-							packet.flicker()));
+								packet.flicker()));
 					}
 				});
 

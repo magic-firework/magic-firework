@@ -14,21 +14,20 @@ import java.util.Set;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.magic.firework.MagicFirework;
+import com.magic.firework.content.JsonToNbt;
+import com.magic.firework.content.TagCodec;
 import com.magic.firework.core.Budget;
 import com.magic.firework.core.Id;
 import com.magic.firework.core.Seed;
-import com.magic.firework.content.TagCodec;
 import com.magic.firework.core.eval.Evaluate;
 import com.magic.firework.core.shape.Ink;
 import com.magic.firework.core.show.Show;
-import com.magic.firework.content.JsonToNbt;
 import com.magic.firework.program.Program;
 import com.magic.firework.program.ProgramParser;
-
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
 
 /** Every shipped JSON must parse, and every firework must declare its tunable op attributes. */
 class DataPackTest {
@@ -56,7 +55,8 @@ class DataPackTest {
 		Map<Id, Show> shows = new LinkedHashMap<>();
 		for (Path file : jsonFiles(DATA.resolve("shows"))) {
 			Id id = idOf(file);
-			shows.put(id, TagCodec.parseShow(id, JsonToNbt.convert(JsonParser.parseString(Files.readString(file))), inks::get));
+			shows.put(id, TagCodec.parseShow(id, JsonToNbt.convert(JsonParser.parseString(Files.readString(file))),
+					inks::get));
 		}
 
 		Id flowerId = new Id("magic-firework", "flower");
@@ -95,7 +95,7 @@ class DataPackTest {
 			Id id = idOf(file);
 			JsonElement json = JsonParser.parseString(Files.readString(file));
 			CompoundTag root = (CompoundTag) JsonToNbt.convert(json);
-			Program program = ProgramParser.parse(new ResourceLocation(id.namespace(), id.path()),
+			Program program = ProgramParser.parse(MagicFirework.id(id.path()),
 					root.get("program"));
 
 			assertTrue(program.size() > 0, file + " has an empty program");

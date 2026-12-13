@@ -1,19 +1,19 @@
 package com.magic.firework.network;
 
 import com.magic.firework.MagicFirework;
-import com.magic.firework.core.eval.FrameStream;
 import com.magic.firework.attribute.AttributeBag;
 import com.magic.firework.attribute.Attributes;
 import com.magic.firework.blockentity.FireworkCraftingTableBlockEntity;
+import com.magic.firework.core.eval.FrameStream;
 import com.magic.firework.entity.MagicFireworkEntity;
 import com.magic.firework.platform.CloudProtocol;
 import com.magic.firework.platform.FireworkRuntime;
 import com.magic.firework.platform.RuntimeRegistry;
 import com.magic.firework.screen.FireworkEditorMenu;
-
 import io.netty.buffer.Unpooled;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;

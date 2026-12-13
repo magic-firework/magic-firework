@@ -7,8 +7,8 @@ import com.magic.firework.config.FireworkLimits;
 import com.magic.firework.core.ContentLimits;
 import com.magic.firework.core.Vec3;
 import com.magic.firework.core.eval.FrameStream;
-
 import io.netty.handler.codec.DecoderException;
+
 import net.minecraft.network.FriendlyByteBuf;
 
 /**
@@ -55,7 +55,7 @@ public final class CloudProtocol {
 	}
 
 	public static FrameStream read(FriendlyByteBuf buf) {
-		int count = readCount(buf, FireworkLimits.maxPointsPerShow, "point");
+		int count = readCount(buf, FireworkLimits.maxPointsPerShow(), "point");
 		List<FrameStream.Point> points = new ArrayList<>(count);
 		for (int i = 0; i < count; i++) {
 			double x = buf.readShort() / (double) QUANT;

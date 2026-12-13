@@ -5,13 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magic.firework.config.FireworkLimits;
-
 import org.junit.jupiter.api.Test;
 
 class PointBudgetTest {
 	@Test
 	void aTickNeverEmitsMoreThanTheBudget() {
-		PointBudget budget = new PointBudget(FireworkLimits.maxClientPointsPerTick);
+		PointBudget budget = new PointBudget(FireworkLimits.MAX_CLIENT_POINTS_PER_TICK);
 		budget.beginTick();
 
 		int emitted = 0;
@@ -21,7 +20,7 @@ class PointBudgetTest {
 			}
 		}
 
-		assertEquals(FireworkLimits.maxClientPointsPerTick, emitted);
+		assertEquals(FireworkLimits.MAX_CLIENT_POINTS_PER_TICK, emitted);
 		assertEquals(10_000 - emitted, budget.droppedThisTick());
 		assertEquals(0, budget.remaining());
 	}

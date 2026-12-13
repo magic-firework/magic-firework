@@ -17,7 +17,8 @@ public final class FrameStream {
 	private final List<Point> points;
 	private final List<Flash> flashes;
 
-	private FrameStream(List<Point> points, List<Flash> flashes) {
+	/** Package-private so a test in this package can hand {@link #isTimeOrdered()} an unordered stream. */
+	FrameStream(List<Point> points, List<Flash> flashes) {
 		this.points = points;
 		this.flashes = flashes;
 	}
@@ -31,9 +32,9 @@ public final class FrameStream {
 		if ((raw == null || raw.isEmpty()) && (rawFlashes == null || rawFlashes.isEmpty())) {
 			return empty();
 		}
-		List<Point> sorted = raw == null ? List.of() : new ArrayList<>(raw);
+		List<Point> sorted = raw == null ? new ArrayList<>() : new ArrayList<>(raw);
 		sorted.sort(Comparator.comparingDouble(Point::time));
-		List<Flash> sortedFlashes = rawFlashes == null ? List.of() : new ArrayList<>(rawFlashes);
+		List<Flash> sortedFlashes = rawFlashes == null ? new ArrayList<>() : new ArrayList<>(rawFlashes);
 		sortedFlashes.sort(Comparator.comparingDouble(Flash::time));
 		return new FrameStream(List.copyOf(sorted), List.copyOf(sortedFlashes));
 	}

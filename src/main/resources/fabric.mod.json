@@ -24,6 +24,9 @@
 		],
 		"fabric-gametest": [
 			"com.magic.firework.gametest.MagicFireworkGameTest"
+		],
+		"fabric-datagen": [
+			"com.magic.firework.client.MagicFireworkDataGenerator"
 		]
 	},
 	"depends": {
@@ -31,5 +34,12 @@
 		"minecraft": "~1.20.1",
 		"java": ">=17",
 		"fabric-api": "*"
-	}
+	},
+	"mixins": [
+		"magic-firework.mixins.json",
+		{
+			"config": "magic-firework.client.mixins.json",
+			"environment": "client"
+		}
+	]
 }

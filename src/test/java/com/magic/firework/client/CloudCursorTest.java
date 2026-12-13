@@ -10,7 +10,6 @@ import java.util.List;
 import com.magic.firework.core.PointBudget;
 import com.magic.firework.core.Vec3;
 import com.magic.firework.core.eval.FrameStream;
-
 import org.junit.jupiter.api.Test;
 
 /** The playback cursor: due times, flash order, flicker echoes and the per-tick budget. */
@@ -140,5 +139,31 @@ class CloudCursorTest {
 		recorder.advance(cursor, 8L, budget); // the echo is due first and wins the claim
 		assertEquals(List.of(0.0F), recorder.echoes);
 		assertEquals(1, budget.droppedThisTick(), "the new point at tick 8 is dropped");
+	}
+
+	@Test
+	void aPendingFlashKeepsTheCursorAlive() {
+		CloudCursor cursor = new CloudCursor(
+				FrameStream.of(List.of(puff(0.0F)), List.of(flash(5.0F))), false, 0L);
+		PointBudget budget = new PointBudget(100);
+		Recorder recorder = new Recorder();
+
+		budget.beginTick();
+		recorder.advance(cursor, 0L, budget);
+
+		assertEquals(List.of(0.0F), recorder.points);
+		assertFalse(cursor.done(), "the flash at tick 5 has not been emitted yet");
+	}
+
+	@Test
+	void aPendingEchoKeepsTheCursorAlive() {
+		CloudCursor cursor = new CloudCursor(FrameStream.of(List.of(puff(0.0F))), true, 0L);
+		PointBudget budget = new PointBudget(100);
+		Recorder recorder = new Recorder();
+
+		budget.beginTick();
+		recorder.advance(cursor, 0L, budget);
+
+		assertFalse(cursor.done(), "the two echoes are still queued");
 	}
 }

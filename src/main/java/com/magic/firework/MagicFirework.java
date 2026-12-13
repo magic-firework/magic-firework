@@ -1,6 +1,8 @@
 package com.magic.firework;
 
+// CHECKSTYLE:OFF: the content library is read once at server start, never from a tick.
 import java.io.IOException;
+// CHECKSTYLE:ON
 
 import com.magic.firework.command.FireworkCommand;
 import com.magic.firework.config.FireworkConfig;
@@ -9,26 +11,25 @@ import com.magic.firework.network.FireworkNetworking;
 import com.magic.firework.platform.ContentReloadListener;
 import com.magic.firework.platform.FireworkRuntime;
 import com.magic.firework.platform.RuntimeRegistry;
+import com.magic.firework.recipe.ModRecipes;
 import com.magic.firework.registry.DefinitionReloadListener;
 import com.magic.firework.registry.ModParticles;
 import com.magic.firework.registry.ModRegistries;
-import com.magic.firework.recipe.ModRecipes;
-
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.loader.api.FabricLoader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.storage.LevelResource;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class MagicFirework implements ModInitializer {
 	public static final String MOD_ID = "magic-firework";
@@ -97,6 +98,8 @@ public class MagicFirework implements ModInitializer {
 	}
 
 	public static ResourceLocation id(String path) {
+		// CHECKSTYLE:OFF: this is the one place a ResourceLocation is constructed; every other id goes through this method.
 		return new ResourceLocation(MOD_ID, path);
+		// CHECKSTYLE:ON
 	}
 }

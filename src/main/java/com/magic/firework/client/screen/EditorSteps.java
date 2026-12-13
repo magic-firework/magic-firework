@@ -1,8 +1,8 @@
 package com.magic.firework.client.screen;
 
 import com.magic.firework.attribute.Attributes;
-import com.magic.firework.screen.FireworkEditorMenu;
 import com.magic.firework.blockentity.FireworkCraftingTableBlockEntity;
+import com.magic.firework.screen.FireworkEditorMenu;
 
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;

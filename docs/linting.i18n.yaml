@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record.
+# Source: docs/linting.md
+# After editing either side, keep both sides saying the same thing and paste
+# the canonical record the bilingual gate prints.
+/linting:
+  en: a4259f12b2c7bfde
+  zh: 666dfe3676ea1162
+/linting/exempting-a-line:
+  en: 66949a8b0948ed29
+  zh: 44a6a23b92d946f9
+/linting/keeping-this-honest:
+  en: 257f4502ae2dd808
+  zh: 7b57553b5077b5ca
+/linting/spotless:
+  en: ffe5107d036d313a
+  zh: b43d52a1ec87491a
+/linting/the-empty-catch:
+  en: 03d57ad4ed29c6e3
+  zh: 82a1d83136f0d153
+/linting/what-the-coverage-gate-checks:
+  en: 0cee3eae70cd29a4
+  zh: 6c678bd70fc1b4d2
+/linting/what-verifyproject-checks:
+  en: ca1aaedee6f6a9f4
+  zh: 6d02969c21c48f09
+/linting/where-the-rules-live:
+  en: 2971efe4d7f3494b
+  zh: 500cf1b1d637c079

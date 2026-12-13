@@ -24,29 +24,28 @@ final class EditorText {
 	static List<Component> attributeLines(FireworkEditorMenu menu, ItemStack stack) {
 		AttributeBag overlay = FireworkDataHelper.overlay(stack);
 		List<Component> lines = new ArrayList<>(8);
-		addAttr(lines, "attr.magic-firework.flight.speed", Component.literal(fmt(menu.displayedSpeed())));
+		addAttr(lines, "attr.magic-firework.flight.speed", fmt(menu.displayedSpeed()));
 		addAttr(lines, "attr.magic-firework.trail.enabled",
 				Component.translatable(
 						Attributes.TRAIL.get(overlay) ? "gui.magic-firework.on" : "gui.magic-firework.off"));
-		addAttr(lines, "attr.magic-firework.flight.ticks",
-				Component.literal(secondsText(menu.displayedFlight())));
-		addAttr(lines, "attr.magic-firework.afterglow",
-				Component.literal(Integer.toString(Attributes.AFTERGLOW.get(overlay))));
-		addAttr(lines, "attr.magic-firework.show", Component.literal(showText(overlay)));
+		addAttr(lines, "attr.magic-firework.flight.ticks", secondsText(menu.displayedFlight()));
+		addAttr(lines, "attr.magic-firework.afterglow", Attributes.AFTERGLOW.get(overlay));
+		addAttr(lines, "attr.magic-firework.show", showText(overlay));
 		return lines;
 	}
 
-	private static void addAttr(List<Component> lines, String labelKey, Component value) {
-		lines.add(Component.translatable(labelKey).append(Component.literal(": ")).append(value));
+	/** One attribute line. The label's translation carries the {@code %s} slot its value fills. */
+	private static void addAttr(List<Component> lines, String labelKey, Object value) {
+		lines.add(Component.translatable(labelKey, value));
 	}
 
-	private static String showText(AttributeBag overlay) {
+	private static Object showText(AttributeBag overlay) {
 		Tag show = overlay.raw().get(Attributes.SHOW);
 		if (show instanceof StringTag string) {
 			return string.getAsString();
 		}
 		if (show instanceof CompoundTag) {
-			return "inline";
+			return Component.translatable("gui.magic-firework.inline");
 		}
 		return "—";
 	}

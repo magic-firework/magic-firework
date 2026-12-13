@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
  * Speed runs down to zero and stays there for the rest of the flight time; nothing turns the rocket.
  */
 public final class FlightStep {
-	private final static double EPSILON = 1.0E-6;
+	private static final double EPSILON = 1.0E-6;
 
 	private FlightStep() {
 	}
@@ -19,7 +19,7 @@ public final class FlightStep {
 	/** Advance one tick: brake along the flight line, then apply the speed ceiling. */
 	public static Vec3 step(Vec3 velocity) {
 		Vec3 next = slower(velocity);
-		double maxSpeed = FireworkLimits.maxSpeed;
+		double maxSpeed = FireworkLimits.maxSpeed();
 		double length = next.length();
 		if (length > maxSpeed && length > EPSILON) {
 			return next.scale(maxSpeed / length);
@@ -35,9 +35,9 @@ public final class FlightStep {
 	 */
 	private static Vec3 slower(Vec3 velocity) {
 		double speed = velocity.length();
-		if (speed <= FireworkLimits.deceleration) {
+		if (speed <= FireworkLimits.DECELERATION) {
 			return Vec3.ZERO;
 		}
-		return velocity.scale((speed - FireworkLimits.deceleration) / speed);
+		return velocity.scale((speed - FireworkLimits.DECELERATION) / speed);
 	}
 }
