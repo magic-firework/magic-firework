@@ -24,6 +24,7 @@ import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+// CHECKSTYLE:ON
 
 /**
  * The one canonical view of an NBT value. Compounds are a {@link java.util.HashMap}, so two tags that

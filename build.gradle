@@ -122,6 +122,11 @@ def coverageExcludes = [
 	'com/magic/firework/screen/**',
 	'com/magic/firework/gametest/**',
 
+	// The mod entrypoint wires the runtime, the reload listeners and the creative tab inside the
+	// game's bootstrap; runServer proves the wiring, and a JUnit JVM has neither the events nor
+	// the creative-tab registry.
+	'com/magic/firework/MagicFirework.class',
+
 	// Registration and reload glue: the static initialisers run inside the game's bootstrap.
 	'com/magic/firework/registry/ModRegistries.class',
 	'com/magic/firework/registry/ModParticles.class',

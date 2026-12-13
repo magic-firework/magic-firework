@@ -47,6 +47,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+// CHECKSTYLE:ON
 
 /** {@code /magicfirework} — run the framework, and manage the content library, without crafting. */
 public final class FireworkCommand {

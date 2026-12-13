@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 @Mixin(Minecraft.class)
 public class ExampleClientMixin {
 	@Inject(at = @At("HEAD"), method = "run")
-	private void init(CallbackInfo info) {
-		// This code is injected into the start of Minecraft.run()V
+	private void magicFireworkOnRun(CallbackInfo info) {
+		// No-op example: it keeps the client mixin config and the injection path exercised.
 	}
 }

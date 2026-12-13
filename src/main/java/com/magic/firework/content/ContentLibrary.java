@@ -20,6 +20,7 @@ import com.magic.firework.core.Id;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
+// CHECKSTYLE:ON
 
 /**
  * Server-side store for authored shows: one NBT file per entry under the world's

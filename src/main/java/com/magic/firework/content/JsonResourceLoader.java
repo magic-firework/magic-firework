@@ -15,6 +15,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+// CHECKSTYLE:ON
 
 /**
  * The one resource-tree reader shared by {@link ContentLoader} and

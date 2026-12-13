@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.magic.firework.MagicFirework;
+// CHECKSTYLE:ON
 
 /**
  * Optional server policy for the limits operators tune. {@code config/magic-firework.json} is read
