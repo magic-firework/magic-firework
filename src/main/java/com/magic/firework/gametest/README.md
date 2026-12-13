@@ -17,13 +17,13 @@ No configuration fields. `./gradlew runGameTest` starts a dedicated server, load
 
 ## Extension Points
 
-- A new smoke check is a new `@GameTest` method in this class; it is not part of `./gradlew build`, so it must be worth the run time.
+- A new smoke check is a new `@GameTest` method in this class; `./gradlew build` runs it inside `check`, so it has to stay fast enough to be worth every build.
 
 ## Limitations
 
-- It needs a Minecraft download, so CI does not run it; the build stays green without it and this test is evidence, not a gate.
+- It boots a dedicated server and needs the game files, so it costs build time and a cold cache needs a download; `./gradlew runGameTest` runs it alone.
 - A GameTest cannot observe a client, so nothing here proves a renderer or a HUD.
 
 ## Model Experience
 
-One test class; the run command is documented in `AGENTS.md`, and the reason it stays out of CI is that it downloads the game.
+One test class; `./gradlew build` runs it inside `check`, `./gradlew runGameTest` runs it alone, and the client blind spot is the whole limit.

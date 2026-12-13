@@ -4,7 +4,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Server-to-client sync on a named channel: a profile definition, a baked cloud, and the client's acknowledgement. Only the seed, the age and the resolved attribute bag travel, so the program itself never leaves the server and a content mismatch can only change particles.
+Profile and cloud sync on named channels, plus the editor's two client-to-server adjustments. Only the seed, the age and the resolved attribute bag travel, so the program itself never leaves the server and a content mismatch can only change particles.
 
 ## Configuration
 
@@ -14,7 +14,7 @@ No configuration fields. Every packet starts with a version byte, and the read s
 
 - A rocket's program is never sent: the client replays the baked stream and reads the trail from the synced attributes, so a data pack mismatch cannot change behaviour, only particles.
 - The read side treats the buffer as hostile: counts are checked against the limit before a list is allocated, so a forged packet cannot allocate a gigabyte.
-- The channel is registered once, on both sides, at mod init.
+- Each channel is registered once per side: the two server receivers in `FireworkNetworking.init`, the profile and cloud receivers in the client entrypoint.
 
 ## Extension Points
 

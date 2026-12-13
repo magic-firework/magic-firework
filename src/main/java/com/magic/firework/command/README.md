@@ -4,7 +4,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The `/magicfirework` tree: launch a profile, hand out the items, drive the writable library, export a show and run a headless simulation. Also the two argument parsers the tree depends on.
+The `/magicfirework` tree: launch a profile, hand out the items, drive the writable library, export a show and run a headless simulation.
 
 ## Configuration
 

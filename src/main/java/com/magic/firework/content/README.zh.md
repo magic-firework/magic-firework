@@ -32,7 +32,7 @@
 
 #### What an agent reads
 
-十二个类：加载器、规范 NBT 树、JSON 桥、schema 解析器、快照、库与几个引用类型。
+加载器、规范 NBT 树、JSON 桥、schema 解析器、快照、库与几个引用类型。
 
 #### What an agent must be told
 

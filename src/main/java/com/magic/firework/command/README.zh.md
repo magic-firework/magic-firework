@@ -4,7 +4,7 @@
 
 ## Summary
 
-`/magicfirework` 命令树：发射一份配方、发放物品、驱动可写库、导出 show，以及跑一次无头模拟。还包括命令树依赖的两个参数解析器。
+`/magicfirework` 命令树：发射一份配方、发放物品、驱动可写库、导出 show，以及跑一次无头模拟。
 
 ## Configuration
 

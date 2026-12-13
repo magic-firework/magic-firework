@@ -30,7 +30,7 @@ The attribute table is the configuration: `Attributes` names every key with its 
 
 #### What an agent reads
 
-`Attr`, `Attributes` and `AttributeBag`, about four hundred lines with the table.
+`Attr`, `Attributes` and `AttributeBag`, about three hundred lines with the table.
 
 #### What an agent must be told
 

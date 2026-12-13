@@ -31,7 +31,7 @@ No configuration fields of its own. The tick caps come from `config.FireworkLimi
 
 #### What an agent reads
 
-Eleven classes around one runtime: content, definitions, ledger, cache, scheduler, protocol and the reload adapters.
+The classes around one runtime: content, definitions, ledger, cache, scheduler, protocol and the reload adapters.
 
 #### What an agent must be told
 

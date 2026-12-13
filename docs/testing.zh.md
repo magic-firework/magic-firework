@@ -21,22 +21,15 @@
 
 ## 排除表
 
-`build.gradle` 里的 `coverageExcludes` 承载那些离开游戏就跑不起来的类：
+`build.gradle` 里的 `coverageExcludes` 是「离开游戏就跑不起来」的类的唯一清单，其中每一组都带着组内共享的理由；入口、mixin、仅客户端类与服务端接缝是其中较大的几组。
 
-| 排除项 | 门禁为什么不测量它 |
-| --- | --- |
-| `com/magic/firework/mixin/**` | 注入运行在 Minecraft 的方法里；只有 `runServer` 或 `runClient` 能证明它。 |
-| `com/magic/firework/client/mixin/**` | 同上，而且需要一个客户端。 |
-| `.../client/MagicFireworkClient` | 一个 `ClientModInitializer`，只在客户端里运行。 |
-| `.../client/MagicFireworkDataGenerator` | datagen 入口由 `runDatagen` 证明。 |
-
-新类有两条路：写一个测试，或者进这张表并在上表里占一行。某条排除不再匹配任何已编译类时 `verifyCoverageScope` 会失败，因此这张表活不过它所豁免的代码。
+新类有两条路：写一个测试，或者进这份清单并给出与同组一致的理由。某条排除不再匹配任何已编译类时 `verifyCoverageScope` 会失败，因此清单活不过它所豁免的代码。
 
 ## 写一个测试
 
 - 测试放在 `src/test/java`，每个被测类一个文件，文件名以 `Test` 结尾。
 - JUnit 5，版本由 `gradle.properties` 的 `junit_version` 决定。`fabric-loader-junit` 在第一个测试之前启动加载器，因此测试能看到映射过的 Minecraft 类、`FabricLoader`，以及真实的日志绑定。
-- 它给了什么、没给什么：没有服务端、没有客户端、没有 tick 循环、不应用 mixin。需要 `Level`、注册表引导或渲染帧的测试属于 `runServer`、`runClient` 或 `runDatagen`，不在这里。
+- 它给了什么、没给什么：没有服务端、没有客户端、没有 tick 循环、不应用 mixin。需要 `Level`、注册表引导或渲染帧的测试属于 `runGameTest`、`runServer`、`runClient` 或 `runDatagen`，不在这里。
 - Checkstyle 同样跑测试源集（`checkstyleTest`）：tab 缩进、英文，导入顺序是 static、`org.junit`、`net.minecraft`。
 - 测试名陈述它钉住的行为。行为有意改变时，测试跟着改，理由写进 PR。
 

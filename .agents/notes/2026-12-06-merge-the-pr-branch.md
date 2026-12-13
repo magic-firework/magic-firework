@@ -23,7 +23,7 @@ Coverage is partitioned rather than measured everywhere. A class that cannot exe
 
 Two remote-only pages arrive and the other twelve do not, per the surplus-document record. The content schemas under `src/main/resources/schemas` stay as the format's documentation; nothing validates content JSON after the Python validator leaves, and a Java gate over the schemas is the named follow-up, not part of this change.
 
-`./gradlew runGameTest` is documented and run by hand. CI runs `./gradlew build` only, because a GameTest run downloads the game and the build should not depend on that download.
+`./gradlew runGameTest` is documented and also attached to `check`, so `./gradlew build` boots the test server once; the game files are already a build dependency, so the run adds time, not a new download.
 
 ## Alternatives considered
 

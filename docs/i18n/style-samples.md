@@ -8,11 +8,11 @@ A summary says what a reader can do with the subject and what it costs, never wh
 
 #### English
 
-> A Fabric mod for Minecraft 1.20.1 whose fireworks carry spell effects. Pre-1.0: the scaffold builds, runs, and registers a single logger.
+> A Fabric mod for Minecraft 1.20.1 whose fireworks carry spell effects. The mod is unreleased: data packs describe the shows, a program interpreter evaluates them, and the entrypoint wires one runtime per server.
 
 #### 中文
 
-> 一个 Minecraft 1.20.1 的 Fabric 模组，烟花本身携带法术效果。处于 1.0 之前：脚手架能构建、能运行，只注册了一个 logger。
+> 一个 Minecraft 1.20.1 的 Fabric 模组，烟花本身携带法术效果。模组尚未发布：数据包描述表演，程序解释器求值它们，入口为每个服务器装配一个 runtime。
 
 ## Package contract semantics
 

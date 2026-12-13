@@ -26,4 +26,4 @@
 
 ## Model Experience
 
-单个面向 Minecraft 的方块，行为是三个覆写；agent 需要的契约是 `AGENTS.md` 里的注册规则，以及它打开的 `screen` 里的编辑器。
+单个面向 Minecraft 的方块，行为是几个覆写；agent 需要的契约是 `AGENTS.md` 里的注册规则，以及它打开的 `screen` 里的编辑器。

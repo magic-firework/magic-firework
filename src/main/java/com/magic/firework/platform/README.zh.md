@@ -31,7 +31,7 @@
 
 #### What an agent reads
 
-围绕一个 runtime 的十一个类：内容、定义、账本、缓存、排期器、协议与重载适配器。
+围绕一个 runtime 的各个类：内容、定义、账本、缓存、排期器、协议与重载适配器。
 
 #### What an agent must be told
 

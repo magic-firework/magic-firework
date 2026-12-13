@@ -26,4 +26,4 @@ No configuration fields. The block's properties — hardness, material, the bloc
 
 ## Model Experience
 
-A single Minecraft-facing block whose behaviour is three overrides; the contract an agent needs is the registration rule in `AGENTS.md` and the editor it opens in `screen`.
+A single Minecraft-facing block whose behaviour is a few overrides; the contract an agent needs is the registration rule in `AGENTS.md` and the editor it opens in `screen`.

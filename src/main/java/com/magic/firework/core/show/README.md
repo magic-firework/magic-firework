@@ -15,7 +15,7 @@ No configuration fields. A stamp carries its own timing, placement, colour, size
 - A show has no tree: every stamp is independent, so the bake is one loop and the client needs no nested state.
 - A stamp's duration is measured in ticks from the burst; `Spark` decides whether points fly on vanilla physics or sit still.
 - Colour indices are into the show's own palette, so a show can be recoloured without rewriting each stamp.
-- A `EventSpec` is scheduled relative to the stamp's start, which is how one bake drives sound and light as well as points.
+- An `EventSpec` is scheduled relative to the stamp's start, which is how one bake drives sound and light as well as points.
 
 ## Extension Points
 

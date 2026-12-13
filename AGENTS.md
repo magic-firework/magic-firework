@@ -1,6 +1,6 @@
 # Magic Firework
 
-A Fabric mod for Minecraft 1.20.1 whose fireworks carry spell effects. It is pre-1.0: the scaffold builds, runs, registers one logger, and defines the single id helper every registry call goes through. One developer works in this repository, often with an agent.
+A Fabric mod for Minecraft 1.20.1 whose fireworks carry spell effects. The mod is unreleased: data packs describe the shows, a program interpreter evaluates them, and the entrypoint wires one runtime per server. One developer works in this repository, often with an agent.
 
 This file is the entry point: it holds every rule that governs a change here, apart from the decision records and the documentation standard in [docs/AGENTS.md](docs/AGENTS.md). Every other document is a bilingual pair except the agent instructions; [docs/i18n/README.md](docs/i18n/README.md) states that contract.
 
@@ -17,7 +17,7 @@ Every rule here is short on purpose. The reasoning lives in the rule's last sent
 
 ## Project status
 
-Pre-1.0 scaffold: no released version, no players, no world data to preserve. Breaking changes are free, with one exception.
+Unreleased: no version has shipped, no players keep a world, and no saved data needs preserving. Breaking changes are free, with one exception.
 
 **Registry ids are permanent.** Every id registered through `MagicFirework.id()` lands in player save data. Renaming one makes an existing world lose or duplicate the object, so an id rename is a migration with a data fixer, not a refactor.
 
@@ -25,12 +25,11 @@ Pre-1.0 scaffold: no released version, no players, no world data to preserve. Br
 
 ```text
 src/main/java/com/magic/firework/       Common code; runs on server *and* client
-  MagicFirework.java                    ModInitializer; MOD_ID, LOGGER, id()
+  MagicFirework.java                    ModInitializer; config, registration, runtime wiring, id()
   mixin/                                Common mixins (see magic-firework.mixins.json)
-src/main/resources/                     fabric.mod.json, mixin config, assets, lang
-src/main/generated/                     Datagen output; never hand-edited
+src/main/resources/                     fabric.mod.json, mixin config, assets, lang, schemas
 src/client/java/com/magic/firework/     Client-only code; must not leak into main
-  client/MagicFireworkClient.java       ClientModInitializer; rendering, keys, HUD
+  client/MagicFireworkClient.java       ClientModInitializer; renderers, screens, particle factories
   client/MagicFireworkDataGenerator.java Datagen entrypoint
   client/mixin/                         Client mixins (see the client mixin config)
 src/client/resources/                   Client mixin config
@@ -52,7 +51,7 @@ run/                                    Dev world and logs; never committed
 ./gradlew test               # the JUnit tests alone
 ./gradlew runClient          # dev client with a throwaway world under run/
 ./gradlew runServer          # dev server; the only proof common code is side-clean
-./gradlew runDatagen         # regenerate src/main/generated
+./gradlew runDatagen         # run the datagen entrypoint
 ./gradlew --stop             # when the daemon holds a stale file lock
 ```
 
@@ -93,7 +92,7 @@ Mixin is the sharpest tool here. Every use must satisfy all of these:
 - The class lives in the package its config declares (`com.magic.firework.mixin`, `com.magic.firework.client.mixin`) and its simple name appears in that config's array. A mixin class that is not listed is silently not applied — always add the entry in the same change.
 - One mixin class per target class. A second concern gets its own class and its own config entry.
 - Prefer `@Inject` with an explicit `@At`. Use `@Overwrite` only when no injection point exists, and say in the commit message why.
-- Members you add are `@Unique` and named after the mod, so they cannot collide with another mod's mixin on the same target.
+- A member that merges into the target is `@Unique` and named after the mod; an injector handler is already unique, but it carries the mod prefix too, so neither can collide with another mod's mixin on the same target.
 - A mixin in `src/main` runs on the dedicated server. Test that path with `runServer`, not only in the client.
 - Injection failure is a hard crash by design (`defaultRequire: 1`). That is correct: a mod that silently stops working after a Minecraft update is worse than one that refuses to start.
 
@@ -124,12 +123,7 @@ Minecraft's server tick is single-threaded. Assume everything you write runs on 
 
 Every package under `src/main/java` and `src/client/java` carries a `README.md` that is the package contract: its configuration, semantics, limitations, extension points, and Model Experience, in six fixed sections the doc gate enforces. Three things are forbidden there — restating the package's comments or JSDoc, restating a generated catalog such as an event or tool table, and another package's business — because each already has an owner and a second copy drifts. [docs/AGENTS.md](docs/AGENTS.md) defines what each section owes its reader.
 
-The four packages and their contracts:
-
-- [com.magic.firework](src/main/java/com/magic/firework/README.md) — the entrypoint, the id helper, registration.
-- [com.magic.firework.mixin](src/main/java/com/magic/firework/mixin/README.md) — common mixins.
-- [com.magic.firework.client](src/client/java/com/magic/firework/client/README.md) — the client entrypoint.
-- [com.magic.firework.client.mixin](src/client/java/com/magic/firework/client/mixin/README.md) — client mixins.
+The package map and the layers a change moves through live in [docs/architecture.md](docs/architecture.md#layers); each package's README states its own contract, starting with [com.magic.firework](src/main/java/com/magic/firework/README.md).
 
 ## Documentation gates
 
@@ -151,7 +145,7 @@ A comment states a fact the code cannot and is deleted when it can go without lo
 
 - A Minecraft or Loom bump is its own change, never mixed with a feature. Mappings move; the diff touches everything.
 - A 1.20.1 → 1.21 move changes `ResourceLocation` construction and much more. Do the migration through `MagicFirework.id()`, so at least the id path has one place to change.
-- Registry ids, world data, and saved datapacks are the only things here that get a migration note. Anything else is free to break before 1.0.
+- Registry ids, world data, and saved datapacks are the only things here that get a migration note. Anything else is free to break before the first release.
 
 ## Secrets and local files
 

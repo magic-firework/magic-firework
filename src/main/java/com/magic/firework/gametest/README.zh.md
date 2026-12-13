@@ -17,13 +17,13 @@
 
 ## Extension Points
 
-- 新的冒烟检查是这个类里新的 `@GameTest` 方法；它不属于 `./gradlew build`，因此必须值回运行时间。
+- 新的冒烟检查是这个类里新的 `@GameTest` 方法；`./gradlew build` 会在 `check` 里运行它，因此它必须快到值得每次构建都跑。
 
 ## Limitations
 
-- 它需要下载 Minecraft，因此 CI 不跑它；没有它构建依然绿，这个测试是证据而不是门禁。
+- 它启动专用服务端并需要游戏文件，因此要花构建时间，冷缓存还需要一次下载；`./gradlew runGameTest` 可以单独运行它。
 - GameTest 看不到客户端，因此这里没有任何东西证明渲染器或 HUD。
 
 ## Model Experience
 
-一个测试类；运行命令写在 `AGENTS.md` 里，不进 CI 的理由是它会下载游戏。
+一个测试类；`./gradlew build` 在 `check` 里运行它，`./gradlew runGameTest` 单独运行它，而看不到客户端就是全部局限。

@@ -33,21 +33,22 @@ public final class PackageContracts {
 				+ "halves are the layout, the step table and the text builder, the client-side halves draw what they "
 				+ "describe. The contract an agent needs is the layout constants and the translation-key rule, both "
 				+ "stated in each README's Semantics section.");
-		TERSE.put("com.magic.firework.client.particle", "Two client classes and their options record; the particle "
-				+ "type is declared on the common side by registry.ModParticles, which the README points at instead of "
+		TERSE.put("com.magic.firework.client.particle", "One particle class and its nested provider; the "
+				+ "particle type is declared on the common side by registry.ModParticles, which the README points at instead of "
 				+ "repeating it.");
 		TERSE.put("com.magic.firework.client.render", "One renderer whose registration lives in the client "
 				+ "entrypoint, so the README states where a renderer is added rather than what a renderer is.");
-		TERSE.put("com.magic.firework.block", "Minecraft-facing glue: the block's behaviour is three overrides and "
-				+ "its contract is the registration rule in the root AGENTS.md, which the README links.");
+		TERSE.put("com.magic.firework.block", "Minecraft-facing glue: the block's behaviour is a few overrides "
+				+ "and its contract is the registration rule in the root AGENTS.md, which the README links.");
 		TERSE.put("com.magic.firework.blockentity", "One block entity whose rules are the editor menu's; the README "
 				+ "sends an agent to the package that owns them instead of restating them.");
 		TERSE.put("com.magic.firework.command", "Static handlers behind a Brigadier tree; every message is a "
 				+ "translation key, so the README states the one rule that changes how a new subcommand is written.");
 		TERSE.put("com.magic.firework.entity", "The Minecraft adapter plus the brain that holds the program; the "
 				+ "README states which of the two an agent may write a test against, and that is all it needs.");
-		TERSE.put("com.magic.firework.gametest", "One test class that is evidence rather than a gate; the README "
-				+ "states the command and why it stays out of CI, which is the whole context.");
+		TERSE.put("com.magic.firework.gametest",
+				"One test class that runs inside check against a real server; the README "
+						+ "states the command and the client blind spot, which is the whole context.");
 		TERSE.put("com.magic.firework.item", "Two items over two tag helpers, and the tag layout is owned by "
 				+ "rocket.RocketSpec; the README points there rather than repeating the format.");
 		TERSE.put("com.magic.firework.recipe", "Three classes over craft.BlueprintData; the bill arithmetic belongs to "

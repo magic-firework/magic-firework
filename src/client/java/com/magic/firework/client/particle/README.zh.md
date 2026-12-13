@@ -8,7 +8,7 @@
 
 ## Configuration
 
-没有配置字段。每个选项都随粒子自己的选项记录传入，由 show 的烘焙点填入。
+没有配置字段。粒子由烘焙点的位置与速度创建，`CloudPlayer` 在第一次 tick 之前设置它的颜色、拖尾与闪烁。
 
 ## Semantics
 
@@ -26,4 +26,4 @@
 
 ## Model Experience
 
-两个客户端类与它们的选项记录；类型本身在 common 侧声明，因此 agent 要么两半都改，要么都不改。
+一个粒子类加上它内嵌的 provider；类型本身在 common 侧声明，因此 agent 要么两半都改，要么都不改。

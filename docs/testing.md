@@ -21,22 +21,15 @@ Documentation has its own ten checks, listed in [doc-gates.md](doc-gates.md); th
 
 ## The exclusion list
 
-`coverageExcludes` in `build.gradle` holds the classes that cannot run without the game:
+`coverageExcludes` in `build.gradle` is the one list of classes that cannot run without the game, and each group in it carries the reason its entries share; the entrypoint, the mixins, the client-only classes and the server seams are the large groups.
 
-| Exclusion | Why the gate does not measure it |
-| --- | --- |
-| `com/magic/firework/mixin/**` | The injection runs inside a Minecraft method; only `runServer` or `runClient` proves it. |
-| `com/magic/firework/client/mixin/**` | The same, and it needs a client. |
-| `.../client/MagicFireworkClient` | A `ClientModInitializer`, which only runs in a client. |
-| `.../client/MagicFireworkDataGenerator` | The datagen entrypoint is proven by `runDatagen`. |
-
-A new class has two options: a test, or an entry in this list with a row in the table above. `verifyCoverageScope` fails when an entry stops matching a compiled class, so the list cannot outlive the code it excuses.
+A new class has two options: a test, or an entry in that list with a reason its neighbours share. `verifyCoverageScope` fails when an entry stops matching a compiled class, so the list cannot outlive the code it excuses.
 
 ## Writing a test
 
 - Tests live in `src/test/java`, one file per class under test, and the file name ends in `Test`.
 - JUnit 5, versioned by `junit_version` in `gradle.properties`. `fabric-loader-junit` boots the loader before the first test, so a test sees the mapped Minecraft classes, `FabricLoader`, and the real logging binding.
-- What that gives and what it does not: no server, no client, no tick loop, no mixin application. A test that needs a `Level`, a registry bootstrap, or a rendered frame belongs in `runServer`, `runClient`, or `runDatagen`, not here.
+- What that gives and what it does not: no server, no client, no tick loop, no mixin application. A test that needs a `Level`, a registry bootstrap, or a rendered frame belongs in `runGameTest`, `runServer`, `runClient`, or `runDatagen`, not here.
 - Checkstyle runs over the test source set too (`checkstyleTest`): tabs, English, and imports in the order static, then `org.junit`, then `net.minecraft`.
 - A test name states the behavior it pins. When behavior changes on purpose, the test changes with it and the reason goes in the pull request.
 

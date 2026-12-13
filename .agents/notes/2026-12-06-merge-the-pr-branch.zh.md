@@ -23,7 +23,7 @@
 
 按文档收录记录，远端独有的页面只有两篇进来，其余十二篇不然。`src/main/resources/schemas` 下的内容 schema 作为格式的文档保留；Python 校验器离开后，没有任何东西再校验内容 JSON，基于 schema 的 Java 门禁记作点名的后续工作，不是本次改动的一部分。
 
-`./gradlew runGameTest` 有文档、由人手动运行。CI 只跑 `./gradlew build`，因为 GameTest 运行会下载游戏，而构建不该依赖那次下载。
+`./gradlew runGameTest` 有文档，也挂在 `check` 上，因此 `./gradlew build` 会启动一次测试服务器；游戏文件本来就是构建依赖，所以这次运行增加的是时间，不是新的下载。
 
 ## 曾考虑的替代方案
 

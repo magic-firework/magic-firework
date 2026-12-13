@@ -32,7 +32,7 @@ No configuration fields. The loader reads `data/<namespace>/inks/`, `shows/` and
 
 #### What an agent reads
 
-Twelve classes: the loader, the canonical NBT tree, the JSON bridge, the schema parser, the snapshot, the library and the reference types.
+The loader, the canonical NBT tree, the JSON bridge, the schema parser, the snapshot, the library and the reference types.
 
 #### What an agent must be told
 

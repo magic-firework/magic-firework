@@ -8,7 +8,7 @@ The one particle this mod owns: a configurable copy of vanilla's firework spark,
 
 ## Configuration
 
-No configuration fields. Every option arrives in the particle's own options record, which the show's baked points fill.
+No configuration fields. The spark is created from a baked point's position and velocity, and `CloudPlayer` sets its colour, trail and flicker before the first tick.
 
 ## Semantics
 
@@ -26,4 +26,4 @@ No configuration fields. Every option arrives in the particle's own options reco
 
 ## Model Experience
 
-Two client classes and their options record; the type itself is declared on the common side, so an agent edits both halves or neither.
+One particle class plus its nested provider; the type itself is declared on the common side, so an agent edits both halves or neither.

@@ -30,7 +30,7 @@
 
 #### What an agent reads
 
-`Attr`、`Attributes` 与 `AttributeBag`，连同属性表约四百行。
+`Attr`、`Attributes` 与 `AttributeBag`，连同属性表约三百行。
 
 #### What an agent must be told
 
